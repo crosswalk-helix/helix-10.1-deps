@@ -18,6 +18,7 @@ kind() { # licence kind of a text on stdin
     *"Eclipse Public License"*"2.0"*) echo EPL-2.0 ;;
     *"Eclipse Public License"*) echo EPL-1.0 ;;
     *"Mozilla Public License"*"2.0"*) echo MPL-2.0 ;;
+    *"Mozilla Public License"*"Version 1.0"*|*"MOZILLA PUBLIC LICENSE"*"Version 1.0"*) echo MPL-1.0 ;;
     *"Mozilla Public License"*) echo MPL-1.1 ;;
     *"GNU GENERAL PUBLIC LICENSE"*[Cc]"lasspath"*[Ee]"xception"*|*[Cc]"lasspath"*[Ee]"xception"*"GNU GENERAL PUBLIC LICENSE"*) echo GPL-2.0-with-classpath-exception ;;
     *"GNU GENERAL PUBLIC LICENSE"*) echo GPL-2.0 ;;
@@ -45,7 +46,7 @@ for f in "${files[@]}"; do
   [ "$k" = pointer ] && continue
   s=$(git show "$commit:$f" | sha)
   kinds+=("$k"); entries+=("{\"file\": \"$f\", \"licence\": \"$k\", \"sha256\": \"$s\"}")
-  case "$k" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD) ;; *) allowed=false ;; esac
+  case "$k" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD) ;; *) allowed=false ;; esac
 done
 # No licence file at all: the root pom's <licenses> is the only declaration; use it, and record that.
 if [ ${#entries[@]} -eq 0 ] && git cat-file -e "$commit:pom.xml" 2>/dev/null; then
@@ -53,7 +54,7 @@ if [ ${#entries[@]} -eq 0 ] && git cat-file -e "$commit:pom.xml" 2>/dev/null; th
   if [ -n "$names" ]; then
     k=$(echo "$names" | kind)
     kinds+=("$k"); entries+=("{\"file\": \"pom.xml <licenses>\", \"licence\": \"$k\", \"declared\": \"$(echo $names)\"}")
-    case "$k" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD) ;; *) allowed=false ;; esac
+    case "$k" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD) ;; *) allowed=false ;; esac
     first="pom.xml"
   fi
 fi
@@ -67,7 +68,7 @@ if [ ${#entries[@]} -eq 0 ]; then
   summary=$(printf "$counts" | sort | uniq -c | awk '{printf "%s%s %s", (NR>1?", ":""), $1, $2}')
   # A recorded exception (sources.yml "exception"): a mix is accepted only if every header is allowed or missing.
   if $mixed && [ -n "${EXCEPTION:-}" ]; then
-    bad=$(printf "$counts" | sort -u | grep -vxE 'Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD|unknown' || true)
+    bad=$(printf "$counts" | sort -u | grep -vxE 'Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD|unknown' || true)
     if [ -z "$bad" ]; then
       echo "exception applied: $EXCEPTION (headers: $summary)"
       mixed=false; same=$(printf "$counts" | grep -v unknown | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
@@ -79,7 +80,7 @@ if [ ${#entries[@]} -eq 0 ]; then
     entries+=("{\"file\": \"source headers ($( $mixed && echo "mixed: $summary" || echo "${exception_note:+exception: }$( [ -n "${exception_note:-}" ] && echo "$summary" || echo "$n of $n")") files)\", \"licence\": \"$( $mixed && echo mixed || echo "$same")\"}")
     first="source headers"
     if $mixed; then allowed=false; fi
-    case "$same" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD) ;; *) allowed=false ;; esac
+    case "$same" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD) ;; *) allowed=false ;; esac
   fi
 fi
 [ ${#entries[@]} -eq 0 ] && allowed=false

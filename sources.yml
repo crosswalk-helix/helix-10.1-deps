@@ -35,7 +35,7 @@ sources:
     modules: ""
     jdk: "11"
   - name: pentaho-platform-api-10.1
-    stage: 2   # upstream 10.1 (javax) api, which kettle-engine compiles against; our platform builds its own api in its reactor
+    stage: 3   # needs pentaho-connections (stage 2); upstream 10.1 (javax) api, which kettle-engine compiles against; our platform builds its own api in its reactor
     repository: pentaho/pentaho-platform
     ref: "10.1"
     commit: 4161c8117ff3a01b5a64be66f9869bed36f1a0f0
@@ -124,7 +124,7 @@ sources:
     modules: ":pentaho-capability-manager,:pentaho-service-coordinator"
     jdk: "11"
   - name: pentaho-connections
-    stage: 4
+    stage: 2   # a leaf; the upstream platform api (stage 3) needs it
     repository: pentaho/pentaho-connections
     ref: "10.1"
     commit: 723263e5291b50c475b2d828cd526412242eff6c
