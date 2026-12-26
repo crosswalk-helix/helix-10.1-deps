@@ -16,3 +16,6 @@ Removes the `monetdb:monetdb-jdbc` 2.8 dependency from `engine/pom.xml`. That dr
 
 ## pentaho-osgi-bundles
 Keeps only `pentaho-service-coordinator` and `pentaho-capability-manager` in the root pom's module lists: profile `lowdeps` keeps those two, and profile `highdeps` keeps none. Both profiles are active by default. Maven reads every module of the reactor even with `-pl`. Several of the other modules use packaging `feature`, which needs a vendor build extension (`karaf-maven-plugin` 4.2.15 from a non-public group) that is not available here. The two modules built are unchanged. They are plain OSGi bundles, and the helix-10.1 platform no longer runs OSGi.
+
+## pdi-dataservice-plugin
+Leaves `assemblies` out of the root pom's module list. The assemblies use packaging `feature`, which needs a vendor build extension that is not public. They package the plugin for Karaf, which the helix-10.1 platform no longer runs. The two modules built here (`pdi-dataservice-client-api`, `pdi-dataservice-client`) are unchanged.

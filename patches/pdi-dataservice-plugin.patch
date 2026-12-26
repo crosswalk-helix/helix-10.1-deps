@@ -1,0 +1,13 @@
+diff --git a/pom.xml b/pom.xml
+index b19794c..5e7661a 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -15,7 +15,7 @@
+   <modules>
+     <module>pdi-dataservice-client-api</module>
+     <module>pdi-dataservice-client</module>
+-    <module>assemblies</module>
++    <!-- helix-10.1-deps: assemblies left out; they need a build extension that is not public -->
+   </modules>
+   <scm>
+     <connection>scm:git:git@github.com:pentaho/${project.artifactId}.git</connection>
