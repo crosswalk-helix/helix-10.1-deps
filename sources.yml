@@ -39,7 +39,7 @@ sources:
     repository: pentaho/pentaho-commons-xul
     ref: "10.1"
     commit: a1590614678791dbd7fbafe5f4adcbf2fdc466f3
-    modules: ":commons-xul-core,:commons-xul-html,:commons-xul-swing,:commons-xul-swt"
+    modules: ":commons-xul-core,:commons-xul-html"   # the platform resolves only these at this version
     jdk: "11"
   - name: metastore
     stage: 2
@@ -61,7 +61,7 @@ sources:
     repository: pentaho/pentaho-kettle
     ref: "10.1"
     commit: 6cc4bf72ac8e24b009f30a6c63424bb23e8e08f8
-    modules: ":kettle-core,:kettle-engine,:kettle-dbdialog,:kettle-ui-swt,:pentaho-metastore-locator-api"
+    modules: ":kettle-core,:kettle-engine,:kettle-dbdialog,:pentaho-metastore-locator-api"   # kettle-ui-swt is left out of platform CI
     jdk: "11"
   # stage 4: Kettle's users
   - name: pentaho-osgi-bundles
