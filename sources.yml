@@ -152,6 +152,7 @@ sources:
     commit: 852c59c2f18ce44cad33869889d54a1d9ee19bcb
     modules: ""
     jdk: "11"
+    exception: "no licence file or pom licences; 228 LGPL-2.1, 2 MPL-1.1 (tests), 1 Apache-2.0 (test), 2 without a licence line (one JFreeChart-derived, LGPL-2.1 upstream; one project file) in an LGPL-2.1 project (reviewer exception)"
   # stage 6: Reporting, then the report wizard
   - name: pentaho-reporting
     stage: 6
