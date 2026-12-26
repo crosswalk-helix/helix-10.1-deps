@@ -275,6 +275,50 @@
       "source_url": "https://github.com/olap4j/olap4j",
       "evidence": "confirmed",
       "usage": "needed: Mondrian (registry stage 3), test scope"
+    },
+    {
+      "gav": "org.netbeans:jmi:200507110943",
+      "file": "jmi-200507110943.jar",
+      "sha256": "492b4db74f5f61bf8638e289da9fa46987dfc126e9a1c739a6914cafb85529cd",
+      "licence": "SPL-1.0",
+      "licence_read_from": "http://web.archive.org/web/20050801/http://mdr.netbeans.org/ (NetBeans MDR project pages, archived: Sun Public License); the jar holds no licence file",
+      "licence_text": "thirdparty/licences/org.netbeans_jmi_200507110943.txt",
+      "source_url": "http://web.archive.org/web/20050801/http://mdr.netbeans.org/ (NetBeans MDR, 2005-07-11 build; the project source was published on netbeans.org)",
+      "evidence": "[inferred]",
+      "usage": "needed: compiling pentaho-metadata here (registry stage 4); platform CI excludes org.netbeans:*"
+    },
+    {
+      "gav": "org.netbeans:mdrapi:200507110943",
+      "file": "mdrapi-200507110943.jar",
+      "sha256": "2407799f2c8316c3507476b4bf8019866074b37035f77e6510e9cde4dbca89b9",
+      "licence": "SPL-1.0",
+      "licence_read_from": "http://web.archive.org/web/20050801/http://mdr.netbeans.org/ (NetBeans MDR project pages, archived: Sun Public License); the jar holds no licence file",
+      "licence_text": "thirdparty/licences/org.netbeans_mdrapi_200507110943.txt",
+      "source_url": "http://web.archive.org/web/20050801/http://mdr.netbeans.org/ (NetBeans MDR, 2005-07-11 build; the project source was published on netbeans.org)",
+      "evidence": "[inferred]",
+      "usage": "needed: compiling pentaho-metadata here (registry stage 4); platform CI excludes org.netbeans:*"
+    },
+    {
+      "gav": "org.netbeans:mof:200507110943",
+      "file": "mof-200507110943.jar",
+      "sha256": "3798f8fe5e84895afb740271f30453e14b446da90a03e2d6a395e81f8e27525a",
+      "licence": "SPL-1.0",
+      "licence_read_from": "http://web.archive.org/web/20050801/http://mdr.netbeans.org/ (NetBeans MDR project pages, archived: Sun Public License); the jar holds no licence file",
+      "licence_text": "thirdparty/licences/org.netbeans_mof_200507110943.txt",
+      "source_url": "http://web.archive.org/web/20050801/http://mdr.netbeans.org/ (NetBeans MDR, 2005-07-11 build; the project source was published on netbeans.org)",
+      "evidence": "[inferred]",
+      "usage": "needed: compiling pentaho-metadata here (registry stage 4); platform CI excludes org.netbeans:*"
+    },
+    {
+      "gav": "pentaho:pentaho-cwm:1.5.4",
+      "file": "pentaho-cwm-1.5.4.jar",
+      "sha256": "82a78b7e2ff884de169ce1c7051be3efc36d1dca3cfb0eb4e2e013822423da31",
+      "licence": "MPL-1.1",
+      "licence_read_from": "source headers at tag 1.5.4 of github.com/pentaho/pentaho-cwm (MPL 1.1, \"or any later version\")",
+      "licence_text": "thirdparty/licences/pentaho_pentaho-cwm_1.5.4.txt",
+      "source_url": "https://github.com/pentaho/pentaho-cwm/tree/1.5.4",
+      "evidence": "confirmed",
+      "usage": "needed: pentaho-metadata and the platform compile against it. Its pom names six org.netbeans jars, including a modified nbmdr build that is not published here; consumers exclude org.netbeans:* (platform CI and the pentaho-metadata build here do)"
     }
   ]
 }
