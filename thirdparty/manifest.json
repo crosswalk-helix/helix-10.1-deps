@@ -97,6 +97,15 @@
       "licence_read_from": "trilead-ssh2-build213.jar!/LICENSE.txt",
       "licence_text": "thirdparty/licences/trilead-ssh2_trilead-ssh2_build213.txt",
       "source_url": "https://github.com/jenkinsci/trilead-ssh2 (fork of the original Trilead project)"
+    },
+    {
+      "gav": "org.eclipse.swt:org.eclipse.swt.gtk.linux.x86_64:4.6",
+      "file": "org.eclipse.swt.gtk.linux.x86_64-4.6.jar",
+      "sha256": "6eacdac6cda5956533a0547848c939763d6308d0c9f5c6d8d979b4463590fa33",
+      "licence": "EPL-1.0 (the gtk fragment also contains a Cairo binding under MPL-1.1)",
+      "licence_read_from": "about.html of org.eclipse.swt and of org.eclipse.swt.gtk.linux.x86_64 at tag R4_6",
+      "licence_text": "thirdparty/licences/org.eclipse.swt_org.eclipse.swt.gtk.linux.x86_64_4.6.about.html; thirdparty/licences/org.eclipse.swt_org.eclipse.swt.gtk.linux.x86_64_4.6.fragment-about.html",
+      "source_url": "https://github.com/eclipse-platform/eclipse.platform.swt/tree/R4_6 and https://github.com/eclipse-platform/eclipse.platform.swt.binaries/tree/R4_6"
     }
   ]
 }

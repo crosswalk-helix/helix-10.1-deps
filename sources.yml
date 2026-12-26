@@ -21,7 +21,7 @@ sources:
     jdk: "11"
   # stage 2: leaves
   - name: pentaho-actionsequence-dom
-    stage: 2
+    stage: 5   # needs pentaho-connections (stage 4)
     repository: pentaho/pentaho-actionsequence-dom
     ref: "10.1"
     commit: cc1ffc7dc804275355103269d9472b91da446573
