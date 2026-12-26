@@ -121,6 +121,116 @@
       "licence_text": "thirdparty/licences/pentaho_simple-jndi_1.0.13.txt",
       "source_url": "https://github.com/pentaho/pentaho-simple-jndi",
       "evidence": "[inferred version]"
+    },
+    {
+      "gav": "jsonpath:jsonpath:1.0",
+      "file": "jsonpath-1.0.jar",
+      "sha256": "1c09142d583d578bea1d8218dc00d8a914c8513118170016b9e1852a4fdf0e56",
+      "licence": "MIT",
+      "licence_read_from": "header of jsonpath.js in the Google Code archive of the project (project.json: \"license\":\"mit\"); the jar itself holds the JavaScript source (org/jsonpath/json.js)",
+      "licence_text": "thirdparty/licences/jsonpath_jsonpath_1.0.txt",
+      "source_url": "https://code.google.com/archive/p/jsonpath/ (source: https://storage.googleapis.com/google-code-archive-source/v2/code.google.com/jsonpath/source-archive.zip)",
+      "evidence": "confirmed",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "org.snmp4j:snmp4j:1.9.3d",
+      "file": "snmp4j-1.9.3d.jar",
+      "sha256": "716ea0ba615b61ad83a113f00ea691a9231913effa38244a42c71d49341fc9a0",
+      "licence": "Apache-2.0",
+      "licence_read_from": "SNMP4J 1.10.1 pom on Maven Central (The Apache Software License, Version 2.0); 1.9.3d itself is inferred",
+      "licence_text": "thirdparty/licences/org.snmp4j_snmp4j_1.9.3d.txt",
+      "source_url": "https://www.snmp4j.org/",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "com.enterprisedt:edtftpj:2.1.0",
+      "file": "edtftpj-2.1.0.jar",
+      "sha256": "4f6cb21e0b823db3d0635c48e17267582d23735e9d0fe914566d2d5a0b184656",
+      "licence": "LGPL (version not stated; LGPL-2.1 text stored)",
+      "licence_read_from": "https://enterprisedt.com/products/edtftpj/ (\"Free for commercial use (under the LGPL license)\")",
+      "licence_text": "thirdparty/licences/com.enterprisedt_edtftpj_2.1.0.txt",
+      "source_url": "https://enterprisedt.com/products/edtftpj/",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "feed4j:feed4j:1.0",
+      "file": "feed4j-1.0.jar",
+      "sha256": "372f9a3c29ffddf519fa329175856ac5f093c76d521eabd2000025b7ae23bf62",
+      "licence": "LGPL (version not stated; LGPL-2.1 text stored)",
+      "licence_read_from": "https://www.sauronsoftware.it/projects/feed4j/ (\"licensed under LGPL\")",
+      "licence_text": "thirdparty/licences/feed4j_feed4j_1.0.txt",
+      "source_url": "https://www.sauronsoftware.it/projects/feed4j/",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "ftp4che:ftp4che:0.7.1",
+      "file": "ftp4che-0.7.1.jar",
+      "sha256": "9ac5dda15b5fcec1b8ee8739ec2b07db74824a26215bce5ecb8fb82d98fc1a39",
+      "licence": "LGPL-2.0",
+      "licence_read_from": "https://sourceforge.net/projects/ftp4che/ (licence: GNU Library or Lesser General Public License version 2.0)",
+      "licence_text": "thirdparty/licences/ftp4che_ftp4che_0.7.1.txt",
+      "source_url": "https://sourceforge.net/projects/ftp4che/",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "javadbf:javadbf:20081125",
+      "file": "javadbf-20081125.jar",
+      "sha256": "bd24beed3e992849ff4922e41991ab6d4b510817337209bccb7f3e503bc195c7",
+      "licence": "LGPL (version not stated; LGPL-2.1 text stored)",
+      "licence_read_from": "http://web.archive.org/web/2009/http://www.sarovar.org/projects/javadbf/ (\"License: GNU Lesser General Public License (LGPL)\")",
+      "licence_text": "thirdparty/licences/javadbf_javadbf_20081125.txt",
+      "source_url": "http://web.archive.org/web/2009/http://www.sarovar.org/projects/javadbf/",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "jexcelapi:jxl:2.6.12",
+      "file": "jxl-2.6.12.jar",
+      "sha256": "c5c53645ab751288398f30adaec5551879c5ee334d4862ea77b25a386646621c",
+      "licence": "LGPL (v2.x; LGPL-2.1 text stored)",
+      "licence_read_from": "https://repo1.maven.org/maven2/net/sourceforge/jexcelapi/jxl/2.6.12/jxl-2.6.12.pom (GNU Lesser General Public License)",
+      "licence_text": "thirdparty/licences/jexcelapi_jxl_2.6.12.txt",
+      "source_url": "https://sourceforge.net/projects/jexcelapi/",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "ldapjdk:ldapjdk:20000524",
+      "file": "ldapjdk-20000524.jar",
+      "sha256": "767b59348bc6578058885e87a568c5b6ee9a346d204d6a2201b5fbab7a225713",
+      "licence": "MPL-1.1 (chosen from MPL-1.1 / GPL-2.0 / LGPL-2.1)",
+      "licence_read_from": "netscape.ldap source headers (\"Version: MPL 1.1/GPL 2.0/LGPL 2.1\"), github.com/dogtagpki/ldap-sdk",
+      "licence_text": "thirdparty/licences/ldapjdk_ldapjdk_20000524.txt",
+      "source_url": "https://github.com/dogtagpki/ldap-sdk (Mozilla LDAP Java SDK; the 2000-05-24 source is not separately available)",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it"
+    },
+    {
+      "gav": "net.sf.saxon:saxon:9.1.0.8",
+      "file": "saxon-9.1.0.8.jar",
+      "sha256": "f3dcde81066c75db4ffca341d543555dbbbba7fff7ba6d1c2e7de1101dea394a",
+      "licence": "MPL-1.0",
+      "licence_read_from": "Saxon-B pom on Maven Central (Mozilla Public License Version 1.0)",
+      "licence_text": "thirdparty/licences/net.sf.saxon_saxon_9.1.0.8.txt",
+      "source_url": "https://sourceforge.net/projects/saxon/files/Saxon-B/9.1.0.8/saxonb9-1-0-8source.zip (source of this exact version)",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it; platform CI tests too (MetadataImportHandlerTest)"
+    },
+    {
+      "gav": "net.sf.saxon:saxon-dom:9.1.0.8",
+      "file": "saxon-dom-9.1.0.8.jar",
+      "sha256": "c6cf3ecc7f4b65ab8b613d00fd9e9c0648a5aa03264a941ba0fd2da5339f917a",
+      "licence": "MPL-1.0",
+      "licence_read_from": "Saxon-B pom on Maven Central (Mozilla Public License Version 1.0)",
+      "licence_text": "thirdparty/licences/net.sf.saxon_saxon-dom_9.1.0.8.txt",
+      "source_url": "https://sourceforge.net/projects/saxon/files/Saxon-B/9.1.0.8/saxonb9-1-0-8source.zip (source of this exact version)",
+      "evidence": "[inferred]",
+      "usage": "needed: kettle-engine (registry stage 3b) compiles against it; platform CI tests too (MetadataImportHandlerTest)"
     }
   ]
 }

@@ -1,0 +1,22 @@
+diff --git a/engine/pom.xml b/engine/pom.xml
+index 57c8934..1829603 100644
+--- a/engine/pom.xml
++++ b/engine/pom.xml
+@@ -403,17 +403,6 @@
+         </exclusion>
+       </exclusions>
+     </dependency>
+-    <dependency>
+-      <groupId>monetdb</groupId>
+-      <artifactId>monetdb-jdbc</artifactId>
+-      <version>${monetdb-jdbc.version}</version>
+-      <exclusions>
+-        <exclusion>
+-          <groupId>*</groupId>
+-          <artifactId>*</artifactId>
+-        </exclusion>
+-      </exclusions>
+-    </dependency>
+     <dependency>
+       <groupId>org.odftoolkit</groupId>
+       <artifactId>odfdom-java</artifactId>
