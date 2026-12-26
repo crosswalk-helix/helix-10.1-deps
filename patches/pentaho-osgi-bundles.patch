@@ -1,5 +1,5 @@
 diff --git a/pom.xml b/pom.xml
-index da73dfa..affd22c 100644
+index da73dfa..8b47ed8 100644
 --- a/pom.xml
 +++ b/pom.xml
 @@ -123,24 +123,9 @@
@@ -25,6 +25,21 @@ index da73dfa..affd22c 100644
 -        <module>osgi-blueprint-api</module>
 -        <module>spring-framework-features</module>
 -        <module>spring-kafka</module>
+       </modules>
+     </profile>
+     <profile>
+@@ -151,13 +136,7 @@
+         </property>
+       </activation>
+       <modules>
+-        <module>pentaho-osgi-utils</module>
+-        <module>pentaho-server-bundle</module>
+-        <module>pentaho-proxy-factory</module>
+-        <module>pentaho-proxy-spring4</module>
+-        <module>pentaho-webcontext</module>
+-        <module>pentaho-pdi-platform</module>
+-        <module>spring-security-karaf-login-module</module>
++        <!-- helix-10.1-deps: only the modules this registry builds; the others need a build extension that is not public -->
        </modules>
      </profile>
      <profile>
