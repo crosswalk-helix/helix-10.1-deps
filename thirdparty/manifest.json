@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "name": "pdi-build-thirdparty",
-  "published_by": "deploy:deploy-file from the analyst machine (reviewer decision, option b)",
+  "name": "thirdparty",
+  "published_with": "mvn deploy:deploy-file, by a maintainer",
   "source": {
-    "repository": "https://github.com/crosswalk-data/pdi-build",
+    "description": "CrossWalk's internal third-party folder (not public)",
     "commit": "76b019d32e75aaee8c678dde97923bb272846a15"
   },
-  "rule": "only jars whose licence was read and is open; others are not published",
+  "rule": "only jars whose licence allows redistribution; licence text kept in thirdparty/licences/",
   "artifacts": [
     {
       "gav": "com.mockrunner:mockrunner-servlet:0.3.7",
@@ -14,7 +14,8 @@
       "sha256": "33f279033a70ee040dcf3ad26ddd5d729d640f021a68fd297f6ba721a8d10fe1",
       "licence": "Apache-2.0",
       "licence_read_from": "mockrunner-servlet-0.3.7.jar!/LICENSE-apache.txt",
-      "path": "thirdparty/com/mockrunner/mockrunner-servlet/0.3.7"
+      "licence_text": "thirdparty/licences/com.mockrunner_mockrunner-servlet_0.3.7.txt",
+      "source_url": "https://github.com/mockrunner/mockrunner"
     },
     {
       "gav": "infobright:infobright-core:3.4",
@@ -22,7 +23,8 @@
       "sha256": "c36d8d704afed27c6983f222b7badd6ba6c03428a6ca9c411143d5fd5bc86383",
       "licence": "MIT",
       "licence_read_from": "infobright-core-3.4.jar!/LICENSE.txt",
-      "path": "thirdparty/infobright/infobright-core/3.4"
+      "licence_text": "thirdparty/licences/infobright_infobright-core_3.4.txt",
+      "source_url": "not found"
     },
     {
       "gav": "javacup:javacup:10k",
@@ -30,7 +32,8 @@
       "sha256": "12af05de7fc6b27e00f083a207a0f70feb8b0d091d1ef2cbbabb00c48735832b",
       "licence": "CUP (permissive, HPND-style)",
       "licence_read_from": "javacup-10k.jar!/LICENSE",
-      "path": "thirdparty/javacup/javacup/10k"
+      "licence_text": "thirdparty/licences/javacup_javacup_10k.txt",
+      "source_url": "not found"
     },
     {
       "gav": "jug-lgpl:jug-lgpl:2.0.0",
@@ -38,7 +41,8 @@
       "sha256": "ed9aa4a83adffcd9edac2a753979ecd75a198f01d748890e4cf403f2d6587c97",
       "licence": "LGPL-2.1",
       "licence_read_from": "jug-lgpl-2.0.0.jar!/LICENSE",
-      "path": "thirdparty/jug-lgpl/jug-lgpl/2.0.0"
+      "licence_text": "thirdparty/licences/jug-lgpl_jug-lgpl_2.0.0.txt",
+      "source_url": "https://github.com/cowtowncoder/java-uuid-generator"
     },
     {
       "gav": "org.olap4j:olap4j-xmla:1.2.0",
@@ -46,7 +50,8 @@
       "sha256": "3f76b487659d179c608ba073eccf9a58e391a70a5418ab1fde9c34141bbd0074",
       "licence": "Apache-2.0",
       "licence_read_from": "olap4j-xmla-1.2.0.jar!/LICENSE",
-      "path": "thirdparty/org/olap4j/olap4j-xmla/1.2.0"
+      "licence_text": "thirdparty/licences/org.olap4j_olap4j-xmla_1.2.0.txt",
+      "source_url": "https://github.com/olap4j/olap4j"
     },
     {
       "gav": "org.springframework:se-jcr:0.9",
@@ -54,7 +59,8 @@
       "sha256": "bcd987886465d048e303ea5733642d2f779dd7de6238d05baa4d5f13e856bc48",
       "licence": "Apache-2.0",
       "licence_read_from": "se-jcr-0.9.pom <licenses>",
-      "path": "thirdparty/org/springframework/se-jcr/0.9"
+      "licence_text": "thirdparty/licences/org.springframework_se-jcr_0.9.txt",
+      "source_url": "not found"
     },
     {
       "gav": "org.syslog4j:syslog4j:0.9.46",
@@ -62,7 +68,8 @@
       "sha256": "9c9f44fb457fc3157f5dab7e9c94b027e964986545d8ee312380ae3f882a75ed",
       "licence": "LGPL-2.1",
       "licence_read_from": "syslog4j-0.9.46.jar!/META-INF/LICENSE.txt",
-      "path": "thirdparty/org/syslog4j/syslog4j/0.9.46"
+      "licence_text": "thirdparty/licences/org.syslog4j_syslog4j_0.9.46.txt",
+      "source_url": "https://github.com/syslog4j/syslog4j (project site in its pom: http://www.syslog4j.org)"
     },
     {
       "gav": "org.tuckey:urlrewrite:3.2.0",
@@ -70,7 +77,8 @@
       "sha256": "41c8f074a15677da9635a878b44a38a301e51713f0ea58e51fc11a6484b95fd5",
       "licence": "BSD-3-Clause",
       "licence_read_from": "urlrewrite-3.2.0.jar!/META-INF/LICENSE.txt",
-      "path": "thirdparty/org/tuckey/urlrewrite/3.2.0"
+      "licence_text": "thirdparty/licences/org.tuckey_urlrewrite_3.2.0.txt",
+      "source_url": "https://github.com/paultuckey/urlrewritefilter"
     },
     {
       "gav": "pentaho:pentaho-concurrent:1.0.0",
@@ -78,7 +86,8 @@
       "sha256": "374c30db5b1ff23d9da9d3da5b30382af786416d4b5be6df3a035a33c58fa9da",
       "licence": "Apache-2.0",
       "licence_read_from": "pentaho-concurrent-1.0.0.pom <licenses>",
-      "path": "thirdparty/pentaho/pentaho-concurrent/1.0.0"
+      "licence_text": "thirdparty/licences/pentaho_pentaho-concurrent_1.0.0.txt",
+      "source_url": "not found"
     },
     {
       "gav": "trilead-ssh2:trilead-ssh2:build213",
@@ -86,7 +95,8 @@
       "sha256": "2e443ebb41904fe298d9f93d96083a2850b0c95845a5db00dd2640b64c5b4cb4",
       "licence": "BSD-style (Trilead)",
       "licence_read_from": "trilead-ssh2-build213.jar!/LICENSE.txt",
-      "path": "thirdparty/trilead-ssh2/trilead-ssh2/build213"
+      "licence_text": "thirdparty/licences/trilead-ssh2_trilead-ssh2_build213.txt",
+      "source_url": "https://github.com/jenkinsci/trilead-ssh2 (fork of the original Trilead project)"
     }
   ]
 }

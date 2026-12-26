@@ -86,7 +86,7 @@ jobs:
           args=()
           if [ -n "$MODULES" ]; then args=(-pl "$MODULES" -am); fi
           mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" -DskipTests \
-            -DaltDeploymentRepository=helix-10.1-deps::default::https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps \
+            -DaltDeploymentRepository=helix-10.1-deps::default::https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps \
             deploy 2>&1 | tee maven.log
           test "${PIPESTATUS[0]}" -eq 0
 

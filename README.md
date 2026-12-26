@@ -2,7 +2,7 @@
 
 Private Maven registry of the open-source 10.1 artifacts that CrossWalk's helix-10.1 branches need and that are not on Maven Central. Every artifact here is built by this repository's workflow from a public upstream commit. Nothing is copied from another registry.
 
-Plan: Confluence HELIX page 7995715, "helix-10.1: our own dependency registry for CI (plan)".
+Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and pentaho-scheduler-plugin.
 
 ## What is here
 - `sources.yml`: the upstream repositories, the pinned commit of each, the modules to build, and the build stage.
@@ -20,4 +20,4 @@ Plan: Confluence HELIX page 7995715, "helix-10.1: our own dependency registry fo
 - Versions stay what the helix-10.1 poms ask for, so consumers need no pom changes.
 
 ## Reading the registry
-Consumers add the repository `https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps` with a read-only token from their own secrets. See pentaho-platform helix-10.1's `.github/ci/settings.xml`.
+Consumers add the repository `https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps` with a read-only token from their own secrets. See pentaho-platform helix-10.1's `.github/ci/settings.xml`.

@@ -22,7 +22,7 @@
       <repositories>
         <repository>
           <id>helix-10.1-deps</id>
-          <url>https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps</url>
+          <url>https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps</url>
           <releases><enabled>true</enabled></releases>
           <snapshots><enabled>true</enabled></snapshots>
         </repository>
@@ -30,7 +30,7 @@
       <pluginRepositories>
         <pluginRepository>
           <id>helix-10.1-deps</id>
-          <url>https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps</url>
+          <url>https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps</url>
           <releases><enabled>true</enabled></releases>
           <snapshots><enabled>true</enabled></snapshots>
         </pluginRepository>

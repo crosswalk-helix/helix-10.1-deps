@@ -21,7 +21,7 @@ Each build of one upstream repository writes `manifest-<name>.json`. It is uploa
     "bsl_text_in_tree": false
   },
   "build": {
-    "workflow_run": "https://github.com/crosswalk-data/helix-10.1-deps/actions/runs/…",
+    "workflow_run": "https://github.com/crosswalk-helix/helix-10.1-deps/actions/runs/…",
     "jdk": "11",
     "maven_args": "-pl core,xul-swing -am",
     "started": "2026-12-26T09:00:00Z"

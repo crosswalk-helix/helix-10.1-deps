@@ -25,7 +25,7 @@ if entry is None:
 
 checks = json.load(open(checks_path))
 url_re = re.compile(r'Uploaded to helix-10\.1-deps: (\S+)')
-base = 'https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps/'
+base = 'https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps/'
 local = os.path.expanduser('~/.m2/repository/')
 artifacts = []
 for line in open(log_path, errors='replace'):
