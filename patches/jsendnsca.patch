@@ -1,8 +1,16 @@
 diff --git a/pom.xml b/pom.xml
-index 3b0ce5a..77a6a97 100644
+index 3b0ce5a..a026162 100644
 --- a/pom.xml
 +++ b/pom.xml
-@@ -225,7 +225,7 @@
+@@ -172,6 +172,7 @@
+ 			<plugin>
+ 				<groupId>org.apache.felix</groupId>
+ 				<artifactId>maven-bundle-plugin</artifactId>
++				<version>2.3.7</version>
+ 				<executions>
+ 					<execution>
+ 						<id>bundle-manifest</id>
+@@ -225,7 +226,7 @@
  		<dependency>
  			<groupId>org.hamcrest</groupId>
  			<artifactId>hamcrest-all</artifactId>
