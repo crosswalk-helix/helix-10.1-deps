@@ -63,5 +63,10 @@ doc = {
     },
     'artifacts': artifacts,
 }
+pf = f'patches/{name}.patch'
+if os.path.exists(pf):
+    doc['patch'] = {'file': pf, 'sha256': hashlib.sha256(open(pf, 'rb').read()).hexdigest(),
+                    'why': open('patches/README.md').read().split(f'## {name}', 1)[1].split('##', 1)[0].strip()
+                    if os.path.exists('patches/README.md') and f'## {name}' in open('patches/README.md').read() else None}
 json.dump(doc, open(out, 'w'), indent=2)
 print(f'{name}: {len(artifacts)} files in the manifest')

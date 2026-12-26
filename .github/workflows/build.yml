@@ -65,6 +65,14 @@ jobs:
       - name: Check licence and history
         run: bash scripts/check-source.sh src "${{ matrix.commit }}" checks.json
 
+      - name: Apply our recorded patch, if any
+        run: |
+          p="patches/${{ matrix.name }}.patch"
+          if [ -f "$p" ]; then
+            git -C src apply --index "../$p"
+            echo "applied $p sha256=$(sha256sum "$p" | cut -d' ' -f1)" | tee patch.txt
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -99,5 +107,6 @@ jobs:
           path: |
             manifest-${{ matrix.name }}.json
             checks.json
+            patch.txt
           if-no-files-found: ignore
           retention-days: 90
