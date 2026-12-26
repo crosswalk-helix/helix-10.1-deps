@@ -3,7 +3,15 @@
 # modules: Maven -pl selectors (artifact ids); empty means the whole repository.
 # jdk: the JDK the 10.1 sources build with.
 sources:
-  # stage 1: parents and build plugins
+  # stage 0: build plugins the parents need
+  - name: build-helper-maven-plugin
+    stage: 0
+    repository: pentaho/build-helper-maven-plugin
+    ref: "build-helper-maven-plugin-3.1.0-pentaho"
+    commit: 8eff52e38fb03b4dae54cce8bbe42d464b14bb3b
+    modules: ""
+    jdk: "11"
+  # stage 1: parents
   - name: maven-parent-poms
     stage: 1
     repository: pentaho/maven-parent-poms

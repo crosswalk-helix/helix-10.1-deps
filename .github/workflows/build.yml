@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "Stage to build (1-7), from sources.yml"
+        description: "Stage to build (0-7), from sources.yml"
         required: true
       only:
         description: "Optional: build only this source name"
