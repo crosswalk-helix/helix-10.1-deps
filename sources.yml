@@ -27,6 +27,13 @@ sources:
     modules: ""
     jdk: "11"
   # stage 2: leaves
+  - name: jsendnsca
+    stage: 2   # kettle-engine needs 2.0.1, which is not on Maven Central
+    repository: jsendnsca/jsendnsca
+    ref: "master"
+    commit: ff85eb044b55e337a01d480e29ec3ae3308b8663   # [inferred release commit]: the last commit whose pom says 2.0.1 (2012-02-24); no release tag exists
+    modules: ""
+    jdk: "8"
   - name: pentaho-registry
     stage: 2   # kettle-engine needs it
     repository: pentaho/pentaho-registry
