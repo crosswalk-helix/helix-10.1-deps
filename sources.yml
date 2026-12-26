@@ -19,6 +19,13 @@ sources:
     commit: 3614095804ac338a70d53bcca99105d4239946a4
     modules: ""
     jdk: "11"
+  - name: maven-parent-poms-9.5
+    stage: 1   # simple-jndi 1.0.13's pom names pentaho-ce-jar-parent-pom 9.5.0.0-240 as its parent
+    repository: pentaho/maven-parent-poms
+    ref: "9.5.0.0-240"
+    commit: 60a23f2ef65343277843297b39fc85d139ced570
+    modules: ""
+    jdk: "11"
   # stage 2: leaves
   # ours: modules kept in this repository (ours/<name>), Apache-2.0, built at the commit that starts the run
   - name: encryption-support
