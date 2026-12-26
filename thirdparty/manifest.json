@@ -24,7 +24,8 @@
       "licence": "MIT",
       "licence_read_from": "infobright-core-3.4.jar!/LICENSE.txt",
       "licence_text": "thirdparty/licences/infobright_infobright-core_3.4.txt",
-      "source_url": "not found"
+      "source_url": "not found",
+      "usage": "unused: platform CI builds and tests pass without it (left out with -Dhelix.ci); kept published"
     },
     {
       "gav": "javacup:javacup:10k",
@@ -33,7 +34,8 @@
       "licence": "CUP (permissive, HPND-style)",
       "licence_read_from": "javacup-10k.jar!/LICENSE",
       "licence_text": "thirdparty/licences/javacup_javacup_10k.txt",
-      "source_url": "not found"
+      "source_url": "not found",
+      "usage": "unused by platform CI (left out with -Dhelix.ci); kept published, Mondrian 10.1 may need it when built here"
     },
     {
       "gav": "jug-lgpl:jug-lgpl:2.0.0",
@@ -60,7 +62,8 @@
       "licence": "Apache-2.0",
       "licence_read_from": "se-jcr-0.9.pom <licenses>",
       "licence_text": "thirdparty/licences/org.springframework_se-jcr_0.9.txt",
-      "source_url": "not found"
+      "source_url": "not found",
+      "usage": "used: platform repository and extensions code (org.springframework.extensions.jcr)"
     },
     {
       "gav": "org.syslog4j:syslog4j:0.9.46",
@@ -87,7 +90,8 @@
       "licence": "Apache-2.0",
       "licence_read_from": "pentaho-concurrent-1.0.0.pom <licenses>",
       "licence_text": "thirdparty/licences/pentaho_pentaho-concurrent_1.0.0.txt",
-      "source_url": "not found"
+      "source_url": "not found",
+      "usage": "used: Jackrabbit 2 needs it at run time (migration tests fail without it)"
     },
     {
       "gav": "trilead-ssh2:trilead-ssh2:build213",
@@ -105,7 +109,8 @@
       "licence": "EPL-1.0 (the gtk fragment also contains a Cairo binding under MPL-1.1)",
       "licence_read_from": "about.html of org.eclipse.swt and of org.eclipse.swt.gtk.linux.x86_64 at tag R4_6",
       "licence_text": "thirdparty/licences/org.eclipse.swt_org.eclipse.swt.gtk.linux.x86_64_4.6.about.html; thirdparty/licences/org.eclipse.swt_org.eclipse.swt.gtk.linux.x86_64_4.6.fragment-about.html",
-      "source_url": "https://github.com/eclipse-platform/eclipse.platform.swt/tree/R4_6 and https://github.com/eclipse-platform/eclipse.platform.swt.binaries/tree/R4_6"
+      "source_url": "https://github.com/eclipse-platform/eclipse.platform.swt/tree/R4_6 and https://github.com/eclipse-platform/eclipse.platform.swt.binaries/tree/R4_6",
+      "usage": "unused: platform CI leaves out kettle-ui-swt and the registry builds Kettle without it; kept published"
     },
     {
       "gav": "pentaho:simple-jndi:1.0.13",
