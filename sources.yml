@@ -120,7 +120,7 @@ sources:
     repository: pentaho/pentaho-kettle
     ref: "10.1"
     commit: 6cc4bf72ac8e24b009f30a6c63424bb23e8e08f8
-    modules: ":kettle-engine,:kettle-dbdialog"
+    modules: ":kettle-engine"   # kettle-dbdialog needs the SWT XUL layer, and no helix-10.1 module uses it
     jdk: "11"
   # stage 4: Kettle's users
   - name: pentaho-osgi-bundles
