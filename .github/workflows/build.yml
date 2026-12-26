@@ -55,17 +55,35 @@ jobs:
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the history check of ours/ modules reads this repository's history
 
       - name: Fetch the pinned upstream commit
+        if: matrix.repository != 'ours'
         run: |
           git clone --quiet --single-branch --branch "${{ matrix.ref }}" "https://github.com/${{ matrix.repository }}.git" src
           git -C src cat-file -e "${{ matrix.commit }}^{commit}"
           git -C src checkout --quiet --detach "${{ matrix.commit }}"
 
+      - name: Take our own module from this repository
+        if: matrix.repository == 'ours'
+        run: |
+          d="ours/${{ matrix.name }}"
+          test -f "$d/pom.xml"
+          if [ -n "$(git log --format=%H -S'Business Source License' -- "$d" | head -1)" ]; then
+            echo "Business Source License text in the history of $d" >&2; exit 1
+          fi
+          cp -R "$d" src
+          git -C src init -q
+          git -C src add -A
+          git -C src -c user.name=builder -c user.email=builder@localhost commit -q -m "$d at $GITHUB_SHA"
+          echo "SOURCE_COMMIT=$(git -C src rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "OURS_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
+
       - name: Check licence and history
         env:
           EXCEPTION: ${{ matrix.exception }}
-        run: bash scripts/check-source.sh src "${{ matrix.commit }}" checks.json
+        run: bash scripts/check-source.sh src "${SOURCE_COMMIT:-${{ matrix.commit }}}" checks.json
 
       - name: Apply our recorded patch, if any
         run: |
@@ -87,7 +105,9 @@ jobs:
         run: |
           args=()
           if [ -n "$MODULES" ]; then args=(-pl "$MODULES" -am); fi
-          mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" -DskipTests \
+          # upstream sources are built without tests; our own modules run theirs
+          if [ "${{ matrix.repository }}" != ours ]; then args+=(-DskipTests); fi
+          mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" \
             -DaltDeploymentRepository=helix-10.1-deps::default::https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps \
             deploy 2>&1 | tee maven.log
           test "${PIPESTATUS[0]}" -eq 0

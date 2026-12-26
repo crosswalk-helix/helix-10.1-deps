@@ -11,6 +11,7 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
   - **Licence:** the licence file at the pinned commit must be an open licence on the allow-list. Otherwise the build stops and the repository is reported.
   - **Ancestry:** no commit in the pinned history may add the text of the Business Source License, and the tree at the pinned commit must not contain it.
 - `.github/ci/settings.xml`: Maven settings for the builder. Central and this registry only. Every other repository an upstream pom names is mirrored away.
+- `ours/`: our own modules, Apache-2.0, for libraries the 10.1 poms need that have no published licence or source. Each one has a `PROVENANCE.md` that lists where every file comes from. They are built by the same workflow (`repository: ours` in `sources.yml`), with their tests, at the commit the run starts from.
 - `docs/manifest.md`: the manifest format. Each build writes one manifest file, kept as a workflow artifact and attached to the run.
 
 ## Rules

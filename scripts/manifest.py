@@ -46,9 +46,10 @@ doc = {
     'format': 1,
     'name': name,
     'source': {
-        'repository': 'https://github.com/' + entry['repository'],
-        'ref': entry.get('ref'),
-        'commit': entry['commit'],
+        'repository': 'https://github.com/' + (os.environ.get('GITHUB_REPOSITORY', '') + '/tree/' + os.environ.get('OURS_COMMIT', '') + '/ours/' + name
+                                               if entry['repository'] == 'ours' else entry['repository']),
+        'ref': entry.get('ref') or None,
+        'commit': os.environ.get('OURS_COMMIT') if entry['repository'] == 'ours' else entry['commit'],
         'tag': None,
         'licence_file': checks.get('licence_file'),
         'licence': checks.get('licence'),

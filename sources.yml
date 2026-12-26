@@ -20,6 +20,14 @@ sources:
     modules: ""
     jdk: "11"
   # stage 2: leaves
+  # ours: modules kept in this repository (ours/<name>), Apache-2.0, built at the commit that starts the run
+  - name: encryption-support
+    stage: 2   # kettle-core (stage 3) and simple-jndi need it
+    repository: ours
+    ref: ""
+    commit: ""
+    modules: ""
+    jdk: "11"
   - name: pentaho-actionsequence-dom
     stage: 5   # needs pentaho-connections (stage 4)
     repository: pentaho/pentaho-actionsequence-dom
@@ -124,5 +132,5 @@ sources:
     modules: ""
     jdk: "11"
 # Still to confirm before their stage (see the plan): the Pentaho Maven plugins (license-helper and others),
-# pentaho-encryption-support and pentaho-vfs-browser (probably modules of pentaho-kettle), simple-jndi 1.0.14
+# pentaho-vfs-browser (probably a module of pentaho-kettle), simple-jndi 1.0.14
 # (pentaho/pentaho-simple-jndi, tag), and the patched oak-shaded-guava (ours).
