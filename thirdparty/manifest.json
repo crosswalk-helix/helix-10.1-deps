@@ -106,6 +106,16 @@
       "licence_read_from": "about.html of org.eclipse.swt and of org.eclipse.swt.gtk.linux.x86_64 at tag R4_6",
       "licence_text": "thirdparty/licences/org.eclipse.swt_org.eclipse.swt.gtk.linux.x86_64_4.6.about.html; thirdparty/licences/org.eclipse.swt_org.eclipse.swt.gtk.linux.x86_64_4.6.fragment-about.html",
       "source_url": "https://github.com/eclipse-platform/eclipse.platform.swt/tree/R4_6 and https://github.com/eclipse-platform/eclipse.platform.swt.binaries/tree/R4_6"
+    },
+    {
+      "gav": "pentaho:simple-jndi:1.0.13",
+      "file": "simple-jndi-1.0.13.jar",
+      "sha256": "6b55c27082963cea6e76bd259f5877d19e36c0e61a91eb0a8bb05122152da699",
+      "licence": "BSD-3-Clause",
+      "licence_read_from": "LICENSE.txt of github.com/pentaho/pentaho-simple-jndi at 7b26ca5 (2023-10-17); the version 1.0.13 itself is inferred",
+      "licence_text": "thirdparty/licences/pentaho_simple-jndi_1.0.13.txt",
+      "source_url": "https://github.com/pentaho/pentaho-simple-jndi",
+      "evidence": "[inferred version]"
     }
   ]
 }
