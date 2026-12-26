@@ -1,0 +1,103 @@
+# Builds upstream 10.1 sources into this repository's Maven registry, one stage (or one source) at a time.
+# Started by hand. Each source is checked first (licence, Business Source License text); a failed check stops it.
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Stage to build (1-7), from sources.yml"
+        required: true
+      only:
+        description: "Optional: build only this source name"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          STAGE: ${{ inputs.stage }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          rows, cur = [], None
+          for line in open('sources.yml'):
+              m = re.match(r'\s*- name: (\S+)', line)
+              if m:
+                  cur = {'name': m.group(1)}; rows.append(cur); continue
+              m = re.match(r'\s+(\w+): "?([^"#\n]*)"?', line)
+              if m and cur is not None:
+                  cur[m.group(1)] = m.group(2).strip()
+          pick = [r for r in rows if r.get('stage') == os.environ['STAGE'] and os.environ['ONLY'] in ('', r['name'])]
+          if not pick:
+              raise SystemExit('nothing to build')
+          print('matrix=' + json.dumps({'include': pick}))
+          EOF
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the pinned upstream commit
+        run: |
+          git clone --quiet --single-branch --branch "${{ matrix.ref }}" "https://github.com/${{ matrix.repository }}.git" src
+          git -C src cat-file -e "${{ matrix.commit }}^{commit}"
+          git -C src checkout --quiet --detach "${{ matrix.commit }}"
+
+      - name: Check licence and history
+        run: bash scripts/check-source.sh src "${{ matrix.commit }}" checks.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdk }}
+
+      - name: Build and deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODULES: ${{ matrix.modules }}
+        run: |
+          args=()
+          if [ -n "$MODULES" ]; then args=(-pl "$MODULES" -am); fi
+          mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" -DskipTests \
+            -DaltDeploymentRepository=helix-10.1-deps::https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps \
+            deploy 2>&1 | tee maven.log
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Manifest
+        if: always()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -f checks.json ] && [ -f maven.log ]; then
+            python3 scripts/manifest.py "${{ matrix.name }}" checks.json maven.log src "manifest-${{ matrix.name }}.json"
+            { echo "### ${{ matrix.name }}"; echo '```json'; cat "manifest-${{ matrix.name }}.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manifest-${{ matrix.name }}
+          path: |
+            manifest-${{ matrix.name }}.json
+            checks.json
+          if-no-files-found: ignore
+          retention-days: 90

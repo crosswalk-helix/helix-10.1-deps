@@ -1,0 +1,23 @@
+# helix-10.1-deps
+
+Private Maven registry of the open-source 10.1 artifacts that CrossWalk's helix-10.1 branches need and that are not on Maven Central. Every artifact here is built by this repository's workflow from a public upstream commit. Nothing is copied from another registry.
+
+Plan: Confluence HELIX page 7995715, "helix-10.1: our own dependency registry for CI (plan)".
+
+## What is here
+- `sources.yml`: the upstream repositories, the pinned commit of each, the modules to build, and the build stage.
+- `.github/workflows/build.yml`: the builder. It is started by hand, for one stage or one repository.
+- `scripts/check-source.sh`: runs before each build.
+  - **Licence:** the licence file at the pinned commit must be an open licence on the allow-list. Otherwise the build stops and the repository is reported.
+  - **Ancestry:** no commit in the pinned history may add the text of the Business Source License, and the tree at the pinned commit must not contain it.
+- `.github/ci/settings.xml`: Maven settings for the builder. Central and this registry only. Every other repository an upstream pom names is mirrored away.
+- `docs/manifest.md`: the manifest format. Each build writes one manifest file, kept as a workflow artifact and attached to the run.
+
+## Rules
+- Only public upstream commits, pinned in `sources.yml`. A pin moves only by a reviewed pull request.
+- Only open licences. A repository whose pinned commit is not open-licensed is dropped and reported.
+- No credentials in files or logs. The workflow deploys with its own `GITHUB_TOKEN` (`packages: write` on this repository).
+- Versions stay what the helix-10.1 poms ask for, so consumers need no pom changes.
+
+## Reading the registry
+Consumers add the repository `https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps` with a read-only token from their own secrets. See pentaho-platform helix-10.1's `.github/ci/settings.xml`.

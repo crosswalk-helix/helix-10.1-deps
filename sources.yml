@@ -1,0 +1,119 @@
+# Upstream sources built into this registry, in build stages. A stage only needs what earlier stages published.
+# commit: the head of the public 10.1 branch on 2026-12-26 (from the plan). Moves only by a reviewed pull request.
+# modules: Maven -pl selectors (artifact ids); empty means the whole repository.
+# jdk: the JDK the 10.1 sources build with.
+sources:
+  # stage 1: parents and build plugins
+  - name: maven-parent-poms
+    stage: 1
+    repository: pentaho/maven-parent-poms
+    ref: "10.1"
+    commit: 3614095804ac338a70d53bcca99105d4239946a4
+    modules: ""
+    jdk: "11"
+  # stage 2: leaves
+  - name: pentaho-actionsequence-dom
+    stage: 2
+    repository: pentaho/pentaho-actionsequence-dom
+    ref: "10.1"
+    commit: cc1ffc7dc804275355103269d9472b91da446573
+    modules: ""
+    jdk: "11"
+  - name: pentaho-commons-database
+    stage: 2
+    repository: pentaho/pentaho-commons-database
+    ref: "10.1"
+    commit: 21712945c3258eb8f0f6a54ff517d32f6bebeb18
+    modules: ":commons-database-model"
+    jdk: "11"
+  - name: pentaho-commons-xul
+    stage: 2
+    repository: pentaho/pentaho-commons-xul
+    ref: "10.1"
+    commit: a1590614678791dbd7fbafe5f4adcbf2fdc466f3
+    modules: ":commons-xul-core,:commons-xul-html,:commons-xul-swing,:commons-xul-swt"
+    jdk: "11"
+  - name: metastore
+    stage: 2
+    repository: pentaho/metastore
+    ref: "10.1"
+    commit: 4a32d717b34c51822725a788d6c9c021b980887d
+    modules: ""
+    jdk: "11"
+  - name: pentaho-commons-json
+    stage: 2
+    repository: pentaho/pentaho-commons-json
+    ref: "10.1"
+    commit: 0d6f90380a20b39a8276ad37c27bee08552bd97e
+    modules: ""
+    jdk: "11"
+  # stage 3: Kettle (only the modules the platform needs)
+  - name: pentaho-kettle
+    stage: 3
+    repository: pentaho/pentaho-kettle
+    ref: "10.1"
+    commit: 6cc4bf72ac8e24b009f30a6c63424bb23e8e08f8
+    modules: ":kettle-core,:kettle-engine,:kettle-dbdialog,:kettle-ui-swt,:pentaho-metastore-locator-api"
+    jdk: "11"
+  # stage 4: Kettle's users
+  - name: pentaho-osgi-bundles
+    stage: 4
+    repository: pentaho/pentaho-osgi-bundles
+    ref: "10.1"
+    commit: 2459e67d5570eb1ee056bec5dd66130fab7bd4b1
+    modules: ":pentaho-capability-manager,:pentaho-service-coordinator"
+    jdk: "11"
+  - name: pentaho-connections
+    stage: 4
+    repository: pentaho/pentaho-connections
+    ref: "10.1"
+    commit: 723263e5291b50c475b2d828cd526412242eff6c
+    modules: ""
+    jdk: "11"
+  - name: pdi-dataservice-plugin
+    stage: 4
+    repository: pentaho/pdi-dataservice-plugin
+    ref: "10.1"
+    commit: 465c82b17492a8ea11f2f0a2cf1f70f98e67a7be
+    modules: ":pdi-dataservice-client-plugin,:pdi-dataservice-client-plugin-api"
+    jdk: "11"
+  - name: pentaho-metadata
+    stage: 4
+    repository: pentaho/pentaho-metadata
+    ref: "10.1"
+    commit: 2f0cd1998f5f19b35183a185abb051baf0b8a87c
+    modules: ""
+    jdk: "11"
+  # stage 5: Mondrian, then charting
+  - name: mondrian
+    stage: 5
+    repository: pentaho/mondrian
+    ref: "10.1"
+    commit: 4ca46123f10ebb97a3faf9e50fc15dcc18468eb8
+    modules: ":mondrian"
+    jdk: "11"
+  - name: pentaho-chartbeans
+    stage: 5
+    repository: pentaho/pentaho-chartbeans
+    ref: "10.1"
+    commit: 852c59c2f18ce44cad33869889d54a1d9ee19bcb
+    modules: ""
+    jdk: "11"
+  # stage 6: Reporting, then the report wizard
+  - name: pentaho-reporting
+    stage: 6
+    repository: pentaho/pentaho-reporting
+    ref: "10.1"
+    commit: ac9b5bf04e0093669c67780e53529470f470ebfa
+    modules: ":classic-core,:classic-extensions,:classic-extensions-cda,:classic-extensions-drill-down,:classic-extensions-kettle,:classic-extensions-mondrian,:classic-extensions-olap4j,:classic-extensions-pmd,:classic-extensions-reportdesigner-parser,:classic-extensions-sampledata,:classic-extensions-scripting,:classic-extensions-toc,:classic-extensions-xpath,:legacy-charts,:legacy-functions,:wizard-core"
+    jdk: "11"
+  - name: pentaho-reportwizard-core
+    stage: 7
+    repository: pentaho/pentaho-reportwizard-core
+    ref: "10.1"
+    commit: 6756416e6672bdccf3a16ed0cb88917033cf4957
+    modules: ""
+    jdk: "11"
+# Still to confirm before their stage (see the plan): the Pentaho Maven plugins (license-helper and others),
+# pentaho-encryption-support and pentaho-vfs-browser (probably modules of pentaho-kettle), simple-jndi 1.0.14
+# (pentaho/pentaho-simple-jndi, tag), and the patched oak-shaded-guava (ours).

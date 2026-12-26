@@ -1,0 +1,43 @@
+<!-- Builder settings: Maven Central and this registry only. Every other repository that an upstream pom names
+     (including Pentaho's own) is mirrored to Central, so nothing is ever fetched from anywhere else. -->
+<settings>
+  <servers>
+    <server>
+      <id>helix-10.1-deps</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN}</password>
+    </server>
+  </servers>
+  <mirrors>
+    <mirror>
+      <id>central-only</id>
+      <name>Maven Central</name>
+      <url>https://repo.maven.apache.org/maven2</url>
+      <mirrorOf>*,!helix-10.1-deps</mirrorOf>
+    </mirror>
+  </mirrors>
+  <profiles>
+    <profile>
+      <id>helix-10.1-deps</id>
+      <repositories>
+        <repository>
+          <id>helix-10.1-deps</id>
+          <url>https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>helix-10.1-deps</id>
+          <url>https://maven.pkg.github.com/crosswalk-data/helix-10.1-deps</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles>
+    <activeProfile>helix-10.1-deps</activeProfile>
+  </activeProfiles>
+</settings>
