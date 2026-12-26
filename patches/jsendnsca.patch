@@ -1,8 +1,15 @@
 diff --git a/pom.xml b/pom.xml
-index 3b0ce5a..a026162 100644
+index 3b0ce5a..b3bbc88 100644
 --- a/pom.xml
 +++ b/pom.xml
-@@ -172,6 +172,7 @@
+@@ -1,5 +1,6 @@
+ <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+ 	<properties>
++		<maven.javadoc.skip>true</maven.javadoc.skip>
+ 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+ 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+ 	</properties>
+@@ -172,6 +173,7 @@
  			<plugin>
  				<groupId>org.apache.felix</groupId>
  				<artifactId>maven-bundle-plugin</artifactId>
@@ -10,7 +17,7 @@ index 3b0ce5a..a026162 100644
  				<executions>
  					<execution>
  						<id>bundle-manifest</id>
-@@ -225,7 +226,7 @@
+@@ -225,7 +227,7 @@
  		<dependency>
  			<groupId>org.hamcrest</groupId>
  			<artifactId>hamcrest-all</artifactId>
