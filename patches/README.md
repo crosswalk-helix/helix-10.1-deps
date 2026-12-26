@@ -22,3 +22,11 @@ Removes the `pentaho:pentaho-service-coordinator` dependency from `api/pom.xml`.
 - Excludes `org.netbeans:*` from `pentaho-cwm`, whose pom names the same modified build.
 
 The pentaho-metadata sources are unchanged. The stub only satisfies the compiler for `org.pentaho.pms.core.CWM`; at run time the real MDR libraries are needed, and platform CI doesn't exercise that path. The war question is tracked separately.
+
+## pentaho-chartbeans
+A code patch (approved): it removes the Open Flash Chart engine, because helix-10.1 doesn't ship Open Flash Chart (it needs a Flash player, and no browser has run one since 2021) and pentaho-ofc4j is not published here in any form.
+- Deletes `plugin/openflashchart/` (OpenFlashChartPlugin, OpenFlashChartFactoryEngine, outputs/OpenFlashChartOutput).
+- In `ChartBeanFactory` and `ChartFactory`, drops the `else if` branch that created that plugin. A request for that engine id now gets no plugin, the same path an unknown engine id takes.
+- Drops the four `testOpenFlash*` methods from `src/it/.../PluginIT.java`, and the pentaho-ofc4j dependency and its version property from the pom.
+
+Everything else is unchanged. The platform removes its Open Flash Chart action in its own pull request.
