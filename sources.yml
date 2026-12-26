@@ -124,7 +124,7 @@ sources:
     jdk: "11"
   # stage 4: Kettle's users
   - name: pentaho-osgi-bundles
-    stage: 4
+    stage: 2b   # its two modules need only their parent; the upstream api (stage 3) needs pentaho-service-coordinator
     repository: pentaho/pentaho-osgi-bundles
     ref: "10.1"
     commit: 2459e67d5570eb1ee056bec5dd66130fab7bd4b1
