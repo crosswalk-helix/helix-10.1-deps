@@ -1,0 +1,34 @@
+diff --git a/pom.xml b/pom.xml
+index dcdb268..026cea6 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -119,10 +119,12 @@
+       <artifactId>mof</artifactId>
+       <version>${netbeans.version}</version>
+     </dependency>
++    <!-- helix-10.1-deps: a compile-only stand-in for the two nbmdr classes CWM.java names; provided, so never passed on -->
+     <dependency>
+-      <groupId>org.netbeans</groupId>
+-      <artifactId>nbmdr</artifactId>
+-      <version>${netbeans-custom.version}</version>
++      <groupId>org.pentaho.helix.stub</groupId>
++      <artifactId>nbmdr-compile-stub</artifactId>
++      <version>1.0.0</version>
++      <scope>provided</scope>
+     </dependency>
+     <dependency>
+       <groupId>pentaho</groupId>
+@@ -149,6 +151,13 @@
+       <groupId>pentaho</groupId>
+       <artifactId>pentaho-cwm</artifactId>
+       <version>${pentaho-cwm.version}</version>
++      <!-- helix-10.1-deps: its pom names a modified nbmdr build that is not published here -->
++      <exclusions>
++        <exclusion>
++          <groupId>org.netbeans</groupId>
++          <artifactId>*</artifactId>
++        </exclusion>
++      </exclusions>
+     </dependency>
+     <dependency>
+       <groupId>org.pentaho.reporting.library</groupId>

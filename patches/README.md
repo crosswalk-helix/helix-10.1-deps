@@ -16,3 +16,9 @@ Removes the `monetdb:monetdb-jdbc` 2.8 dependency from `engine/pom.xml`. That dr
 
 ## pentaho-platform-api-10.1
 Removes the `pentaho:pentaho-service-coordinator` dependency from `api/pom.xml`. No api source uses it, and it is an OSGi piece that this registry no longer builds, because helix-10.1 needs nothing related to OSGi. The api sources are unchanged.
+
+## pentaho-metadata
+- Replaces the dependency on `org.netbeans:nbmdr:200507110943-custom`, a modified NetBeans MDR build without published source, with our compile-only stub `org.pentaho.helix.stub:nbmdr-compile-stub` (`ours/nbmdr-compile-stub`, Apache-2.0). It is in `provided` scope, so the published pom doesn't pass it on.
+- Excludes `org.netbeans:*` from `pentaho-cwm`, whose pom names the same modified build.
+
+The pentaho-metadata sources are unchanged. The stub only satisfies the compiler for `org.pentaho.pms.core.CWM`; at run time the real MDR libraries are needed, and platform CI doesn't exercise that path. The war question is tracked separately.
