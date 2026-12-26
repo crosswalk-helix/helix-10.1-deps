@@ -1,0 +1,13 @@
+diff --git a/pom.xml b/pom.xml
+index 3b0ce5a..77a6a97 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -225,7 +225,7 @@
+ 		<dependency>
+ 			<groupId>org.hamcrest</groupId>
+ 			<artifactId>hamcrest-all</artifactId>
+-			<version>1.2</version>
++			<version>1.3</version>
+ 			<scope>test</scope>
+ 		</dependency>
+ 	</dependencies>
