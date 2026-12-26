@@ -13,3 +13,6 @@ Changes the test-scope dependency `org.hamcrest:hamcrest-all` from 1.2, which is
 
 ## pentaho-kettle-engine
 Removes the `monetdb:monetdb-jdbc` 2.8 dependency from `engine/pom.xml`. That driver's licence (MonetDB Public License 1.1) is not on our allow-list, so it is never published here. In 10.1 the MonetDB bulk loader is its own plugin (`plugins/monet-db-bulk-loader`), and kettle-engine keeps only that step's resources. CI only: the war question for the driver is tracked separately.
+
+## pentaho-osgi-bundles
+Keeps only `pentaho-service-coordinator` and `pentaho-capability-manager` in the root pom's module list (profile `lowdeps`). Maven reads every module of the reactor even with `-pl`. Several of the other modules use packaging `feature`, which needs a vendor build extension (`karaf-maven-plugin` 4.2.15 from a non-public group) that is not available here. The two modules built are unchanged. They are plain OSGi bundles, and the helix-10.1 platform no longer runs OSGi.
