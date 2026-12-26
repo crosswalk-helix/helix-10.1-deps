@@ -19,6 +19,7 @@ kind() { # licence kind of a text on stdin
     *"Eclipse Public License"*) echo EPL-1.0 ;;
     *"Mozilla Public License"*"2.0"*) echo MPL-2.0 ;;
     *"Mozilla Public License"*) echo MPL-1.1 ;;
+    *"GNU GENERAL PUBLIC LICENSE"*[Cc]"lasspath"*[Ee]"xception"*|*[Cc]"lasspath"*[Ee]"xception"*"GNU GENERAL PUBLIC LICENSE"*) echo GPL-2.0-with-classpath-exception ;;
     *"GNU GENERAL PUBLIC LICENSE"*) echo GPL-2.0 ;;
     *) echo unknown ;;
   esac
@@ -42,8 +43,18 @@ for f in "${files[@]}"; do
   [ "$k" = pointer ] && continue
   s=$(git show "$commit:$f" | sha)
   kinds+=("$k"); entries+=("{\"file\": \"$f\", \"licence\": \"$k\", \"sha256\": \"$s\"}")
-  case "$k" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0) ;; *) allowed=false ;; esac
+  case "$k" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception) ;; *) allowed=false ;; esac
 done
+# No licence file at all: the root pom's <licenses> is the only declaration; use it, and record that.
+if [ ${#entries[@]} -eq 0 ] && git cat-file -e "$commit:pom.xml" 2>/dev/null; then
+  names=$(git show "$commit:pom.xml" | tr '\n' ' ' | grep -o '<licenses>.*</licenses>' | grep -o '<name>[^<]*</name>' | sed 's/<[^>]*>//g' || true)
+  if [ -n "$names" ]; then
+    k=$(echo "$names" | kind)
+    kinds+=("$k"); entries+=("{\"file\": \"pom.xml <licenses>\", \"licence\": \"$k\", \"declared\": \"$(echo $names)\"}")
+    case "$k" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception) ;; *) allowed=false ;; esac
+    first="pom.xml"
+  fi
+fi
 [ ${#entries[@]} -eq 0 ] && allowed=false
 licence=$(printf '%s\n' "${kinds[@]:-none}" | sort -u | paste -sd, -)
 
@@ -52,7 +63,7 @@ if [ -n "$(git log --format=%H -S'Business Source License' "$commit" -- . | head
 in_tree=false
 if git grep -q -I 'Business Source License' "$commit" -- . 2>/dev/null; then in_tree=true; fi
 
-first=${files[0]:-}
+first=${first:-${files[0]:-}}
 cat > "$out" <<EOF
 {"licence_file": "${first}", "licence": "${licence}", "licence_sha256": "$( [ -n "$first" ] && git show "$commit:$first" | sha )",
  "licence_files": [$(IFS=,; echo "${entries[*]:-}")],
