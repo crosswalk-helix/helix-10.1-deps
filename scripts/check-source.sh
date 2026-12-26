@@ -59,14 +59,24 @@ if [ ${#entries[@]} -eq 0 ] && git cat-file -e "$commit:pom.xml" 2>/dev/null; th
 fi
 # Still nothing: the source headers, only if every .java file carries the same allowed licence header.
 if [ ${#entries[@]} -eq 0 ]; then
-  n=0; same=""; mixed=false
+  n=0; same=""; mixed=false; counts=""
   while IFS= read -r f; do
-    k=$(git show "$commit:$f" | head -40 | kind); n=$((n+1))
+    k=$( { git show "$commit:$f" 2>/dev/null || true; } | head -40 | kind || true ); n=$((n+1)); counts="$counts$k\n"
     if [ -z "$same" ]; then same=$k; elif [ "$k" != "$same" ]; then mixed=true; fi
   done < <(git ls-tree -r --name-only "$commit" | grep -E '\.java$' || true)
+  summary=$(printf "$counts" | sort | uniq -c | awk '{printf "%s%s %s", (NR>1?", ":""), $1, $2}')
+  # A recorded exception (sources.yml "exception"): a mix is accepted only if every header is allowed or missing.
+  if $mixed && [ -n "${EXCEPTION:-}" ]; then
+    bad=$(printf "$counts" | sort -u | grep -vxE 'Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD|unknown' || true)
+    if [ -z "$bad" ]; then
+      echo "exception applied: $EXCEPTION (headers: $summary)"
+      mixed=false; same=$(printf "$counts" | grep -v unknown | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
+      exception_note="$EXCEPTION; headers: $summary"
+    fi
+  fi
   if [ "$n" -gt 0 ]; then
     kinds+=("$same")
-    entries+=("{\"file\": \"source headers ($( $mixed && echo mixed || echo "$n of $n") files)\", \"licence\": \"$( $mixed && echo mixed || echo "$same")\"}")
+    entries+=("{\"file\": \"source headers ($( $mixed && echo "mixed: $summary" || echo "${exception_note:+exception: }$( [ -n "${exception_note:-}" ] && echo "$summary" || echo "$n of $n")") files)\", \"licence\": \"$( $mixed && echo mixed || echo "$same")\"}")
     first="source headers"
     if $mixed; then allowed=false; fi
     case "$same" in Apache-2.0|LGPL-2.1|EPL-1.0|EPL-2.0|MPL-1.1|MPL-2.0|GPL-2.0-with-classpath-exception|MIT|BSD) ;; *) allowed=false ;; esac
@@ -84,6 +94,7 @@ first=${first:-${files[0]:-}}
 cat > "$out" <<EOF
 {"licence_file": "${first}", "licence": "${licence}", "licence_sha256": "$( [ -n "$first" ] && git cat-file -e "$commit:$first" 2>/dev/null && git show "$commit:$first" | sha )",
  "licence_files": [$(IFS=,; echo "${entries[*]:-}")],
+ "exception": "${exception_note:-}",
  "licence_allowed": ${allowed}, "bsl_text_in_history": ${in_history}, "bsl_text_in_tree": ${in_tree}}
 EOF
 echo "licence=${licence} (${#entries[@]} file(s)) allowed=${allowed} bsl_text_in_history=${in_history} bsl_text_in_tree=${in_tree}"

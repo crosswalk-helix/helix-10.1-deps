@@ -63,6 +63,8 @@ jobs:
           git -C src checkout --quiet --detach "${{ matrix.commit }}"
 
       - name: Check licence and history
+        env:
+          EXCEPTION: ${{ matrix.exception }}
         run: bash scripts/check-source.sh src "${{ matrix.commit }}" checks.json
 
       - name: Apply our recorded patch, if any

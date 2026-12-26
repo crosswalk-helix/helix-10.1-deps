@@ -55,6 +55,7 @@ doc = {
         'licence_sha256': checks.get('licence_sha256'),
     },
     'checks': {k: checks[k] for k in ('licence_allowed', 'bsl_text_in_history', 'bsl_text_in_tree')},
+    'exceptions': [checks['exception']] if checks.get('exception') else [],
     'build': {
         'workflow_run': os.environ.get('RUN_URL'),
         'jdk': entry.get('jdk'),

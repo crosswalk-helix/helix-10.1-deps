@@ -48,6 +48,7 @@ sources:
     commit: 4a32d717b34c51822725a788d6c9c021b980887d
     modules: ""
     jdk: "11"
+    exception: "no licence file or pom licences; 88 LGPL-2.1, 1 Apache-2.0, 5 without a header in an LGPL-2.1 project (reviewer exception)"
   - name: pentaho-commons-json
     stage: 2
     repository: pentaho/pentaho-commons-json
