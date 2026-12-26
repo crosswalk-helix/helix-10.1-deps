@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "name": "pdi-build-thirdparty",
+  "published_by": "deploy:deploy-file from the analyst machine (reviewer decision, option b)",
+  "source": {
+    "repository": "https://github.com/crosswalk-data/pdi-build",
+    "commit": "76b019d32e75aaee8c678dde97923bb272846a15"
+  },
+  "rule": "only jars whose licence was read and is open; others are not published",
+  "artifacts": [
+    {
+      "gav": "com.mockrunner:mockrunner-servlet:0.3.7",
+      "file": "mockrunner-servlet-0.3.7.jar",
+      "sha256": "33f279033a70ee040dcf3ad26ddd5d729d640f021a68fd297f6ba721a8d10fe1",
+      "licence": "Apache-2.0",
+      "licence_read_from": "mockrunner-servlet-0.3.7.jar!/LICENSE-apache.txt",
+      "path": "thirdparty/com/mockrunner/mockrunner-servlet/0.3.7"
+    },
+    {
+      "gav": "infobright:infobright-core:3.4",
+      "file": "infobright-core-3.4.jar",
+      "sha256": "c36d8d704afed27c6983f222b7badd6ba6c03428a6ca9c411143d5fd5bc86383",
+      "licence": "MIT",
+      "licence_read_from": "infobright-core-3.4.jar!/LICENSE.txt",
+      "path": "thirdparty/infobright/infobright-core/3.4"
+    },
+    {
+      "gav": "javacup:javacup:10k",
+      "file": "javacup-10k.jar",
+      "sha256": "12af05de7fc6b27e00f083a207a0f70feb8b0d091d1ef2cbbabb00c48735832b",
+      "licence": "CUP (permissive, HPND-style)",
+      "licence_read_from": "javacup-10k.jar!/LICENSE",
+      "path": "thirdparty/javacup/javacup/10k"
+    },
+    {
+      "gav": "jug-lgpl:jug-lgpl:2.0.0",
+      "file": "jug-lgpl-2.0.0.jar",
+      "sha256": "ed9aa4a83adffcd9edac2a753979ecd75a198f01d748890e4cf403f2d6587c97",
+      "licence": "LGPL-2.1",
+      "licence_read_from": "jug-lgpl-2.0.0.jar!/LICENSE",
+      "path": "thirdparty/jug-lgpl/jug-lgpl/2.0.0"
+    },
+    {
+      "gav": "org.olap4j:olap4j-xmla:1.2.0",
+      "file": "olap4j-xmla-1.2.0.jar",
+      "sha256": "3f76b487659d179c608ba073eccf9a58e391a70a5418ab1fde9c34141bbd0074",
+      "licence": "Apache-2.0",
+      "licence_read_from": "olap4j-xmla-1.2.0.jar!/LICENSE",
+      "path": "thirdparty/org/olap4j/olap4j-xmla/1.2.0"
+    },
+    {
+      "gav": "org.springframework:se-jcr:0.9",
+      "file": "se-jcr-0.9.jar",
+      "sha256": "bcd987886465d048e303ea5733642d2f779dd7de6238d05baa4d5f13e856bc48",
+      "licence": "Apache-2.0",
+      "licence_read_from": "se-jcr-0.9.pom <licenses>",
+      "path": "thirdparty/org/springframework/se-jcr/0.9"
+    },
+    {
+      "gav": "org.syslog4j:syslog4j:0.9.46",
+      "file": "syslog4j-0.9.46.jar",
+      "sha256": "9c9f44fb457fc3157f5dab7e9c94b027e964986545d8ee312380ae3f882a75ed",
+      "licence": "LGPL-2.1",
+      "licence_read_from": "syslog4j-0.9.46.jar!/META-INF/LICENSE.txt",
+      "path": "thirdparty/org/syslog4j/syslog4j/0.9.46"
+    },
+    {
+      "gav": "org.tuckey:urlrewrite:3.2.0",
+      "file": "urlrewrite-3.2.0.jar",
+      "sha256": "41c8f074a15677da9635a878b44a38a301e51713f0ea58e51fc11a6484b95fd5",
+      "licence": "BSD-3-Clause",
+      "licence_read_from": "urlrewrite-3.2.0.jar!/META-INF/LICENSE.txt",
+      "path": "thirdparty/org/tuckey/urlrewrite/3.2.0"
+    },
+    {
+      "gav": "pentaho:pentaho-concurrent:1.0.0",
+      "file": "pentaho-concurrent-1.0.0.jar",
+      "sha256": "374c30db5b1ff23d9da9d3da5b30382af786416d4b5be6df3a035a33c58fa9da",
+      "licence": "Apache-2.0",
+      "licence_read_from": "pentaho-concurrent-1.0.0.pom <licenses>",
+      "path": "thirdparty/pentaho/pentaho-concurrent/1.0.0"
+    },
+    {
+      "gav": "trilead-ssh2:trilead-ssh2:build213",
+      "file": "trilead-ssh2-build213.jar",
+      "sha256": "2e443ebb41904fe298d9f93d96083a2850b0c95845a5db00dd2640b64c5b4cb4",
+      "licence": "BSD-style (Trilead)",
+      "licence_read_from": "trilead-ssh2-build213.jar!/LICENSE.txt",
+      "path": "thirdparty/trilead-ssh2/trilead-ssh2/build213"
+    }
+  ]
+}
