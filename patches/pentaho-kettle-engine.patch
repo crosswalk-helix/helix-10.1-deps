@@ -1,8 +1,18 @@
 diff --git a/engine/pom.xml b/engine/pom.xml
-index 57c8934..1829603 100644
+index 57c8934..c021b23 100644
 --- a/engine/pom.xml
 +++ b/engine/pom.xml
-@@ -403,17 +403,6 @@
+@@ -133,7 +133,8 @@
+     <dependency>
+       <groupId>pentaho</groupId>
+       <artifactId>pentaho-platform-api</artifactId>
+-      <version>${project.version}</version>
++      <!-- helix-10.1 registry: the upstream api is published under its own release version, not Kettle's -->
++      <version>10.1.0.0-helix1</version>
+     </dependency>
+ 
+     <!-- Reporting dependencies -->
+@@ -403,17 +404,6 @@
          </exclusion>
        </exclusions>
      </dependency>
