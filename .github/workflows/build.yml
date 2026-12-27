@@ -107,6 +107,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # a root pom that inherits its version from the parent gets the parent's version written out first
+          python3 scripts/ensure-own-version.py src/pom.xml
           mvn -B -q -s .github/ci/settings.xml -f src/pom.xml \
             org.codehaus.mojo:versions-maven-plugin:2.17.1:set \
             -DnewVersion="${{ matrix.release_version }}" -DgenerateBackupPoms=false -DprocessAllModules=true
