@@ -14,6 +14,8 @@ Changes the test-scope dependency `org.hamcrest:hamcrest-all` from 1.2, which is
 ## pentaho-kettle-engine
 Removes the `monetdb:monetdb-jdbc` 2.8 dependency from `engine/pom.xml`. That driver's licence (MonetDB Public License 1.1) is not on our allow-list, so it is never published here. In 10.1 the MonetDB bulk loader is its own plugin (`plugins/monet-db-bulk-loader`), and kettle-engine keeps only that step's resources. CI only: the war question for the driver is tracked separately.
 
+It also names two dependencies outside the Kettle build at their own release versions. In `engine/pom.xml`, `pentaho:pentaho-platform-api` becomes `10.1.0.0-helix1`; in `plugins/metastore-locator/api/pom.xml`, `pentaho:metastore` becomes `10.1.0.0-helix1`. Upstream names both with `${project.version}`, and Kettle's release version (helix2) is not theirs.
+
 ## pentaho-platform-api-10.1
 Removes the `pentaho:pentaho-service-coordinator` dependency from `api/pom.xml`. No api source uses it, and it is an OSGi piece that this registry no longer builds, because helix-10.1 needs nothing related to OSGi. The api sources are unchanged.
 
@@ -30,3 +32,6 @@ A code patch (approved): it removes the Open Flash Chart engine, because helix-1
 - Drops the four `testOpenFlash*` methods from `src/it/.../PluginIT.java`, and the pentaho-ofc4j dependency and its version property from the pom.
 
 Everything else is unchanged. The platform removes its Open Flash Chart action in its own pull request.
+
+## pentaho-reporting
+In `engine/extensions-kettle/pom.xml` and `engine/extensions-pentaho-metadata/pom.xml`, the test-scope `pentaho-kettle:kettle-core:tests` dependency takes `${pdi.version}` instead of `${project.version}`. Kettle is not part of this build, so under a release version `${project.version}` would name a Kettle version that this source doesn't choose. `${pdi.version}` is how the rest of the pom names Kettle. The sources are unchanged.

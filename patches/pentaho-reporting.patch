@@ -1,0 +1,26 @@
+diff --git a/engine/extensions-kettle/pom.xml b/engine/extensions-kettle/pom.xml
+index ed9e376..3a4e0fc 100644
+--- a/engine/extensions-kettle/pom.xml
++++ b/engine/extensions-kettle/pom.xml
+@@ -173,7 +173,7 @@
+     <dependency>
+       <groupId>pentaho-kettle</groupId>
+       <artifactId>kettle-core</artifactId>
+-      <version>${project.version}</version>
++      <version>${pdi.version}</version>
+       <classifier>tests</classifier>
+       <scope>test</scope>
+     </dependency>
+diff --git a/engine/extensions-pentaho-metadata/pom.xml b/engine/extensions-pentaho-metadata/pom.xml
+index 9bba28c..0cb5376 100644
+--- a/engine/extensions-pentaho-metadata/pom.xml
++++ b/engine/extensions-pentaho-metadata/pom.xml
+@@ -79,7 +79,7 @@
+     <dependency>
+       <groupId>pentaho-kettle</groupId>
+       <artifactId>kettle-core</artifactId>
+-      <version>${project.version}</version>
++      <version>${pdi.version}</version>
+       <classifier>tests</classifier>
+       <scope>test</scope>
+     </dependency>

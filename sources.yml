@@ -176,8 +176,11 @@ sources:
     repository: pentaho/pentaho-reporting
     ref: "10.1"
     commit: ac9b5bf04e0093669c67780e53529470f470ebfa
-    modules: ":classic-core,:classic-extensions,:classic-extensions-cda,:classic-extensions-drill-down,:classic-extensions-kettle,:classic-extensions-mondrian,:classic-extensions-olap4j,:classic-extensions-pmd,:classic-extensions-reportdesigner-parser,:classic-extensions-sampledata,:classic-extensions-scripting,:classic-extensions-toc,:classic-extensions-xpath,:legacy-charts,:legacy-functions,:wizard-core"
+    modules: ":classic-core,:classic-extensions,:classic-extensions-cda,:classic-extensions-drill-down,:classic-extensions-kettle,:classic-extensions-mondrian,:classic-extensions-olap4j,:classic-extensions-pmd,:classic-extensions-reportdesigner-parser,:classic-extensions-sampledata,:classic-extensions-scripting,:classic-extensions-toc,:classic-extensions-xpath,:legacy-charts,:legacy-functions,:wizard-core,:flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:librepository,:libserializer,:libswing,:libxml"
     jdk: "11"
+    # The release build also builds the reporting libraries the platform uses (listed above), so they come out under the
+    # same version. pentaho-reporting-libraries (stage 3) stays a SNAPSHOT build for Kettle; the two never share a version.
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-reportwizard-core
     stage: 7
     repository: pentaho/pentaho-reportwizard-core
@@ -185,6 +188,7 @@ sources:
     commit: 6756416e6672bdccf3a16ed0cb88917033cf4957
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
 # Still to confirm before their stage (see the plan): the Pentaho Maven plugins (license-helper and others),
 # pentaho-vfs-browser (probably a module of pentaho-kettle), simple-jndi 1.0.14
 # (pentaho/pentaho-simple-jndi, tag), and the patched oak-shaded-guava (ours).
