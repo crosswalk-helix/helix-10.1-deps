@@ -11,7 +11,7 @@ index dcdb268..026cea6 100644
 -      <groupId>org.netbeans</groupId>
 -      <artifactId>nbmdr</artifactId>
 -      <version>${netbeans-custom.version}</version>
-+      <groupId>org.pentaho.helix.stub</groupId>
++      <groupId>com.crosswalkdata.helix.stub</groupId>
 +      <artifactId>nbmdr-compile-stub</artifactId>
 +      <version>1.0.0</version>
 +      <scope>provided</scope>

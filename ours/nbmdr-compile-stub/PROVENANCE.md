@@ -1,6 +1,6 @@
 # nbmdr-compile-stub: provenance
 
-Our own Apache-2.0 module, published as `org.pentaho.helix.stub:nbmdr-compile-stub:1.0.0` and never under
+Our own Apache-2.0 module, published as `com.crosswalkdata.helix.stub:nbmdr-compile-stub:1.0.0` and never under
 `org.netbeans` coordinates. It lets this registry compile pentaho-metadata 10.1, whose class
 `org.pentaho.pms.core.CWM` names two classes of the NetBeans MDR implementation (nbmdr). The build of nbmdr that
 pentaho-metadata names is a modified one with no published source, so it is not published here.
