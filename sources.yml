@@ -159,6 +159,7 @@ sources:
     commit: 2f0cd1998f5f19b35183a185abb051baf0b8a87c
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   # stage 5: charting (Mondrian moved to stage 3)
   - name: pentaho-chartbeans
     stage: 5
@@ -168,6 +169,7 @@ sources:
     modules: ""
     jdk: "11"
     exception: "no licence file or pom licences; 228 LGPL-2.1, 2 MPL-1.1 (tests), 1 Apache-2.0 (test), 2 without a licence line (one JFreeChart-derived, LGPL-2.1 upstream; one project file) in an LGPL-2.1 project (reviewer exception)"
+    release_version: "10.1.0.0-helix1"
   # stage 6: Reporting, then the report wizard
   - name: pentaho-reporting
     stage: 6
