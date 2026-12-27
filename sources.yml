@@ -33,7 +33,7 @@ sources:
     ref: ""
     commit: ""
     modules: ""
-    jdk: "11"
+    jdk: "17"   # Oak 2.8.0 enforces Java 17
   - name: nbmdr-compile-stub
     stage: 3   # needs mdrapi and jmi (published third-party jars); pentaho-metadata (stage 4) compiles against it
     repository: ours
