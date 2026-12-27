@@ -125,7 +125,9 @@ jobs:
           if [ "${{ matrix.repository }}" != ours ]; then args+=(-DskipTests); fi
           # A release version can be uploaded only once, so a partly published reactor could never be finished. With a
           # release_version the reactor deploys at the end, after every module has built (installAtEnd/deployAtEnd).
-          if [ -n "${{ matrix.release_version }}" ]; then args+=(-DinstallAtEnd=true -DdeployAtEnd=true); fi
+          # obrRepository=NONE: maven-bundle-plugin's OBR index would read the jar from the local repository before
+          # the install at the end, and the registry doesn't use OBR.
+          if [ -n "${{ matrix.release_version }}" ]; then args+=(-DinstallAtEnd=true -DdeployAtEnd=true -DobrRepository=NONE); fi
           mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" \
             -DaltDeploymentRepository=helix-10.1-deps::default::https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps \
             deploy 2>&1 | tee maven.log

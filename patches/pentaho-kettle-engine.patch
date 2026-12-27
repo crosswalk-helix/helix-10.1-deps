@@ -30,3 +30,17 @@ index 57c8934..c021b23 100644
      <dependency>
        <groupId>org.odftoolkit</groupId>
        <artifactId>odfdom-java</artifactId>
+diff --git a/plugins/metastore-locator/api/pom.xml b/plugins/metastore-locator/api/pom.xml
+index 8feac45..5778d92 100644
+--- a/plugins/metastore-locator/api/pom.xml
++++ b/plugins/metastore-locator/api/pom.xml
+@@ -14,7 +14,8 @@
+     <dependency>
+       <groupId>pentaho</groupId>
+       <artifactId>metastore</artifactId>
+-      <version>${project.version}</version>
++      <!-- helix-10.1 registry: metastore is published under its own release version, not Kettle's -->
++      <version>10.1.0.0-helix1</version>
+     </dependency>
+     <dependency>
+       <groupId>org.slf4j</groupId>
