@@ -343,6 +343,18 @@
       "usage": "needed: classic-core (registry stage 6) compiles against it (BSHExpression). 169 classes.",
       "note": "replaces an empty jar published in error from a source build of the tag (its pom has no build section; the release was built with Ant); that version was removed by the maintainers",
       "published_from": "the upstream release assets of github.com/beanshell/beanshell release 2.1.1 (bsh-2.1.1.jar, bsh-2.1.1.pom, bsh-2.1.1-sources.jar); the jar is byte-identical to the copy in the third-party folder"
+    },
+    {
+      "gav": "barbecue:barbecue:1.5-beta1",
+      "file": "barbecue-1.5-beta1.jar",
+      "sha256": "f7e27c911d5174e2e8c6404939fab49d351b9957b5d7e6a833bc3b3ec942e048",
+      "licence": "BSD-3-Clause",
+      "licence_read_from": "barbecue-1.5-beta1.jar!/LICENSE.txt",
+      "licence_text": "thirdparty/licences/barbecue_barbecue_1.5-beta1.txt",
+      "source_url": "http://barbecue.sourceforge.net/ (sources jar: Maven Central net.sourceforge.barbecue:barbecue:1.5-beta1)",
+      "evidence": "confirmed",
+      "published_from": "Maven Central net.sourceforge.barbecue:barbecue:1.5-beta1 (jar and sources jar, byte-identical to the third-party folder copy), under the barbecue:barbecue coordinates the reporting poms use",
+      "usage": "needed: reporting classic-extensions (registry stage 6), barcode elements"
     }
   ]
 }
