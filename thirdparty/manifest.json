@@ -378,6 +378,17 @@
       "evidence": "confirmed",
       "published_from": "Maven Central org.samba.jcifs:jcifs:1.3.3 (byte-identical to the third-party folder copy), under the jcifs:jcifs coordinates the reporting poms use",
       "usage": "needed: reporting classic-extensions-pmd (registry stage 6). 246 classes. Platform CI leaves it out (-Dhelix.ci)."
+    },
+    {
+      "gav": "org.springframework.security:spring-security-core-tests:2.0.5.RELEASE",
+      "file": "spring-security-core-tests-2.0.5.RELEASE.jar",
+      "sha256": "7bb4fd6bf96c784ffffed31cfc9710802ed703a37b105137ac518b1851429090",
+      "licence": "Apache-2.0",
+      "licence_read_from": "tag 2.0.5.RELEASE of github.com/spring-projects/spring-security (commit 4361211c) and the parent pom of 2.0.5.RELEASE on Maven Central (Apache License 2.0)",
+      "licence_text": "thirdparty/licences/org.springframework.security_spring-security-core-tests_2.0.5.RELEASE.txt",
+      "source_url": "https://github.com/spring-projects/spring-security/tree/2.0.5.RELEASE",
+      "evidence": "[inferred] (the test artifact is not on Central); contents checked: all 248 top-level classes in the jar have a matching test source in the tag",
+      "usage": "needed: platform CI test JdbcUserRoleListServiceTest (PopulatedDatabase); scope test only"
     }
   ]
 }
