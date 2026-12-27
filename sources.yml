@@ -55,6 +55,7 @@ sources:
     commit: 99e2e5f20c0dff799ba5ab01d1906b6b016d39ce
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-platform-api-10.1
     stage: 3   # needs pentaho-connections (stage 2); upstream 10.1 (javax) api, which kettle-engine compiles against; our platform builds its own api in its reactor
     repository: pentaho/pentaho-platform
@@ -70,6 +71,7 @@ sources:
     commit: ""
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-actionsequence-dom
     stage: 2b   # needs pentaho-connections (stage 2); the upstream api (stage 3) needs it
     repository: pentaho/pentaho-actionsequence-dom
@@ -77,6 +79,7 @@ sources:
     commit: cc1ffc7dc804275355103269d9472b91da446573
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-commons-database
     stage: 2
     repository: pentaho/pentaho-commons-database
@@ -84,6 +87,7 @@ sources:
     commit: 21712945c3258eb8f0f6a54ff517d32f6bebeb18
     modules: ":commons-database-model"
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-commons-xul
     stage: 2
     repository: pentaho/pentaho-commons-xul
@@ -91,6 +95,7 @@ sources:
     commit: a1590614678791dbd7fbafe5f4adcbf2fdc466f3
     modules: ":commons-xul-core,:commons-xul-html"   # the platform resolves only these at this version
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: metastore
     stage: 2
     repository: pentaho/metastore
@@ -99,6 +104,7 @@ sources:
     modules: ""
     jdk: "11"
     exception: "no licence file or pom licences; 88 LGPL-2.1, 1 Apache-2.0, 5 without a header in an LGPL-2.1 project (reviewer exception)"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-commons-json
     stage: 2
     repository: pentaho/pentaho-commons-json
@@ -106,6 +112,7 @@ sources:
     commit: 0d6f90380a20b39a8276ad37c27bee08552bd97e
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   # stage 3: Kettle (only the modules the platform needs)
   - name: pentaho-kettle
     stage: 3
@@ -145,6 +152,7 @@ sources:
     commit: 723263e5291b50c475b2d828cd526412242eff6c
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-metadata
     stage: 4
     repository: pentaho/pentaho-metadata
