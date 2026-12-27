@@ -123,6 +123,9 @@ jobs:
           if [ -n "$MODULES" ]; then args=(-pl "$MODULES" -am); fi
           # upstream sources are built without tests; our own modules run theirs
           if [ "${{ matrix.repository }}" != ours ]; then args+=(-DskipTests); fi
+          # A release version can be uploaded only once, so a partly published reactor could never be finished. With a
+          # release_version the reactor deploys at the end, after every module has built (installAtEnd/deployAtEnd).
+          if [ -n "${{ matrix.release_version }}" ]; then args+=(-DinstallAtEnd=true -DdeployAtEnd=true); fi
           mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" \
             -DaltDeploymentRepository=helix-10.1-deps::default::https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps \
             deploy 2>&1 | tee maven.log
