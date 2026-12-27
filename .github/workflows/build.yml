@@ -124,13 +124,16 @@ jobs:
           # upstream sources are built without tests; our own modules run theirs
           if [ "${{ matrix.repository }}" != ours ]; then args+=(-DskipTests); fi
           # A release version can be uploaded only once, so a partly published reactor could never be finished. With a
-          # release_version the reactor deploys at the end, after every module has built (installAtEnd/deployAtEnd).
-          # obrRepository=NONE: maven-bundle-plugin's OBR index would read the jar from the local repository before
-          # the install at the end, and the registry doesn't use OBR.
-          if [ -n "${{ matrix.release_version }}" ]; then args+=(-DinstallAtEnd=true -DdeployAtEnd=true -DobrRepository=NONE); fi
+          # release_version the reactor uploads at the end, after every module has built. That takes deploy plugin 3.x:
+          # 2.8.x keeps the deferred list per plugin classloader, and in a reactor whose modules load the plugin in
+          # different classloaders (Kettle) the last module never sees the list, so nothing is uploaded.
+          goals=(deploy)
+          if [ -n "${{ matrix.release_version }}" ]; then
+            goals=(install org.apache.maven.plugins:maven-deploy-plugin:3.1.2:deploy); args+=(-DdeployAtEnd=true)
+          fi
           mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" \
             -DaltDeploymentRepository=helix-10.1-deps::default::https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps \
-            deploy 2>&1 | tee maven.log
+            "${goals[@]}" 2>&1 | tee maven.log
           test "${PIPESTATUS[0]}" -eq 0
 
       - name: Manifest
