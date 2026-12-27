@@ -121,6 +121,7 @@ sources:
     commit: 4ca46123f10ebb97a3faf9e50fc15dcc18468eb8
     modules: ":mondrian"
     jdk: "11"
+    release_version: "10.1.0.0-helix1"   # fixed version: the platform pins it and checks its checksum (CWBA-1117)
   - name: pentaho-reporting-libraries
     stage: 3   # kettle-engine (3b) needs libformula; the libraries do not need Kettle
     repository: pentaho/pentaho-reporting

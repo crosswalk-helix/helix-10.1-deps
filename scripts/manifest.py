@@ -61,6 +61,7 @@ doc = {
         'workflow_run': os.environ.get('RUN_URL'),
         'jdk': entry.get('jdk'),
         'maven_args': entry.get('modules') or '(whole repository)',
+        'release_version': entry.get('release_version') or None,
         'started': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
     },
     'artifacts': artifacts,

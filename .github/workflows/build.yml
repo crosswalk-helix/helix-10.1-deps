@@ -98,6 +98,18 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.jdk }}
 
+      - name: Set the release version
+        # A source with release_version in sources.yml is published under that fixed version instead of its SNAPSHOT.
+        # versions:set changes only this repository's own reactor (the root pom's version, and each module's parent
+        # reference and version); external parent poms keep their versions. GitHub Packages refuses a second upload of
+        # a release version, so a published version never changes: a new build is a new version, chosen on purpose.
+        if: matrix.release_version
+        run: |
+          mvn -B -q -s .github/ci/settings.xml -f src/pom.xml \
+            org.codehaus.mojo:versions-maven-plugin:2.17.1:set \
+            -DnewVersion="${{ matrix.release_version }}" -DgenerateBackupPoms=false -DprocessAllModules=true
+          git -C src diff --stat | tee release-version.txt
+
       - name: Build and deploy
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -130,5 +142,6 @@ jobs:
             manifest-${{ matrix.name }}.json
             checks.json
             patch.txt
+            release-version.txt
           if-no-files-found: ignore
           retention-days: 90
