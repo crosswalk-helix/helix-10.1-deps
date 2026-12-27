@@ -104,6 +104,8 @@ jobs:
         # reference and version); external parent poms keep their versions. GitHub Packages refuses a second upload of
         # a release version, so a published version never changes: a new build is a new version, chosen on purpose.
         if: matrix.release_version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mvn -B -q -s .github/ci/settings.xml -f src/pom.xml \
             org.codehaus.mojo:versions-maven-plugin:2.17.1:set \
