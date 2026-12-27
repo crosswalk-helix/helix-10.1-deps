@@ -63,6 +63,7 @@ sources:
     commit: 4161c8117ff3a01b5a64be66f9869bed36f1a0f0
     modules: ":pentaho-platform-api"
     jdk: "11"
+    release_version: "10.1.0.0-helix1"   # kettle-engine names it with ${project.version}, so it needs Kettle's release version
   # ours: modules kept in this repository (ours/<name>), Apache-2.0, built at the commit that starts the run
   - name: encryption-support
     stage: 2   # kettle-core (stage 3) and simple-jndi need it
