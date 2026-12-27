@@ -113,14 +113,6 @@ sources:
     modules: ""
     jdk: "11"
     release_version: "10.1.0.0-helix1"
-  # stage 3: Kettle (only the modules the platform needs)
-  - name: pentaho-kettle
-    stage: 3
-    repository: pentaho/pentaho-kettle
-    ref: "10.1"
-    commit: 6cc4bf72ac8e24b009f30a6c63424bb23e8e08f8
-    modules: ":kettle-core,:pentaho-metastore-locator-api"   # kettle-engine is stage 3b; kettle-ui-swt is left out of platform CI
-    jdk: "11"
   - name: mondrian
     stage: 3   # kettle-engine (3b) needs it; Mondrian itself does not need Kettle
     repository: pentaho/mondrian
@@ -136,14 +128,18 @@ sources:
     commit: ac9b5bf04e0093669c67780e53529470f470ebfa
     modules: ":flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:libpixie,:librepository,:libserializer,:libsparkline,:libswing,:libxml"
     jdk: "11"
-  # stage 3b: Kettle's engine
+  # stage 3b: Kettle, the whole of what the platform needs in one build (kettle-core, kettle-engine, the metastore locator
+  # api and the modules they need). One entry, because a fixed release version can be uploaded only once: two builds of the
+  # same repository would collide on the modules they share. The name is the patch's (patches/pentaho-kettle-engine.patch).
+  # kettle-dbdialog needs the SWT XUL layer, and no helix-10.1 module uses it; kettle-ui-swt is left out of platform CI.
   - name: pentaho-kettle-engine
     stage: 3b
     repository: pentaho/pentaho-kettle
     ref: "10.1"
     commit: 6cc4bf72ac8e24b009f30a6c63424bb23e8e08f8
-    modules: ":kettle-engine"   # kettle-dbdialog needs the SWT XUL layer, and no helix-10.1 module uses it
+    modules: ":kettle-engine,:pentaho-metastore-locator-api"
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   # stage 4: Kettle's users
   - name: pentaho-connections
     stage: 2   # a leaf; the upstream platform api (stage 3) needs it
