@@ -366,6 +366,18 @@
       "source_url": "https://sourceforge.net/projects/scannotation/",
       "evidence": "[inferred]",
       "usage": "needed: reporting classic-extensions-kettle (registry stage 6). 13 classes. Its test-scope dependency titan-cruise is not on Central and is never resolved by consumers."
+    },
+    {
+      "gav": "jcifs:jcifs:1.3.3",
+      "file": "jcifs-1.3.3.jar",
+      "sha256": "5e1a3272ae6e90be46020d15d30621180caf1108d8e6e234fe5ea8cc535b4647",
+      "licence": "LGPL-2.1",
+      "licence_read_from": "pom of org.samba.jcifs:jcifs:1.3.3 on Maven Central (GNU Lesser General Public License, version 2.1)",
+      "licence_text": "thirdparty/licences/jcifs_jcifs_1.3.3.txt",
+      "source_url": "https://www.jcifs.org/ (Maven Central org.samba.jcifs:jcifs:1.3.3)",
+      "evidence": "confirmed",
+      "published_from": "Maven Central org.samba.jcifs:jcifs:1.3.3 (byte-identical to the third-party folder copy), under the jcifs:jcifs coordinates the reporting poms use",
+      "usage": "needed: reporting classic-extensions-pmd (registry stage 6). 246 classes. Platform CI leaves it out (-Dhelix.ci)."
     }
   ]
 }
