@@ -355,6 +355,17 @@
       "evidence": "confirmed",
       "published_from": "Maven Central net.sourceforge.barbecue:barbecue:1.5-beta1 (jar and sources jar, byte-identical to the third-party folder copy), under the barbecue:barbecue coordinates the reporting poms use",
       "usage": "needed: reporting classic-extensions (registry stage 6), barcode elements"
+    },
+    {
+      "gav": "org.scannotation:scannotation:1.0.2",
+      "file": "scannotation-1.0.2.jar",
+      "sha256": "3de6e776b05c802f228ba975d655847145826b2967184be134998f34c54ee4d7",
+      "licence": "Apache-2.0",
+      "licence_read_from": "pom of scannotation 1.0.3 on Maven Central (the only version there) and the SourceForge project metadata (Apache License V2.0); 1.0.2 itself is inferred",
+      "licence_text": "thirdparty/licences/org.scannotation_scannotation_1.0.2.txt",
+      "source_url": "https://sourceforge.net/projects/scannotation/",
+      "evidence": "[inferred]",
+      "usage": "needed: reporting classic-extensions-kettle (registry stage 6). 13 classes. Its test-scope dependency titan-cruise is not on Central and is never resolved by consumers."
     }
   ]
 }
