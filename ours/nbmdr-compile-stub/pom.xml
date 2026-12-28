@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 CrossWalk Data
+     SPDX-License-Identifier: Apache-2.0 -->
 <!--
   Compile-only stand-in for the two NetBeans MDR implementation classes that pentaho-metadata 10.1 names in
   org.pentaho.pms.core.CWM. Used only to compile pentaho-metadata in this registry; it is never a run-time
