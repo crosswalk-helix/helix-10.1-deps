@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 CrossWalk Data
+     SPDX-License-Identifier: Apache-2.0 -->
 <!--
   Our Apache-2.0 build of the password encoder library that Kettle 10.1, simple-jndi 1.0.13 and the platform
   call as org.pentaho:pentaho-encryption-support. Same coordinates as the 10.1 poms ask for, so no consumer pom
