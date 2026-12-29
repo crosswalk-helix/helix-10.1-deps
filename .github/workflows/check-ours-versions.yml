@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Every ours/<name>/ has a VERSION that matches what is published, and no ours/* version looks like a bare upstream number.
+name: check ours versions
+on:
+  pull_request:
+    paths: ["ours/**", "sources.yml", "scripts/check-ours-versions.py", "scripts/test-check-ours-versions.sh", ".github/workflows/check-ours-versions.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check-ours-versions.py
+      - run: bash scripts/test-check-ours-versions.sh
