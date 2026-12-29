@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Self-test of scripts/check-source.sh and its reviewed allow-list (scripts/bsl-allowlist.txt), on throw-away repositories.
+name: check-source self-test
+on:
+  pull_request:
+    paths: ["scripts/check-source.sh", "scripts/bsl-allowlist.txt", "scripts/test-check-source.sh", ".github/workflows/check-source-test.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-check-source.sh
