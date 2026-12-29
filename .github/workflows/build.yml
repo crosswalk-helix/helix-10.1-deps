@@ -153,14 +153,51 @@ jobs:
             { echo "### ${{ matrix.name }}"; echo '```json'; cat "manifest-${{ matrix.name }}.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Mark the build as deployed
+        # the manifest job below records only builds that got this far
+        run: touch built.ok
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: manifest-${{ matrix.name }}
           path: |
             manifest-${{ matrix.name }}.json
+            built.ok
             checks.json
             patch.txt
             release-version.txt
           if-no-files-found: ignore
           retention-days: 90
+
+  # Workflow artifacts expire after 90 days. This job also commits each successful build's manifest to the repository as
+  # manifests/<name>-<version>.json. It runs once after all rows (so rows never push at the same time), only for runs
+  # on main, and is the only job with write access to the repository contents.
+  manifests:
+    needs: build
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.build.result != 'cancelled' && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: commit-manifests
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manifest-*
+          path: manifests-in
+      - name: Commit the manifests
+        run: |
+          python3 scripts/collect-manifests.py manifests-in manifests
+          rm -rf manifests-in
+          git add manifests
+          if git diff --cached --quiet; then echo "nothing new to commit"; exit 0; fi
+          git -c user.name="helix-10.1-deps builder" -c user.email="builder@users.noreply.github.com" \
+            commit -q -m "Manifests of run ${{ github.run_id }}"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull -q --rebase origin main
+          done
+          echo "::error::could not push the manifests"; exit 1
