@@ -35,3 +35,6 @@ Everything else is unchanged. The platform removes its Open Flash Chart action i
 
 ## pentaho-reporting
 In `engine/extensions-kettle/pom.xml` and `engine/extensions-pentaho-metadata/pom.xml`, the test-scope `pentaho-kettle:kettle-core:tests` dependency takes `${pdi.version}` instead of `${project.version}`. Kettle is not part of this build, so under a release version `${project.version}` would name a Kettle version that this source doesn't choose. `${pdi.version}` is how the rest of the pom names Kettle. The sources are unchanged.
+
+## pentaho-versionchecker
+Replaces the dependency `org.safehaus.jug:jug-lgpl:2.0.0`, which is not on Maven Central, with `org.safehaus.jug:jug:2.0.0` and the classifier `lgpl`, which is (same classes, `org.safehaus.uuid`; the project is dual-licensed Apache-2.0 / LGPL-2.1 and the classifier carries the LGPL build). The sources are unchanged. Published as a `10.1.0.0-SNAPSHOT` build, because the scheduler plugin names it with its own `${project.version}`.

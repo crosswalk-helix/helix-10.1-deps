@@ -97,6 +97,13 @@ sources:
     modules: ":commons-xul-core,:commons-xul-html"   # the platform resolves only these at this version
     jdk: "11"
     release_version: "10.1.0.0-helix1"
+  - name: pentaho-versionchecker
+    stage: 2   # scheduler core names it with ${project.version}, so it stays a 10.1.0.0-SNAPSHOT build (no release_version)
+    repository: pentaho/pentaho-versionchecker
+    ref: "10.1"
+    commit: 9d5cfc4322d60b7b3e1cd206dfa34c3a4fe82d27
+    modules: ""
+    jdk: "11"
   - name: metastore
     stage: 2
     repository: pentaho/metastore
