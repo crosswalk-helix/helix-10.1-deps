@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Self-test of scripts/collect-manifests.py.
+name: collect-manifests self-test
+on:
+  pull_request:
+    paths: ["scripts/collect-manifests.py", "scripts/test-collect-manifests.sh", ".github/workflows/collect-manifests-test.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-collect-manifests.sh

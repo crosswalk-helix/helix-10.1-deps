@@ -1,6 +1,6 @@
 # Manifest format
 
-Each build of one upstream repository writes `manifest-<name>.json`. It is uploaded as a workflow artifact of the run, retained for 90 days, and attached to the run summary. The registry's packages carry the same source commit in their `<scm>`, as upstream wrote it, plus the run id in the summary.
+Each build of one upstream repository writes `manifest-<name>.json`. It is uploaded as a workflow artifact of the run (retained for 90 days) and attached to the run summary. For a run on `main`, the `manifests` job also commits it as `manifests/<name>-<version>.json` (the row's `release_version`, or the version of its artifacts), so the record outlives the artifact. Only builds whose deploy succeeded are committed. The registry's packages carry the same source commit in their `<scm>`, as upstream wrote it, plus the run id in the summary.
 
 ```json
 {
