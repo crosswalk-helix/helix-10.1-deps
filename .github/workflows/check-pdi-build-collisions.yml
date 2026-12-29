@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# No version in this registry has the shape of a version crosswalk-data/pdi-build publishes (bare SemVer, legacy 9.4.0.0-N / 10.1.0.0-N).
+# CI cannot read the private pdi-build repository with this repository's token, so CI checks the shape only.
+name: check pdi-build collisions
+on:
+  pull_request:
+    paths: ["ours/**", "sources.yml", "manifests/**", "scripts/check-pdi-build-collisions.py", "scripts/pdi-build-exceptions.txt", "scripts/test-check-pdi-build-collisions.sh", ".github/workflows/check-pdi-build-collisions.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check-pdi-build-collisions.py
+      - run: bash scripts/test-check-pdi-build-collisions.sh
