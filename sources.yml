@@ -218,8 +218,8 @@ sources:
     # The upstream javax api stays at 10.1.0.0-helix1 (Kettle names it), so ours takes helix2.
     repository: rmansoor/pentaho-platform
     ref: "helix-10.1"
-    commit: da33670c925f0d88e2f8a3d22f41c8c5930e72dc
-    modules: ":pentaho-platform-api,:pentaho-platform-core,:pentaho-platform-repository,:pentaho-platform-extensions"
+    commit: 8dc2b6a20b4ba582926ea280e78196eadcbd8b87
+    modules: ":pentaho-platform-api,:pentaho-platform-core,:pentaho-platform-repository,:pentaho-platform-extensions,:helix-security-web"
     jdk: "17"
     release_version: "10.1.0.0-helix2"
   - name: pentaho-modeler
