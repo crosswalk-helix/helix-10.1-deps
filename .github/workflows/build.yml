@@ -83,6 +83,7 @@ jobs:
       - name: Check licence and history
         env:
           EXCEPTION: ${{ matrix.exception }}
+          SOURCE_REPOSITORY: ${{ matrix.repository }}
         run: bash scripts/check-source.sh src "${SOURCE_COMMIT:-${{ matrix.commit }}}" checks.json
 
       - name: Apply our recorded patch, if any

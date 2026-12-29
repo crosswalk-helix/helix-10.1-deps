@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+#
+# Reviewed allow-list for scripts/check-source.sh: where the phrase "Business Source License" may appear in a source.
+# Nothing else is allowed. A change to this file needs the reviewer's approval (decision of 2026-12-29 11:28).
+#
+# Format, one entry per line:  kind|repository|commit-or-path|reason
+#   commit  the full 40-digit hash of a commit in the repository's history that adds or removes the phrase
+#   path    a file in the pinned tree that holds the phrase
+# An entry applies only when the workflow builds that repository (SOURCE_REPOSITORY); in any other source it is ignored.
+#
+# rmansoor/pentaho-platform, branch helix-10.1. Four work-in-progress commits of 2026-12-25 put the licence's header line
+# on CrossWalk's own migration scripts and one test, and removed it again. They hold no upstream code.
+commit|rmansoor/pentaho-platform|59cdfc0d676ba11e983ae1d81a8b66a562ce3da9|adds the header line to repository-oak-migration/src/dist/migrate-repository.bat and .sh (our own scripts)
+commit|rmansoor/pentaho-platform|c0778ddea631b06d913fc14c16adf06d1d52bc0d|removes the header line from the two migration scripts again
+commit|rmansoor/pentaho-platform|464acadcc2fa2d37cfd7ba36b49711a8edba6e8e|removes the header line from CredentialsStrategySessionFactoryTest.java again (our own test)
+commit|rmansoor/pentaho-platform|67f51fa71fbe77a26df76f73dd51f9afbfeebf8f|adds the header line to CredentialsStrategySessionFactoryTest.java
+# The same repository: the provenance scanner's own pattern files contain the phrase as the text they search for.
+path|rmansoor/pentaho-platform|.github/provenance/scan.py|scanner pattern (our code)
+path|rmansoor/pentaho-platform|.github/provenance/test_scan.py|scanner test data (our code)
+path|rmansoor/pentaho-platform|.github/workflows/provenance.yml|scanner pattern in the CI job (our code)

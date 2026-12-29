@@ -4,8 +4,25 @@
 # was ever added in <commit>'s history or is in its tree. Prints only what it found, never file contents.
 # A root licence file that only points to the modules' own files ("each module holds its own") is skipped, and
 # every other licence file in the tree is checked instead.
+# Reviewed exception: scripts/bsl-allowlist.txt names commits and paths where the phrase may appear, per source repository
+# (SOURCE_REPOSITORY, e.g. rmansoor/pentaho-platform). Only the entries for that repository apply, and only exactly as
+# written (full commit hash, exact path). Without SOURCE_REPOSITORY nothing is allowed. BSL_ALLOWLIST overrides the file (self-test).
 set -euo pipefail
 dir=$1 commit=$2 out=$3
+here=$(cd "$(dirname "$0")" && pwd)
+allowlist=${BSL_ALLOWLIST:-$here/bsl-allowlist.txt}
+repo_name=${SOURCE_REPOSITORY:-}
+if [ -f "$allowlist" ]; then
+  # every entry: kind|repository|commit-or-path|reason (kind is commit or path; a commit is a full 40-digit hash; the reason is not empty)
+  bad=$(awk -F'|' '/^[[:space:]]*#/||/^[[:space:]]*$/{next} !(NF==4 && ($1=="commit"||$1=="path") && $2!="" && $3!="" && $4!="" && ($1=="path" || $3 ~ /^[0-9a-f]{40}$/))' "$allowlist" || true)
+  if [ -n "$bad" ]; then echo "check-source: malformed entry in $allowlist (kind|repository|full-commit-or-path|reason)" >&2; exit 2; fi
+fi
+allow_lines=""
+if [ -n "$repo_name" ] && [ -f "$allowlist" ]; then
+  allow_lines=$(awk -F'|' -v r="$repo_name" '/^[[:space:]]*#/||/^[[:space:]]*$/{next} $2==r' "$allowlist")
+fi
+ok_commits=$(printf '%s\n' "$allow_lines" | awk -F'|' '$1=="commit"{print $3}')
+ok_paths=$(printf '%s\n' "$allow_lines" | awk -F'|' '$1=="path"{print $3}')
 cd "$dir"
 
 kind() { # licence kind of a text on stdin
@@ -87,16 +104,31 @@ fi
 [ ${#entries[@]} -eq 0 ] && allowed=false
 licence=$(printf '%s\n' "${kinds[@]:-none}" | sort -u | paste -sd, -)
 
-in_history=false
-if [ -n "$(git log --format=%H -S'Business Source License' "$commit" -- . | head -1)" ]; then in_history=true; fi
-in_tree=false
-if git grep -q -I 'Business Source License' "$commit" -- . 2>/dev/null; then in_tree=true; fi
+# The phrase in history: every commit that adds or removes it must be on the allow-list for this repository. The
+# allow-listed paths are left out of the search, so a commit that touches the phrase only there is not a finding.
+excl=()
+while IFS= read -r q; do [ -n "$q" ] && excl+=(":(exclude)$q"); done <<EOT
+$ok_paths
+EOT
+in_history=false; hist_allowed=0
+while IFS= read -r h; do
+  [ -z "$h" ] && continue
+  if printf '%s\n' "$ok_commits" | grep -qxF "$h"; then hist_allowed=$((hist_allowed+1)); else in_history=true; echo "check-source: Business Source License text added or removed in commit ${h:0:10}, not on the allow-list" >&2; fi
+done < <(git log --format=%H -S'Business Source License' "$commit" -- . ${excl[@]+"${excl[@]}"})
+# The phrase in the tree: every file that holds it must be an allow-listed path for this repository.
+in_tree=false; tree_allowed=0
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  if printf '%s\n' "$ok_paths" | grep -qxF "$f"; then tree_allowed=$((tree_allowed+1)); else in_tree=true; echo "check-source: Business Source License text in $f, not on the allow-list" >&2; fi
+done < <(git grep -l -I 'Business Source License' "$commit" -- . 2>/dev/null | sed "s/^${commit}://" || true)
+[ $((hist_allowed+tree_allowed)) -gt 0 ] && echo "bsl allow-list applied for ${repo_name}: ${hist_allowed} commit(s), ${tree_allowed} path(s)"
 
 first=${first:-${files[0]:-}}
 cat > "$out" <<EOF
 {"licence_file": "${first}", "licence": "${licence}", "licence_sha256": "$( [ -n "$first" ] && git cat-file -e "$commit:$first" 2>/dev/null && git show "$commit:$first" | sha )",
  "licence_files": [$(IFS=,; echo "${entries[*]:-}")],
  "exception": "${exception_note:-}",
+ "bsl_allowlisted": {"commits": ${hist_allowed}, "paths": ${tree_allowed}},
  "licence_allowed": ${allowed}, "bsl_text_in_history": ${in_history}, "bsl_text_in_tree": ${in_tree}}
 EOF
 echo "licence=${licence} (${#entries[@]} file(s)) allowed=${allowed} bsl_text_in_history=${in_history} bsl_text_in_tree=${in_tree}"
