@@ -2,6 +2,7 @@
 # commit: the head of the public 10.1 branch on 2026-12-26 (from the plan). Moves only by a reviewed pull request.
 # modules: Maven -pl selectors (artifact ids); empty means the whole repository.
 # jdk: the JDK the 10.1 sources build with.
+# properties: optional, space-separated Maven user properties (name or name=value) passed as -D to the build.
 sources:
   # stage 0: build plugins the parents need
   - name: build-helper-maven-plugin
@@ -222,6 +223,7 @@ sources:
     modules: ":pentaho-platform-api,:pentaho-platform-core,:pentaho-platform-repository,:pentaho-platform-extensions,:helix-security-web"
     jdk: "17"
     release_version: "10.1.0.0-helix2"
+    properties: "helix.ci"   # the platform's own CI switch: its poms leave out runtime-only netbeans/connector jars that no allowed repository has
   - name: pentaho-modeler
     stage: 9   # upstream 10.1 plus our recorded patch (SWT pin; no GWT dependencies); module pentaho-modeler only. Needs the platform modules (stage 8) and xul-swt (stage 2)
     repository: pentaho/modeler
