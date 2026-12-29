@@ -22,3 +22,6 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
 
 ## Reading the registry
 Consumers add the repository `https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps` with a read-only token from their own secrets. See pentaho-platform helix-10.1's `.github/ci/settings.xml`.
+
+## Versions of our own modules
+Each module in `ours/` has a `VERSION` file with the version it is published under. `scripts/check-ours-versions.py` (a pull-request check) compares it with `sources.yml` and the pom, and rejects a bare upstream-style number on a group that upstream could publish under.
