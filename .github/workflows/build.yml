@@ -119,11 +119,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MODULES: ${{ matrix.modules }}
+          PROPERTIES: ${{ matrix.properties }}
         run: |
           args=()
           if [ -n "$MODULES" ]; then args=(-pl "$MODULES" -am); fi
           # upstream sources are built without tests; our own modules run theirs
           if [ "${{ matrix.repository }}" != ours ]; then args+=(-DskipTests); fi
+          # optional Maven user properties from sources.yml (e.g. a source's own CI switch); names and values only
+          for p in $PROPERTIES; do
+            [[ "$p" =~ ^[A-Za-z0-9._-]+(=[A-Za-z0-9._,:-]*)?$ ]] || { echo "::error::bad property '$p' in sources.yml"; exit 2; }
+            args+=("-D$p")
+          done
           # A release version can be uploaded only once, so a partly published reactor could never be finished. With a
           # release_version the reactor uploads at the end, after every module has built. That takes deploy plugin 3.x:
           # 2.8.x keeps the deferred list per plugin classloader, and in a reactor whose modules load the plugin in
