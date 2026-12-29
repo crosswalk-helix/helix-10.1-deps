@@ -1,6 +1,6 @@
 # helix-10.1-deps
 
-Private Maven registry of the open-source 10.1 artifacts that CrossWalk's helix-10.1 branches need and that are not on Maven Central. Every artifact here is built by this repository's workflow from a public upstream commit. Nothing is copied from another registry.
+Maven registry (GitHub Packages) of the open-source 10.1 artifacts that CrossWalk's helix-10.1 branches need and that are not on Maven Central. Every artifact here is built by this repository's workflow from a public upstream commit. Nothing is copied from another registry.
 
 Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and pentaho-scheduler-plugin.
 
