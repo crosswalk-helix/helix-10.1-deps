@@ -232,6 +232,7 @@ sources:
     modules: ":pentaho-modeler"
     jdk: "17"
     release_version: "10.1.0.0-helix1"
+    properties: "helix.ci"   # the platform helix2 poms it depends on name org.netbeans jars unless helix.ci is set
 # Still to confirm before their stage (see the plan): the Pentaho Maven plugins (license-helper and others),
 # pentaho-vfs-browser (probably a module of pentaho-kettle), simple-jndi 1.0.14
 # (pentaho/pentaho-simple-jndi, tag), and the patched oak-shaded-guava (ours).
