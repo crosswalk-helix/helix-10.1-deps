@@ -1,0 +1,22 @@
+diff --git a/swt/pom.xml b/swt/pom.xml
+index b4534133..0ae127d7 100644
+--- a/swt/pom.xml
++++ b/swt/pom.xml
+@@ -21,6 +21,17 @@
+     <commons-collections.version>3.2.2</commons-collections.version>
+   </properties>
+ 
++  <dependencyManagement>
++    <dependencies>
++      <!-- jface declares org.eclipse.swt [3.111.0,4.0.0); newer SWT releases are Java 21 class files. Pin a Java 17 compatible one. -->
++      <dependency>
++        <groupId>org.eclipse.platform</groupId>
++        <artifactId>org.eclipse.swt</artifactId>
++        <version>3.132.0</version>
++      </dependency>
++    </dependencies>
++  </dependencyManagement>
++
+   <dependencies>
+     <!-- compile -->
+     <dependency>

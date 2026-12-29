@@ -104,7 +104,7 @@ sources:
     ref: "10.1"
     commit: a1590614678791dbd7fbafe5f4adcbf2fdc466f3
     modules: ":commons-xul-swt"
-    jdk: "11"
+    jdk: "17"   # SWT 3.132.0 (pinned by patches/pentaho-commons-xul-swt.patch) is Java 17 class files
     release_version: "10.1.0.0-helix2"
   - name: metastore
     stage: 2
