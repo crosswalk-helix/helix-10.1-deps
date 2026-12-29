@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# <artifactId> <version> <reason>: a registry version with a pdi-build shape on an artifact pdi-build does not publish.
+# Checked against crosswalk-data/pdi-build releases 9.4, 10.1 and 10.1-spark on 2026-12-29: neither artifact appears.
+nbmdr-compile-stub 1.0.0 our own stub under com.crosswalkdata.helix.stub
+oak-shaded-guava 2.8.0 Oak's own version under org.pentaho.helix.patched; pdi-build does not build Oak

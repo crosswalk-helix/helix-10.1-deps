@@ -12,6 +12,7 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
   - **Ancestry:** no commit in the pinned history may add the text of the Business Source License, and the tree at the pinned commit must not contain it.
 - `.github/ci/settings.xml`: Maven settings for the builder. Central and this registry only. Every other repository an upstream pom names is mirrored away.
 - `ours/`: our own modules, Apache-2.0, for libraries the 10.1 poms need that have no published licence or source. Each one has a `PROVENANCE.md` that lists where every file comes from. They are built by the same workflow (`repository: ours` in `sources.yml`), with their tests, at the commit the run starts from.
+- `scripts/check-pdi-build-collisions.py`: a pull-request check that no version here has the shape of a version crosswalk-data/pdi-build publishes (bare `X.Y.Z`, `X.Y.Z-rc.N`, legacy `9.4.0.0-N` / `10.1.0.0-N`). Registry versions are `<upstream base>-helixN` or the upstream SNAPSHOT. Exceptions (artifacts pdi-build does not publish) are listed in `scripts/pdi-build-exceptions.txt`. With `--published <releases/V/files.tsv>` the script also compares exact coordinates; CI cannot read pdi-build, so it checks the shape only.
 - `docs/manifest.md`: the manifest format. Each build writes one manifest file, kept as a workflow artifact and attached to the run.
 
 ## Rules
