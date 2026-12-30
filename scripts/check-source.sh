@@ -31,6 +31,8 @@ kind() { # licence kind of a text on stdin
     *"Business Source License"*) echo BSL ;;
     *"each module holds its own"*) echo pointer ;;
     *"Apache License"*"2.0"*) echo Apache-2.0 ;;
+    # LGPL 3 first: its texts and headers also contain the LGPL 2.1 phrases below, and it is not on the allow-list.
+    *"GNU LESSER GENERAL PUBLIC LICENSE"*"Version 3"*|*"GNU Lesser General Public License"*"ersion 3"*|*"Lesser General Public License"*"either version 3"*) echo LGPL-3.0 ;;
     *"GNU LESSER GENERAL PUBLIC LICENSE"*|*"GNU Lesser General Public License"*) echo LGPL-2.1 ;;
     *"Eclipse Public License"*"2.0"*) echo EPL-2.0 ;;
     *"Eclipse Public License"*) echo EPL-1.0 ;;
