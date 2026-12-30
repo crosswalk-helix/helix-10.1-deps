@@ -45,3 +45,8 @@ Applies to upstream `pentaho/modeler` 10.1 (`cee0fd3`). Build only; the module's
 ## pentaho-commons-xul-swt
 Applies to upstream `pentaho/pentaho-commons-xul` 10.1 (`a1590614`). Build only; the Java sources are unchanged.
 - Pins `org.eclipse.swt` to 3.132.0 in `swt/pom.xml`'s `dependencyManagement`, the same pin as pentaho-modeler's. jface 3.22.0 declares `org.eclipse.swt [3.111.0,4.0.0)`, which now resolves to 3.136.0, whose classes are Java 21 class files (version 65); the first build (run 52567198721, JDK 11) stopped at compiling the SWT module with "class file has wrong version 65.0, should be 55.0". 3.132.0 is Java 17 (version 61), so this source builds on JDK 17. Nothing was uploaded by that run.
+
+## pentaho-osgi-bundles
+Applies to upstream `pentaho/pentaho-osgi-bundles` 10.1 (`2459e67d`). Build only; no source file changes.
+- In the root pom, the `lowdeps` profile keeps only the modules `pentaho-i18n-bundle` and `pentaho-capability-manager`, and the `highdeps` profile lists no modules. The modular Kettle build needs only those two bundles. Several other modules use `feature` packaging from `org.hitachivantara.karaf.tooling:karaf-maven-plugin`, which is neither on Maven Central nor built here, so Maven can't even read the full reactor.
+- The published artifacts are the parent `pentaho:pentaho-osgi-bundles` and the two bundles, all at `10.1.0.0-helix1`.
