@@ -202,6 +202,14 @@ sources:
     modules: ":pentaho-metaverse-api"
     jdk: "11"
     release_version: "10.1.0.0-helix1"
+  - name: pentaho-metaverse-core
+    stage: 4   # the core module on top of the api (recorded code patch: no pentaho-platform-core or pentaho-platform-repository). Needs pentaho-metaverse (same stage) to have run first: its parent and api are not uploaded again
+    repository: pentaho/pentaho-metaverse
+    ref: "10.1"
+    commit: 77c22b424d1d6fda5c29b1e9a81f57bd20abe36f
+    modules: ":pentaho-metaverse-core"
+    jdk: "11"
+    release_version: "10.1.0.0-helix1"
   # stage 5: charting (Mondrian moved to stage 3)
   - name: pentaho-chartbeans
     stage: 5

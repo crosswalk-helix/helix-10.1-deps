@@ -62,6 +62,33 @@ Applies to upstream `pentaho/pentaho-metaverse` 10.1 (`77c22b424d`). A code patc
 
 The workflow publishes `pentaho:pentaho-metaverse` (the parent) and `pentaho:pentaho-metaverse-api` at `10.1.0.0-helix1`. `metaverse-core` still depends on the platform core library and will need its own later entry, with either a new release version or upload-skipping of the parent and the api (a release version can be uploaded only once).
 
+## pentaho-metaverse-core
+Applies to upstream `pentaho/pentaho-metaverse` 10.1 (`77c22b424d`). The file is the full diff against upstream: it equals the `pentaho-metaverse` patch (the api changes, unchanged) plus the `core` changes below plus the skip-upload lines. A code patch for the platform-core removal; the poms and the `feature.xml` deletion are build only. Only `pentaho:pentaho-metaverse-core:10.1.0.0-helix1` is uploaded, so nothing we publish has a compile dependency on `pentaho-platform-core` or `pentaho-platform-repository`.
+
+What changes
+- `core` stops using `org.pentaho.platform.engine` and `org.pentaho.platform.util`. `Messages` takes the locale from `Locale.getDefault()` on each lookup and formats with `java.text.MessageFormat`, with the same `!key!` and `.ERROR_nnnn` rules as the api. The unused `org.jaxen.expr.Step` import in `StepAnalyzerProvider` is deleted (jaxen only reached the classpath through platform-core).
+- `PentahoSystem` was used as a service locator (18 lookups and about 50 `registerObject` calls). The new `com.crosswalkdata.metaverse.core.MetaverseCoreRegistry` replaces it: a static, thread-safe registry that publishes an object under every interface, superclass and its own class, and returns the first registered match (`get`) or all matches in registration order (`getAll`). SPDX header Apache-2.0.
+- Registration: the new `MetaverseServicesRegistrar` registers the config, the object factory and the graph. In OSGi the Blueprint bean `metaverseServicesRegistrar` (init and destroy methods) does it with the `lineage.*`-configured config bean. Outside OSGi the Kettle lifecycle listener does it on `onEnvironmentInit()` and undoes it in `onEnvironmentShutdown()`, and only fills in what a Blueprint registration has not already set.
+- One observable change: before, nothing in core made `IMetaverseConfig` visible to the api, so the api ran on its null defaults. Now it sees the real configuration.
+- The Blueprint config bean and `MetaverseConfig.getInstance()` stay two objects, as before.
+
+Registry and registration order
+- The entry builds `-pl :pentaho-metaverse-core -am`, which also builds the parent `pentaho-metaverse` and `pentaho-metaverse-api`. The `pentaho-metaverse` entry publishes both at `10.1.0.0-helix1` and a release version can be uploaded only once, so the patch sets `maven.deploy.skip` to `true` in the root and api poms and `false` in the core pom (the mechanism of `helix-plugins-cli`). The core pom in the registry points at that parent, so `pentaho-metaverse` has to run first.
+- The root `<modules>` are `api` and `core`; `web`, `sample` and `assemblies` stay out.
+
+Dropped and pinned dependencies
+- Removed from `core/pom.xml`: `pentaho-platform-core`, `pentaho-platform-repository`, `kettle-ui-swt` (in the exec plugin's dependencies) and the commented-out plugin block (`meta-inject-plugin`, `pdi-core-plugins-impl`, `pentaho-streaming-jms-plugin`) with its `pdi.version` line. The unused `pentaho-mongodb-plugin.version` property is gone.
+- Pinned to what the registry holds: `pentaho-platform-api` and `metastore` `10.1.0.0-helix1`, `pentaho-mongo-utils` `10.1.0.0-helix1`, Kettle `10.1.0.0-helix2` (also the kettle-core `tests` jar). The platform api helix1 has Java 8 class files, which JDK 11 can read; helix2 and helix3 of the platform modules are Jakarta builds with Java 17 class files.
+- The root properties `dependency.pentaho.pentaho-platform-core.version` and `dependency.pentaho.pentaho-platform-repository.version` stay; only `web/pom.xml`, which is out of the reactor, still names them.
+
+Lost: the custom repository path strategy (accepted)
+- `RepositoryLocator` used `ClientRepositoryPaths.getRootFolderPath()` from `pentaho-platform-repository` for the root path. It now uses `RepositoryFile.SEPARATOR` (`/`, from the platform api, inlined by javac), which is what the default strategy returns. A strategy set with the system property `pentaho.repository.client.pathsStrategy` is no longer honoured for that path. Dropping this dependency is deliberate: platform-repository counts like platform-core.
+
+feature.xml removal
+- `core/src/main/feature/feature.xml` is deleted. The file's existence activates the parent's `feature-generation` profile, which needs `org.hitachivantara.karaf.tooling:karaf-maven-plugin` (an extension that is on neither Central nor this registry), so Maven could not read the pom. The jar is unchanged, because that directory is not a resource directory. No Karaf features artifact is published.
+
+Tests: the existing core tests run unchanged, except `MetaverseBeanUtilTest.testGet`, which now registers with the core registry. New or extended: `MessagesTest`, `MetaverseCoreRegistryTest`, `MetaverseServicesRegistrarTest`, the lifecycle listener test, `MetaverseBeanUtilTest`, and one registry case each for the step analyzer, step consumer and job entry consumer providers. `-DrunITs` no longer compiles: `core/src/it` is untouched and starts the platform through platform-core.
+
 ## helix-plugins-cli
 Applies to `rmansoor/helix-plugin-core` v0.4.0 (`8303f443`). Build only; no source file changes.
 The workflow builds `-pl :helix-plugins-cli -am`, which also builds the parent `helix-plugin-core-parent` and `helix-plugin-core`. Both are already published at 0.4.0 by the `helix-plugin-core` entry, and a release version can be uploaded only once. The patch sets `maven.deploy.skip` to `true` in the root pom and back to `false` in `cli/pom.xml`. Only `org.pentaho.helix:helix-plugins-cli:0.4.0` is uploaded: the jar, the `all` runnable jar and the zip.
