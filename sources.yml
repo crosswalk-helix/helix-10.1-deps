@@ -162,6 +162,14 @@ sources:
     modules: ""
     jdk: "11"
     release_version: "10.1.0.0-helix1"
+  - name: pentaho-mongo-utils
+    stage: 2   # a leaf (mongo-java-driver from Maven Central); the modular Kettle build needs it
+    repository: pentaho/pentaho-mongo-utils
+    ref: "10.1"
+    commit: d61ff8b8d30f02c6b425cab85a67368947767600
+    modules: ""
+    jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-metadata
     stage: 4
     repository: pentaho/pentaho-metadata
