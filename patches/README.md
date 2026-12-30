@@ -50,3 +50,8 @@ Applies to upstream `pentaho/pentaho-commons-xul` 10.1 (`a1590614`). Build only;
 Applies to upstream `pentaho/pentaho-osgi-bundles` 10.1 (`2459e67d`). Build only; no source file changes.
 - In the root pom, the `lowdeps` profile keeps only the modules `pentaho-i18n-bundle` and `pentaho-capability-manager`, and the `highdeps` profile lists no modules. The modular Kettle build needs only those two bundles. Several other modules use `feature` packaging from `org.hitachivantara.karaf.tooling:karaf-maven-plugin`, which is neither on Maven Central nor built here, so Maven can't even read the full reactor.
 - The published artifacts are the parent `pentaho:pentaho-osgi-bundles` and the two bundles, all at `10.1.0.0-helix1`.
+
+## helix-plugins-cli
+Applies to `rmansoor/helix-plugin-core` v0.4.0 (`8303f443`). Build only; no source file changes.
+The workflow builds `-pl :helix-plugins-cli -am`, which also builds the parent `helix-plugin-core-parent` and `helix-plugin-core`. Both are already published at 0.4.0 by the `helix-plugin-core` entry, and a release version can be uploaded only once. The patch sets `maven.deploy.skip` to `true` in the root pom and back to `false` in `cli/pom.xml`. Only `org.pentaho.helix:helix-plugins-cli:0.4.0` is uploaded: the jar, the `all` runnable jar and the zip.
+
