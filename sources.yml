@@ -231,6 +231,13 @@ sources:
     commit: 8303f443f62e39a9e6ddbd5c5e8dd438c6b0e619
     modules: ":helix-plugin-core"
     jdk: "17"
+  - name: helix-plugins-cli
+    stage: 8   # the Helix Plugin Manager command line from the same v0.4.0 release; only the cli module is uploaded (recorded patch)
+    repository: rmansoor/helix-plugin-core
+    ref: "v0.4.0"
+    commit: 8303f443f62e39a9e6ddbd5c5e8dd438c6b0e619
+    modules: ":helix-plugins-cli"
+    jdk: "17"
   - name: vfs-core
     stage: 8   # Apache-2.0. Only the core module (io.github.rmansoor.vfs:vfs-core), which data-access uses for its Scrubber
     repository: rmansoor/vfs

@@ -1,0 +1,26 @@
+diff --git a/cli/pom.xml b/cli/pom.xml
+index 7c0816c..93acd4c 100644
+--- a/cli/pom.xml
++++ b/cli/pom.xml
+@@ -14,6 +14,9 @@
+     <version>0.4.0</version>
+   </parent>
+   <artifactId>helix-plugins-cli</artifactId>
++  <properties>
++    <maven.deploy.skip>false</maven.deploy.skip>
++  </properties>
+   <name>Helix Plugin Manager command line</name>
+   <dependencies>
+     <dependency>
+diff --git a/pom.xml b/pom.xml
+index c3c05d0..ae4b53e 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -44,6 +44,7 @@
+   </modules>
+ 
+   <properties>
++    <maven.deploy.skip>true</maven.deploy.skip>
+     <maven.compiler.release>17</maven.compiler.release>
+     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+     <!-- the version the Helix server ships, so the library adds no second copy there (2.18.13: CWBA-667/668, CWBA-694) -->
