@@ -49,6 +49,25 @@ check "an unlisted path in the tree fails"                   fail b org/b  "$tmp
 printf 'commit|org/a|%s|x\n' "${c1:0:10}" > "$tmp/short.txt";  check "a short hash in the list is refused" fail a org/a "$tmp/short.txt"
 printf 'path|org/b|scanner/scan.py|\n' > "$tmp/noreason.txt"; check "an entry without a reason is refused" fail b org/b "$tmp/noreason.txt"
 
+# The root licence file is found in any letter case.
+i=0
+for name in LICENSE.txt License.txt license.TXT LICENSE; do
+  i=$((i+1)); d="$tmp/case-$i"; mkdir -p "$d"; git -C "$d" init -q; printf 'Apache License\nVersion 2.0\n' > "$d/$name"
+  git_ -C "$d" add -A; git_ -C "$d" commit -q -m base
+  if SOURCE_REPOSITORY=org/c BSL_ALLOWLIST=/dev/null bash "$here/check-source.sh" "$d" HEAD "$tmp/case.json" >/dev/null 2>&1 && grep -q "\"licence_file\": \"$name\"" "$tmp/case.json"; then echo "ok   root licence file $name"; else echo "FAIL root licence file $name not found"; fail=1; fi
+done
+
+# Licence kinds of known texts (kind() in check-source.sh).
+eval "$(sed -n '/^kind() {/,/^}/p' "$here/check-source.sh")"
+kind_is() { local got; got=$(printf '%s' "$2" | kind); if [ "$got" = "$3" ]; then echo "ok   kind: $1 ($got)"; else echo "FAIL kind: $1: wanted $3, got $got"; fail=1; fi; }
+kind_is "MPL 2.0 text with its Secondary Licenses" 'Mozilla Public License Version 2.0 ... "Secondary License" means either the GNU General Public License, Version 2.0, the GNU Lesser General Public License, Version 2.1, the GNU Affero General Public License, Version 3.0, or any later versions of those licenses.' MPL-2.0
+kind_is "MPL 1.1 text" 'MOZILLA PUBLIC LICENSE Version 1.1 ... The contents of this file are subject to the Mozilla Public License' MPL-1.1
+kind_is "LGPL 3 or later header" 'is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.' LGPL-3.0
+kind_is "LGPL 3 licence text" 'GNU LESSER GENERAL PUBLIC LICENSE Version 3, 29 June 2007' LGPL-3.0
+kind_is "LGPL 2.1 header" 'This program is free software; you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License, version 2.1 as published by the Free Software Foundation.' LGPL-2.1
+kind_is "LGPL 2.1 licence text" 'GNU LESSER GENERAL PUBLIC LICENSE Version 2.1, February 1999' LGPL-2.1
+kind_is "Apache 2.0 text" 'Apache License Version 2.0, January 2004' Apache-2.0
+
 # The reviewed list itself: exactly 4 commits (full hashes) and 3 paths, all for rmansoor/pentaho-platform, each with a reason.
 real="$here/bsl-allowlist.txt"
 n_c=$(grep -c '^commit|rmansoor/pentaho-platform|[0-9a-f]\{40\}|.\+' "$real"); n_p=$(grep -c '^path|rmansoor/pentaho-platform|[^|]\+|.\+' "$real")
