@@ -170,6 +170,14 @@ sources:
     modules: ""
     jdk: "11"
     release_version: "10.1.0.0-helix1"
+  - name: pentaho-application-launcher
+    stage: 2   # a leaf (no dependency outside the parent pom); the modular Kettle build needs it
+    repository: pentaho/pentaho-application-launcher
+    ref: "10.1"
+    commit: 81a7b0a14c3499842167ab4d1a56f3690996bdf5
+    modules: ""
+    jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-vfs-browser
     stage: 2   # a leaf (commons-vfs2 from Maven Central, SWT 4.6 from thirdparty); the modular Kettle build needs it
     repository: pentaho/apache-vfs-browser
