@@ -216,13 +216,13 @@ sources:
     jdk: "17"
   - name: pentaho-platform-helix-10.1
     stage: 8   # our platform modules on the 10.1 line (Jakarta, our additions such as org.pentaho.platform.api.vfs).
-    # The upstream javax api stays at 10.1.0.0-helix1 (Kettle names it), so ours takes helix2.
+    # The upstream javax api stays at 10.1.0.0-helix1 (Kettle names it), so ours takes helix2, and helix3 since the api/core classes of CWBA-933 (helix2 stays published).
     repository: rmansoor/pentaho-platform
     ref: "helix-10.1"
-    commit: 8dc2b6a20b4ba582926ea280e78196eadcbd8b87
+    commit: c5c94efd33a599b4f317877e01ab8dd649f2defb
     modules: ":pentaho-platform-api,:pentaho-platform-core,:pentaho-platform-repository,:pentaho-platform-extensions,:helix-security-web"
     jdk: "17"
-    release_version: "10.1.0.0-helix2"
+    release_version: "10.1.0.0-helix3"
     properties: "helix.ci"   # the platform's own CI switch: its poms leave out runtime-only netbeans/connector jars that no allowed repository has
   - name: pentaho-modeler
     stage: 9   # upstream 10.1 plus our recorded patch (SWT pin; no GWT dependencies); module pentaho-modeler only. Needs the platform modules (stage 8) and xul-swt (stage 2)
@@ -232,7 +232,7 @@ sources:
     modules: ":pentaho-modeler"
     jdk: "17"
     release_version: "10.1.0.0-helix1"
-    properties: "helix.ci"   # the platform helix2 poms it depends on name org.netbeans jars unless helix.ci is set
+    properties: "helix.ci"   # the platform poms (helix2) it depends on name org.netbeans jars unless helix.ci is set
 # Still to confirm before their stage (see the plan): the Pentaho Maven plugins (license-helper and others),
 # pentaho-vfs-browser (probably a module of pentaho-kettle), simple-jndi 1.0.14
 # (pentaho/pentaho-simple-jndi, tag), and the patched oak-shaded-guava (ours).
