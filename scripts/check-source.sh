@@ -31,15 +31,16 @@ kind() { # licence kind of a text on stdin
     *"Business Source License"*) echo BSL ;;
     *"each module holds its own"*) echo pointer ;;
     *"Apache License"*"2.0"*) echo Apache-2.0 ;;
+    # MPL before the GNU licences: the MPL 2.0 text names the GPL, LGPL 2.1 and AGPL 3.0 as its "Secondary Licenses".
+    *"Mozilla Public License"*"2.0"*) echo MPL-2.0 ;;
+    *"SUN PUBLIC LICENSE"*|*"Sun Public License"*) echo SPL-1.0 ;;
+    *"Mozilla Public License"*"Version 1.0"*|*"MOZILLA PUBLIC LICENSE"*"Version 1.0"*) echo MPL-1.0 ;;
+    *"Mozilla Public License"*) echo MPL-1.1 ;;
     # LGPL 3 first: its texts and headers also contain the LGPL 2.1 phrases below, and it is not on the allow-list.
     *"GNU LESSER GENERAL PUBLIC LICENSE"*"Version 3"*|*"GNU Lesser General Public License"*"ersion 3"*|*"Lesser General Public License"*"either version 3"*) echo LGPL-3.0 ;;
     *"GNU LESSER GENERAL PUBLIC LICENSE"*|*"GNU Lesser General Public License"*) echo LGPL-2.1 ;;
     *"Eclipse Public License"*"2.0"*) echo EPL-2.0 ;;
     *"Eclipse Public License"*) echo EPL-1.0 ;;
-    *"Mozilla Public License"*"2.0"*) echo MPL-2.0 ;;
-    *"SUN PUBLIC LICENSE"*|*"Sun Public License"*) echo SPL-1.0 ;;
-    *"Mozilla Public License"*"Version 1.0"*|*"MOZILLA PUBLIC LICENSE"*"Version 1.0"*) echo MPL-1.0 ;;
-    *"Mozilla Public License"*) echo MPL-1.1 ;;
     *"GNU GENERAL PUBLIC LICENSE"*[Cc]"lasspath"*[Ee]"xception"*|*[Cc]"lasspath"*[Ee]"xception"*"GNU GENERAL PUBLIC LICENSE"*) echo GPL-2.0-with-classpath-exception ;;
     *"GNU GENERAL PUBLIC LICENSE"*) echo GPL-2.0 ;;
     *"Permission is hereby granted, free of charge"*|*"MIT License"*) echo MIT ;;
@@ -49,9 +50,12 @@ kind() { # licence kind of a text on stdin
 }
 sha() { { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1; }
 
+# The root licence file, in any letter case (LICENSE.txt, License.txt, license.txt ...), in this order of names.
 root=""
-for f in LICENSE.txt LICENSE LICENSE.TXT LICENSE.md LICENSE.html COPYING license.txt; do
-  if git cat-file -e "$commit:$f" 2>/dev/null; then root=$f; break; fi
+top=$(git ls-tree --name-only "$commit")
+for f in license.txt license license.md license.html copying; do
+  root=$(printf '%s\n' "$top" | awk -v n="$f" 'tolower($0)==n{print; exit}')
+  [ -n "$root" ] && break
 done
 files=()
 if [ -n "$root" ] && [ "$(git show "$commit:$root" | kind)" != pointer ]; then
