@@ -61,3 +61,8 @@ Applies to upstream `pentaho/pentaho-metaverse` 10.1 (`77c22b424d`). A code patc
 - Adds tests: `MetaverseServicesTest`, `BaseMetaverseBuilderTest`, and new cases in `MessagesTest`, `KettleAnalyzerUtilTest` and `ExternalResourceCacheTest`.
 
 The workflow publishes `pentaho:pentaho-metaverse` (the parent) and `pentaho:pentaho-metaverse-api` at `10.1.0.0-helix1`. `metaverse-core` still depends on the platform core library and will need its own later entry, with either a new release version or upload-skipping of the parent and the api (a release version can be uploaded only once).
+
+## helix-plugins-cli
+Applies to `rmansoor/helix-plugin-core` v0.4.0 (`8303f443`). Build only; no source file changes.
+The workflow builds `-pl :helix-plugins-cli -am`, which also builds the parent `helix-plugin-core-parent` and `helix-plugin-core`. Both are already published at 0.4.0 by the `helix-plugin-core` entry, and a release version can be uploaded only once. The patch sets `maven.deploy.skip` to `true` in the root pom and back to `false` in `cli/pom.xml`. Only `org.pentaho.helix:helix-plugins-cli:0.4.0` is uploaded: the jar, the `all` runnable jar and the zip.
+
