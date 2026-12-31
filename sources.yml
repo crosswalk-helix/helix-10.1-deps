@@ -218,6 +218,14 @@ sources:
     modules: ":pentaho-metaverse-core"
     jdk: "11"
     release_version: "10.1.0.0-helix1"
+  - name: pentaho-metaverse-plugin
+    stage: 4   # the plugin zip (pentaho:metaverse-plugin:zip) on top of the core (recorded patch: the core patch plus the assemblies module and two excluded jars). Needs pentaho-metaverse and pentaho-metaverse-core to have run first: their poms and jars are not uploaded again. Not for upload until the commons-lang 2 and commons-configuration 1.x code change is in (MV-03)
+    repository: pentaho/pentaho-metaverse
+    ref: "10.1"
+    commit: 77c22b424d1d6fda5c29b1e9a81f57bd20abe36f
+    modules: ":metaverse-plugin"
+    jdk: "11"
+    release_version: "10.1.0.0-helix1"
   # stage 5: charting (Mondrian moved to stage 3)
   - name: pentaho-chartbeans
     stage: 5

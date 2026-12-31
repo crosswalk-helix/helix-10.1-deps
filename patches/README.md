@@ -89,6 +89,18 @@ feature.xml removal
 
 Tests: the existing core tests run unchanged, except `MetaverseBeanUtilTest.testGet`, which now registers with the core registry. New or extended: `MessagesTest`, `MetaverseCoreRegistryTest`, `MetaverseServicesRegistrarTest`, the lifecycle listener test, `MetaverseBeanUtilTest`, and one registry case each for the step analyzer, step consumer and job entry consumer providers. `-DrunITs` no longer compiles: `core/src/it` is untouched and starts the platform through platform-core.
 
+## pentaho-metaverse-plugin
+Applies to upstream `pentaho/pentaho-metaverse` 10.1 (`77c22b424d`). The file is the full diff against upstream: it equals `pentaho-metaverse-core.patch` plus the changes below. It publishes the plugin zip `pentaho:metaverse-plugin:zip` and the two poms it needs.
+
+What the zip is: module `assemblies/plugin` (artifactId `metaverse-plugin`, parent `metaverse-assemblies`). The `maven-assembly-plugin` (from Central, bound by the parent pom's `assembly` profile because `src/assembly/assembly.xml` exists) packs `pentaho-metaverse-core` and its runtime libraries under `metaverse-plugin/`, with `version.xml`. Its only dependency is `pentaho-metaverse-core`. `web` and `sample` are not in it. The Karaf profile `feature-generation` stays off: `assemblies` and `assemblies/plugin` have no `src/main/feature` directory.
+
+Changes on top of the core patch (build only; no source file changes)
+- Root `<modules>`: `assemblies` is back (`api`, `core`, `assemblies`); `web` and `sample` stay out.
+- `maven.deploy.skip`: `true` in the root, `api` and `core` poms (the core flips from `false`, because the core is published by its own entry and a release version uploads once), `false` in `assemblies/pom.xml` and `assemblies/plugin/pom.xml`. Uploaded: `pentaho:metaverse-assemblies:pom`, `pentaho:metaverse-plugin:pom` and `pentaho:metaverse-plugin:zip`, all `10.1.0.0-helix1`. The assemblies pom is the parent of the plugin pom, so it is needed.
+- `assemblies/plugin/src/assembly/assembly.xml`: excludes `commons-configuration:commons-configuration` and `commons-lang:commons-lang` from the zip's `lib/`. The CVE lane forbids both in the PDI distribution.
+
+Open: the exclusions are not safe on their own. The core jar (13 classes) and the api jar (6 classes) still call commons-lang 2, and the default graph (`getDefaultGraph()` and the Blueprint bean) opens TinkerGraph through Blueprints' `GraphFactory.open( Map )`, which needs commons-configuration. A code change (commons-lang3, TinkerGraph without the configuration path) is specified separately (MV-03). Until it is in, this entry must not be built, and because the change alters the core jar it needs a new release version.
+
 ## helix-plugins-cli
 Applies to `rmansoor/helix-plugin-core` v0.4.0 (`8303f443`). Build only; no source file changes.
 The workflow builds `-pl :helix-plugins-cli -am`, which also builds the parent `helix-plugin-core-parent` and `helix-plugin-core`. Both are already published at 0.4.0 by the `helix-plugin-core` entry, and a release version can be uploaded only once. The patch sets `maven.deploy.skip` to `true` in the root pom and back to `false` in `cli/pom.xml`. Only `org.pentaho.helix:helix-plugins-cli:0.4.0` is uploaded: the jar, the `all` runnable jar and the zip.
