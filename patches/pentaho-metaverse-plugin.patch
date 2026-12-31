@@ -1,0 +1,3461 @@
+diff --git a/api/pom.xml b/api/pom.xml
+index e736f4d0..e2c589f0 100644
+--- a/api/pom.xml
++++ b/api/pom.xml
+@@ -12,6 +12,9 @@
+   <version>10.1.0.0-SNAPSHOT</version>
+   <name>pentaho-metaverse-api Bundle</name>
+   <description>pentaho-metaverse-api OSGi bundle project.</description>
++  <properties>
++    <maven.deploy.skip>true</maven.deploy.skip>
++  </properties>
+   <dependencies>
+     <dependency>
+       <groupId>pentaho-kettle</groupId>
+@@ -58,15 +61,26 @@
+       <artifactId>jackson-annotations</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>commons-configuration</groupId>
+-      <artifactId>commons-configuration</artifactId>
+-      <version>${dependency.commons-configuration.commons-configuration.version}</version>
++      <groupId>org.apache.commons</groupId>
++      <artifactId>commons-lang3</artifactId>
++      <version>${commons-lang3.version}</version>
++      <scope>provided</scope>
+     </dependency>
+     <dependency>
+       <groupId>com.tinkerpop.blueprints</groupId>
+       <artifactId>blueprints-core</artifactId>
+       <version>${dependency.com.tinkerpop.blueprints.version}</version>
+       <scope>compile</scope>
++      <exclusions>
++        <exclusion>
++          <groupId>stax</groupId>
++          <artifactId>stax-api</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>commons-beanutils</groupId>
++          <artifactId>commons-beanutils-core</artifactId>
++        </exclusion>
++      </exclusions>
+     </dependency>
+     <dependency>
+       <groupId>net.sf.flexjson</groupId>
+@@ -79,18 +93,6 @@
+       <artifactId>slf4j-api</artifactId>
+       <scope>provided</scope>
+     </dependency>
+-    <dependency>
+-      <groupId>pentaho</groupId>
+-      <artifactId>pentaho-platform-core</artifactId>
+-      <version>${dependency.pentaho.pentaho-platform-core.version}</version>
+-      <scope>provided</scope>
+-      <exclusions>
+-        <exclusion>
+-          <artifactId>xercesImpl</artifactId>
+-          <groupId>xerces</groupId>
+-        </exclusion>
+-      </exclusions>
+-    </dependency>
+     <dependency>
+       <groupId>commons-collections</groupId>
+       <artifactId>commons-collections</artifactId>
+@@ -140,14 +142,7 @@
+     <dependency>
+       <groupId>pentaho-kettle</groupId>
+       <artifactId>kettle-core</artifactId>
+-      <version>${project.version}</version>
+-      <classifier>tests</classifier>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>pentaho</groupId>
+-      <artifactId>pentaho-platform-core</artifactId>
+-      <version>${project.version}</version>
++      <version>${dependency.pentaho-kettle.kettle-core.version}</version>
+       <classifier>tests</classifier>
+       <scope>test</scope>
+     </dependency>
+diff --git a/api/src/main/java/com/crosswalkdata/metaverse/api/MetaverseServices.java b/api/src/main/java/com/crosswalkdata/metaverse/api/MetaverseServices.java
+new file mode 100644
+index 00000000..f3dd53d6
+--- /dev/null
++++ b/api/src/main/java/com/crosswalkdata/metaverse/api/MetaverseServices.java
+@@ -0,0 +1,51 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.api;
++
++import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
++
++/**
++ * Minimal static registry that lets a host (or a test) supply implementations of api interfaces,
++ * for example {@code IMetaverseConfig} or {@code IMetaverseObjectFactory}. Thread-safe, JDK only.
++ */
++public final class MetaverseServices {
++
++  private static final Map<Class<?>, Object> SERVICES = new ConcurrentHashMap<Class<?>, Object>();
++
++  private MetaverseServices() {
++  }
++
++  /**
++   * @return the instance registered for the type, or null if none is registered
++   * @throws NullPointerException if type is null
++   */
++  public static <T> T get( Class<T> type ) {
++    return type.cast( SERVICES.get( type ) );
++  }
++
++  /**
++   * Registers an instance, replacing any earlier registration. A null instance unregisters the type.
++   *
++   * @throws NullPointerException if type is null
++   */
++  public static <T> void register( Class<T> type, T instance ) {
++    if ( type == null ) {
++      throw new NullPointerException( "type" );
++    }
++    if ( instance == null ) {
++      unregister( type );
++    } else {
++      SERVICES.put( type, instance );
++    }
++  }
++
++  public static void unregister( Class<?> type ) {
++    SERVICES.remove( type );
++  }
++
++  public static void clear() {
++    SERVICES.clear();
++  }
++}
+diff --git a/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java b/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java
+index 9562f1f9..bb0b913d 100644
+--- a/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java
++++ b/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java
+@@ -23,7 +23,7 @@
+ package org.pentaho.dictionary;
+ 
+ import com.google.common.annotations.VisibleForTesting;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.metaverse.api.IMetaverseNode;
+ 
+ import java.util.Enumeration;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java b/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java
+index 2540b47e..fa6ead91 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.api;
+ 
+-import org.apache.commons.lang.StringEscapeUtils;
++import org.apache.commons.lang3.StringEscapeUtils;
+ import org.pentaho.dictionary.DictionaryConst;
+ 
+ import java.text.DateFormat;
+@@ -107,7 +107,8 @@ public class MetaverseLogicalIdGenerator implements ILogicalIdGenerator {
+                 // pre-stringified JSON, should already be escaped so don't do it again
+                 sb.append( value );
+               } else {
+-                String escaped = StringEscapeUtils.escapeJavaScript( value );
++                // the id is stored and compared, so keep the escape rules; behaviour pinned by MetaverseLogicalIdGeneratorTest
++                String escaped = StringEscapeUtils.escapeEcmaScript( value );
+                 sb.append( QUOTE ).append( escaped ).append( QUOTE );
+               }
+ 
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCache.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCache.java
+index abf87172..629e47ce 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCache.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCache.java
+@@ -22,6 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.analyzer.kettle;
+ 
++import com.crosswalkdata.metaverse.api.MetaverseServices;
+ import com.google.common.cache.Cache;
+ import com.google.common.cache.CacheBuilder;
+ import org.eclipse.jetty.util.ConcurrentHashSet;
+@@ -31,7 +32,6 @@ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.di.trans.step.StepMeta;
+ import org.pentaho.metaverse.api.IMetaverseConfig;
+ import org.pentaho.metaverse.api.model.IExternalResourceInfo;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -67,7 +67,7 @@ public class ExternalResourceCache {
+   }
+ 
+   private ExternalResourceCache() {
+-    this( PentahoSystem.get( IMetaverseConfig.class ) );
++    this( MetaverseServices.get( IMetaverseConfig.class ) );
+   }
+ 
+   protected ExternalResourceCache( IMetaverseConfig config ) {
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtil.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtil.java
+index 3dee88c4..d0ac6aab 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtil.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtil.java
+@@ -22,6 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.analyzer.kettle;
+ 
++import com.crosswalkdata.metaverse.api.MetaverseServices;
+ import org.apache.commons.vfs2.FileObject;
+ import org.apache.commons.vfs2.FileSystemException;
+ import org.apache.commons.vfs2.provider.UriParser;
+@@ -58,7 +59,6 @@ import org.pentaho.metaverse.api.analyzer.kettle.step.StepAnalyzer;
+ import org.pentaho.metaverse.api.messages.Messages;
+ import org.pentaho.metaverse.api.model.ExternalResourceInfoFactory;
+ import org.pentaho.metaverse.api.model.IExternalResourceInfo;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -432,7 +432,7 @@ public class KettleAnalyzerUtil {
+   }
+ 
+   public static boolean consolidateSubGraphs() {
+-    final IMetaverseConfig config = PentahoSystem.get( IMetaverseConfig.class );
++    final IMetaverseConfig config = MetaverseServices.get( IMetaverseConfig.class );
+     // return true by default (if config is null)
+     return config == null || config.getConsolidateSubGraphs();
+   }
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java
+index 3caae213..db7ea6c4 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.analyzer.kettle.jobentry;
+ 
+-import org.apache.commons.lang.ArrayUtils;
++import org.apache.commons.lang3.ArrayUtils;
+ import org.pentaho.di.core.database.DatabaseMeta;
+ import org.pentaho.di.job.entry.JobEntryInterface;
+ import org.pentaho.metaverse.api.analyzer.kettle.DatabaseConnectionAnalyzer;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java
+index 5324984a..fe084b73 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java
+@@ -27,8 +27,8 @@ import com.tinkerpop.blueprints.Direction;
+ import com.tinkerpop.blueprints.Vertex;
+ import org.apache.commons.collections.CollectionUtils;
+ import org.apache.commons.collections.MapUtils;
+-import org.apache.commons.lang.ArrayUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ import org.pentaho.di.core.ProgressNullMonitorListener;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java
+index bbe28f2c..a5ffb441 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.analyzer.kettle.step;
+ 
+-import org.apache.commons.lang.ArrayUtils;
++import org.apache.commons.lang3.ArrayUtils;
+ import org.pentaho.di.core.database.DatabaseMeta;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.metaverse.api.analyzer.kettle.DatabaseConnectionAnalyzer;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/messages/Messages.java b/api/src/main/java/org/pentaho/metaverse/api/messages/Messages.java
+index ff8b90fe..53439c40 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/messages/Messages.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/messages/Messages.java
+@@ -22,9 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.messages;
+ 
+-import org.pentaho.platform.util.messages.LocaleHelper;
+-import org.pentaho.platform.util.messages.MessageUtil;
+-
++import java.text.MessageFormat;
+ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.Locale;
+@@ -39,7 +37,7 @@ public class Messages {
+     locales = Collections.synchronizedMap( new HashMap<Locale, ResourceBundle>() );
+ 
+   protected static ResourceBundle getBundle() {
+-    Locale locale = LocaleHelper.getLocale();
++    Locale locale = Locale.getDefault();
+     ResourceBundle bundle = Messages.locales.get( locale );
+     if ( bundle == null ) {
+       bundle = ResourceBundle.getBundle( Messages.BUNDLE_NAME, locale );
+@@ -57,42 +55,63 @@ public class Messages {
+   }
+ 
+   public static String getString( final String key, final String param1 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1 );
++    return formatString( Messages.getBundle(), key, param1 );
+   }
+ 
+   public static String getString( final String key, final String param1, final String param2 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1, param2 );
++    return formatString( Messages.getBundle(), key, param1, param2 );
+   }
+ 
+   public static String getString( final String key, final String param1, final String param2, final String param3 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1, param2, param3 );
++    return formatString( Messages.getBundle(), key, param1, param2, param3 );
+   }
+ 
+   public static String getString( final String key, final String param1, final String param2, final String param3,
+                                   final String param4 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1, param2, param3, param4 );
++    return formatString( Messages.getBundle(), key, param1, param2, param3, param4 );
+   }
+ 
+   public static String getString( final String key, final String param1, final String param2, final String param3,
+                                   final String param4, final String param5 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1, param2, param3, param4, param5 );
++    return formatString( Messages.getBundle(), key, param1, param2, param3, param4, param5 );
+   }
+ 
+   public static String getErrorString( final String key ) {
+-    return MessageUtil.formatErrorMessage( key, Messages.getString( key ) );
++    return formatErrorMessage( key, Messages.getString( key ) );
+   }
+ 
+   public static String getErrorString( final String key, final String param1 ) {
+-    return MessageUtil.getErrorString( Messages.getBundle(), key, param1 );
++    return formatErrorString( Messages.getBundle(), key, param1 );
+   }
+ 
+   public static String getErrorString( final String key, final String param1, final String param2 ) {
+-    return MessageUtil.getErrorString( Messages.getBundle(), key, param1, param2 );
++    return formatErrorString( Messages.getBundle(), key, param1, param2 );
+   }
+ 
+   public static String getErrorString( final String key, final String param1, final String param2,
+                                        final String param3 ) {
+-    return MessageUtil.getErrorString( Messages.getBundle(), key, param1, param2, param3 );
++    return formatErrorString( Messages.getBundle(), key, param1, param2, param3 );
++  }
++
++  private static final String ERROR_MARKER = ".ERROR_";
++  private static final int ERROR_KEPT_LENGTH = 11; // ".ERROR_0000"
++
++  private static String formatString( final ResourceBundle bundle, final String key, final String... params ) {
++    try {
++      return MessageFormat.format( bundle.getString( key ), (Object[]) params );
++    } catch ( Exception e ) {
++      return '!' + key + '!';
++    }
++  }
++
++  private static String formatErrorMessage( final String key, final String message ) {
++    int idx = key.indexOf( ERROR_MARKER );
++    int end = idx < 0 ? key.length() : Math.min( idx + ERROR_KEPT_LENGTH, key.length() );
++    return key.substring( 0, end ) + " - " + message;
++  }
++
++  private static String formatErrorString( final ResourceBundle bundle, final String key, final String... params ) {
++    return formatErrorMessage( key, formatString( bundle, key, params ) );
+   }
+ 
+ }
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/model/BaseMetaverseBuilder.java b/api/src/main/java/org/pentaho/metaverse/api/model/BaseMetaverseBuilder.java
+index db03da48..b84d3aea 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/model/BaseMetaverseBuilder.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/model/BaseMetaverseBuilder.java
+@@ -22,6 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.model;
+ 
++import com.crosswalkdata.metaverse.api.MetaverseServices;
+ import com.tinkerpop.blueprints.Direction;
+ import com.tinkerpop.blueprints.Edge;
+ import com.tinkerpop.blueprints.Graph;
+@@ -33,7 +34,6 @@ import org.pentaho.metaverse.api.IMetaverseLink;
+ import org.pentaho.metaverse.api.IMetaverseNode;
+ import org.pentaho.metaverse.api.IMetaverseObjectFactory;
+ import org.pentaho.metaverse.api.MetaverseObjectFactory;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
+ 
+ import java.util.Iterator;
+ 
+@@ -420,7 +420,7 @@ public class BaseMetaverseBuilder extends MetaverseObjectFactory implements IMet
+     // Attempt to initialize the factory if it does not yet exist (or has been reset to null)
+     if ( metaverseObjectFactory == null ) {
+       // Attempt to find an injected class
+-      IMetaverseObjectFactory pentahoSystemMetaverseObjectFactory = PentahoSystem.get( IMetaverseObjectFactory.class );
++      IMetaverseObjectFactory pentahoSystemMetaverseObjectFactory = MetaverseServices.get( IMetaverseObjectFactory.class );
+       if ( pentahoSystemMetaverseObjectFactory != null ) {
+         metaverseObjectFactory = pentahoSystemMetaverseObjectFactory;
+       } else {
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java b/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java
+index 040cef77..76f1dd0a 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java
+@@ -23,8 +23,8 @@
+ package org.pentaho.metaverse.api.model;
+ 
+ import com.fasterxml.jackson.annotation.JsonIgnore;
+-import org.apache.commons.lang.builder.EqualsBuilder;
+-import org.apache.commons.lang.builder.HashCodeBuilder;
++import org.apache.commons.lang3.builder.EqualsBuilder;
++import org.apache.commons.lang3.builder.HashCodeBuilder;
+ 
+ import java.util.HashMap;
+ import java.util.Map;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java b/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java
+index 80b6019b..50effafc 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java
+@@ -25,8 +25,8 @@ package org.pentaho.metaverse.api.model;
+ 
+ import com.tinkerpop.blueprints.Graph;
+ import com.tinkerpop.blueprints.KeyIndexableGraph;
++import com.tinkerpop.blueprints.impls.tg.TinkerGraph;
+ import com.tinkerpop.blueprints.util.wrappers.id.IdGraph;
+-import org.apache.commons.configuration.Configuration;
+ import org.pentaho.metaverse.api.messages.Messages;
+ 
+ import java.util.Enumeration;
+@@ -40,12 +40,6 @@ import java.util.ResourceBundle;
+  * com.tinkerpop.blueprints.KeyIndexableGraph} </p>
+  */
+ public class BaseSynchronizedGraphFactory {
+-  private static final Map<String, String> configMap = new HashMap<>();
+-
+-  static {
+-    configMap.put( "blueprints.graph", "com.tinkerpop.blueprints.impls.tg.TinkerGraph" );
+-  }
+-
+   /**
+    * Hides the constructor so that this class cannot be instanced
+    */
+@@ -54,24 +48,14 @@ public class BaseSynchronizedGraphFactory {
+   }
+ 
+   public static Graph getDefaultGraph() {
+-    return open( configMap );
+-  }
+-
+-  /**
+-   * Opens a Graph based on a Configuration
+-   *
+-   * @param configuration The graph configuration
+-   * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+-   * @see com.tinkerpop.blueprints.GraphFactory#open(org.apache.commons.configuration.Configuration)
+-   */
+-  public static Graph open( final Configuration configuration ) {
+-    Graph graph = com.tinkerpop.blueprints.GraphFactory.open( configuration );
+-    return wrapGraph( graph );
++    return wrapGraph( new TinkerGraph() );
+   }
+ 
+   /**
+    * Opens a Graph based on a Map configuration
+    *
++   * <p> Needs commons-configuration on the class path, which is not part of the metaverse plugin. </p>
++   *
+    * @param configuration The graph configuration
+    * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+    * @see com.tinkerpop.blueprints.GraphFactory#open(java.util.Map)
+@@ -84,6 +68,8 @@ public class BaseSynchronizedGraphFactory {
+   /**
+    * Opens Graph based on configuration defined in a file
+    *
++   * <p> Needs commons-configuration on the class path, which is not part of the metaverse plugin. </p>
++   *
+    * @param configurationFile The graph configuration file
+    * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+    * @see com.tinkerpop.blueprints.GraphFactory#open(String)
+@@ -96,6 +82,8 @@ public class BaseSynchronizedGraphFactory {
+   /**
+    * Opens Graph based on configuration defined in a {@link ResourceBundle}.
+    *
++   * <p> Needs commons-configuration on the class path, which is not part of the metaverse plugin. </p>
++   *
+    * @param configBundle The {@link ResourceBundle} containing the graph configuration
+    * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+    * @see com.tinkerpop.blueprints.GraphFactory#open(String)
+diff --git a/api/src/test/java/com/crosswalkdata/metaverse/api/CommonsLang3ContractTest.java b/api/src/test/java/com/crosswalkdata/metaverse/api/CommonsLang3ContractTest.java
+new file mode 100644
+index 00000000..385f0c22
+--- /dev/null
++++ b/api/src/test/java/com/crosswalkdata/metaverse/api/CommonsLang3ContractTest.java
+@@ -0,0 +1,47 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.api;
++
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
++import org.junit.Test;
++
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++
++/**
++ * The commons-lang3 methods the api uses, called with their inputs. The distribution supplies commons-lang3, so a
++ * change of its behaviour fails here.
++ */
++public class CommonsLang3ContractTest {
++
++  @Test
++  public void testArrayUtilsIsEmpty() {
++    assertTrue( ArrayUtils.isEmpty( (String[]) null ) );
++    assertTrue( ArrayUtils.isEmpty( new String[] {} ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { "a" } ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { "a", null, "c" } ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { null } ) );
++  }
++
++  @Test
++  public void testStringUtilsIsNotEmpty() {
++    assertFalse( StringUtils.isNotEmpty( null ) );
++    assertFalse( StringUtils.isNotEmpty( "" ) );
++    assertTrue( StringUtils.isNotEmpty( " " ) );
++    assertTrue( StringUtils.isNotEmpty( "  \t\n" ) );
++    assertTrue( StringUtils.isNotEmpty( "a" ) );
++    assertTrue( StringUtils.isNotEmpty( " a " ) );
++  }
++
++  @Test
++  public void testStringUtilsIsBlank() {
++    assertTrue( StringUtils.isBlank( null ) );
++    assertTrue( StringUtils.isBlank( "" ) );
++    assertTrue( StringUtils.isBlank( " " ) );
++    assertTrue( StringUtils.isBlank( "  \t\n" ) );
++    assertFalse( StringUtils.isBlank( "a" ) );
++    assertFalse( StringUtils.isBlank( " a " ) );
++  }
++}
+diff --git a/api/src/test/java/com/crosswalkdata/metaverse/api/MetaverseServicesTest.java b/api/src/test/java/com/crosswalkdata/metaverse/api/MetaverseServicesTest.java
+new file mode 100644
+index 00000000..61bcbfe3
+--- /dev/null
++++ b/api/src/test/java/com/crosswalkdata/metaverse/api/MetaverseServicesTest.java
+@@ -0,0 +1,92 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.api;
++
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++import org.pentaho.metaverse.api.IMetaverseConfig;
++import org.pentaho.metaverse.api.IMetaverseObjectFactory;
++
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertSame;
++import static org.mockito.Mockito.mock;
++
++public class MetaverseServicesTest {
++
++  @Before
++  public void setUp() {
++    MetaverseServices.clear();
++  }
++
++  @After
++  public void tearDown() {
++    MetaverseServices.clear();
++  }
++
++  @Test
++  public void testEmpty() {
++    assertNull( MetaverseServices.get( IMetaverseConfig.class ) );
++  }
++
++  @Test
++  public void testRegisterGet() {
++    IMetaverseConfig config = mock( IMetaverseConfig.class );
++    MetaverseServices.register( IMetaverseConfig.class, config );
++    assertSame( config, MetaverseServices.get( IMetaverseConfig.class ) );
++  }
++
++  @Test
++  public void testReplace() {
++    IMetaverseConfig a = mock( IMetaverseConfig.class );
++    IMetaverseConfig b = mock( IMetaverseConfig.class );
++    MetaverseServices.register( IMetaverseConfig.class, a );
++    MetaverseServices.register( IMetaverseConfig.class, b );
++    assertSame( b, MetaverseServices.get( IMetaverseConfig.class ) );
++  }
++
++  @Test
++  public void testUnregister() {
++    MetaverseServices.register( IMetaverseConfig.class, mock( IMetaverseConfig.class ) );
++    MetaverseServices.unregister( IMetaverseConfig.class );
++    assertNull( MetaverseServices.get( IMetaverseConfig.class ) );
++  }
++
++  @Test
++  public void testRegisterNullUnregisters() {
++    MetaverseServices.register( IMetaverseConfig.class, mock( IMetaverseConfig.class ) );
++    MetaverseServices.register( IMetaverseConfig.class, null );
++    assertNull( MetaverseServices.get( IMetaverseConfig.class ) );
++  }
++
++  @Test
++  public void testUnregisterAbsent() {
++    MetaverseServices.unregister( IMetaverseConfig.class );
++  }
++
++  @Test
++  public void testClear() {
++    MetaverseServices.register( IMetaverseConfig.class, mock( IMetaverseConfig.class ) );
++    MetaverseServices.register( IMetaverseObjectFactory.class, mock( IMetaverseObjectFactory.class ) );
++    MetaverseServices.clear();
++    assertNull( MetaverseServices.get( IMetaverseConfig.class ) );
++    assertNull( MetaverseServices.get( IMetaverseObjectFactory.class ) );
++  }
++
++  @Test( expected = NullPointerException.class )
++  public void testGetNullType() {
++    MetaverseServices.get( null );
++  }
++
++  @Test( expected = NullPointerException.class )
++  public void testRegisterNullType() {
++    MetaverseServices.register( null, new Object() );
++  }
++
++  @Test
++  public void testTypesIndependent() {
++    MetaverseServices.register( IMetaverseConfig.class, mock( IMetaverseConfig.class ) );
++    assertNull( MetaverseServices.get( IMetaverseObjectFactory.class ) );
++  }
++}
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java b/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java
+index ec60cf64..a062dd20 100644
+--- a/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java
++++ b/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java
+@@ -31,6 +31,7 @@ import org.mockito.Mock;
+ import org.mockito.runners.MockitoJUnitRunner;
+ import org.pentaho.dictionary.DictionaryConst;
+ 
++import java.util.Arrays;
+ import java.util.Calendar;
+ import java.util.GregorianCalendar;
+ import java.util.HashSet;
+@@ -130,6 +131,82 @@ public class MetaverseLogicalIdGeneratorTest {
+ 
+   }
+ 
++  private static String cp( int... codePoints ) {
++    StringBuilder sb = new StringBuilder();
++    for ( int c : codePoints ) {
++      sb.appendCodePoint( c );
++    }
++    return sb.toString();
++  }
++
++  /**
++   * Pins the escape rules of the logical id (same output as commons-lang 2 escapeJavaScript).
++   * The vectors are built from code points, so no unicode escape is written in this source.
++   */
++  @Test
++  public void testGenerateLogicalId_escapeVectors() throws Exception {
++    final String bs = "\\";
++    final String[][] vectors = new String[][] {
++      { "", "" },
++      { "abc", "abc" },
++      { "it's", "it" + bs + "'s" },
++      { "say \"hi\"", "say " + bs + "\"hi" + bs + "\"" },
++      { "a" + bs + "b", "a" + bs + bs + "b" },
++      { "a/b", "a" + bs + "/b" },
++      { "</script>", "<" + bs + "/script>" },
++      { "a" + cp( 0x09 ) + "b", "a" + bs + "tb" },
++      { "a" + cp( 0x0A ) + "b", "a" + bs + "nb" },
++      { "a" + cp( 0x0D ) + "b", "a" + bs + "rb" },
++      { "a" + cp( 0x08 ) + "b", "a" + bs + "bb" },
++      { "a" + cp( 0x0C ) + "b", "a" + bs + "fb" },
++      { cp( 0x0000 ), bs + "u0000" },
++      { cp( 0x0001 ), bs + "u0001" },
++      { cp( 0x000B ), bs + "u000B" },
++      { cp( 0x001F ), bs + "u001F" },
++      { cp( 0x007F ), cp( 0x007F ) },
++      { cp( 0x0080 ), bs + "u0080" },
++      { cp( 0x00AA ), bs + "u00AA" },
++      { cp( 0x00E9 ), bs + "u00E9" },
++      { cp( 0x0100 ), bs + "u0100" },
++      { cp( 0x0FFF ), bs + "u0FFF" },
++      { cp( 0x1000 ), bs + "u1000" },
++      { cp( 0x20AC ), bs + "u20AC" },
++      { cp( 0x2028 ), bs + "u2028" },
++      { cp( 0x1F600 ), bs + "uD83D" + bs + "uDE00" },
++      { String.valueOf( (char) 0xD800 ), bs + "uD800" },
++      { "a\"b" + bs + "c/d", "a" + bs + "\"b" + bs + bs + "c" + bs + "/d" },
++      { bs + "n", bs + bs + "n" },
++      { "He didn't say, \"Stop!\"", "He didn" + bs + "'t say, " + bs + "\"Stop!" + bs + "\"" }
++    };
++    assertEquals( 30, vectors.length );
++
++    MetaverseLogicalIdGenerator generator = new MetaverseLogicalIdGenerator( "v" );
++    when( node.getPropertyKeys() ).thenReturn( new HashSet<String>( Arrays.asList( "v" ) ) );
++    for ( int i = 0; i < vectors.length; i++ ) {
++      when( node.getProperty( "v" ) ).thenReturn( vectors[ i ][ 0 ] );
++      assertEquals( "vector " + ( i + 1 ), "{\"v\":\"" + vectors[ i ][ 1 ] + "\"}", generator.generateId( node ) );
++    }
++  }
++
++  @Test
++  public void testGenerateLogicalId_nullValueAndPreStringifiedJson() throws Exception {
++    MetaverseLogicalIdGenerator generator = new MetaverseLogicalIdGenerator( "v" );
++    when( node.getPropertyKeys() ).thenReturn( new HashSet<String>( Arrays.asList( "v" ) ) );
++
++    when( node.getProperty( "v" ) ).thenReturn( null );
++    assertEquals( "{\"v\":\"\"}", generator.generateId( node ) );
++
++    when( node.getProperty( "v" ) ).thenReturn( "{\"a\":1}" );
++    assertEquals( "{\"v\":{\"a\":1}}", generator.generateId( node ) );
++  }
++
++  @Test
++  public void testGenerateLogicalId_noPropertyKeys() throws Exception {
++    MetaverseLogicalIdGenerator generator = new MetaverseLogicalIdGenerator( "v" );
++    when( node.getPropertyKeys() ).thenReturn( new HashSet<String>() );
++    assertNull( generator.generateId( node ) );
++  }
++
+   @Test
+   public void testGenerateLogicalId_duplicateKey() throws Exception {
+     when( node.getProperty( "name" ) ).thenReturn( "john doe" );
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCacheTest.java b/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCacheTest.java
+index 7176d068..71702a16 100644
+--- a/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCacheTest.java
++++ b/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCacheTest.java
+@@ -255,4 +255,20 @@ public class ExternalResourceCacheTest {
+     assertEquals( expireTime, testInstance.getCacheExpireTime( metaverseConfig2 ) );
+ 
+   }
++
++  @Test
++  public void testGetCacheExpireTimeFromConfig() {
++    IMetaverseConfig cfg = mock( IMetaverseConfig.class );
++    when( cfg.getExternalResourceCacheExpireTime() ).thenReturn( "60" );
++    assertEquals( 60L, new ExternalResourceCache( cfg ).getCacheExpireTime( cfg ) );
++  }
++
++  @Test
++  public void testGetCacheExpireTimeDefaults() {
++    IMetaverseConfig cfg = mock( IMetaverseConfig.class );
++    when( cfg.getExternalResourceCacheExpireTime() ).thenReturn( null );
++    ExternalResourceCache cache = new ExternalResourceCache( null );
++    assertEquals( ExternalResourceCache.DEFAULT_TIMEOUT_SECONDS, cache.getCacheExpireTime( null ) );
++    assertEquals( ExternalResourceCache.DEFAULT_TIMEOUT_SECONDS, cache.getCacheExpireTime( cfg ) );
++  }
+ }
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtilTest.java b/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtilTest.java
+index 427fe9e8..b98e339a 100644
+--- a/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtilTest.java
++++ b/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/KettleAnalyzerUtilTest.java
+@@ -22,6 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.analyzer.kettle;
+ 
++import com.crosswalkdata.metaverse.api.MetaverseServices;
+ import org.apache.commons.vfs2.FileObject;
+ import org.junit.Test;
+ import org.junit.runner.RunWith;
+@@ -44,6 +45,7 @@ import org.pentaho.di.trans.steps.file.BaseFileInputStep;
+ import org.pentaho.dictionary.DictionaryConst;
+ import org.pentaho.metaverse.api.IDocument;
+ import org.pentaho.metaverse.api.IMetaverseBuilder;
++import org.pentaho.metaverse.api.IMetaverseConfig;
+ import org.pentaho.metaverse.api.INamespace;
+ import org.pentaho.metaverse.api.MetaverseAnalyzerException;
+ import org.pentaho.metaverse.api.MetaverseException;
+@@ -343,4 +345,21 @@ public class KettleAnalyzerUtilTest {
+     when( step.environmentSubstitute( anyString() ) ).thenReturn( filename );
+     return ExternalResourceInfoFactory.createFileResource( fileObject, true );
+   }
++
++  @Test
++  public void testConsolidateSubGraphsFromRegistry() {
++    try {
++      MetaverseServices.clear();
++      assertTrue( KettleAnalyzerUtil.consolidateSubGraphs() );
++
++      IMetaverseConfig config = mock( IMetaverseConfig.class );
++      MetaverseServices.register( IMetaverseConfig.class, config );
++      when( config.getConsolidateSubGraphs() ).thenReturn( false );
++      assertFalse( KettleAnalyzerUtil.consolidateSubGraphs() );
++      when( config.getConsolidateSubGraphs() ).thenReturn( true );
++      assertTrue( KettleAnalyzerUtil.consolidateSubGraphs() );
++    } finally {
++      MetaverseServices.clear();
++    }
++  }
+ }
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/messages/MessagesTest.java b/api/src/test/java/org/pentaho/metaverse/api/messages/MessagesTest.java
+index 4e50164c..c7a6372c 100644
+--- a/api/src/test/java/org/pentaho/metaverse/api/messages/MessagesTest.java
++++ b/api/src/test/java/org/pentaho/metaverse/api/messages/MessagesTest.java
+@@ -22,6 +22,8 @@
+ 
+ package org.pentaho.metaverse.api.messages;
+ 
++import java.util.ResourceBundle;
++import java.util.Locale;
+ import org.junit.Test;
+ 
+ import static org.junit.Assert.assertEquals;
+@@ -90,4 +92,88 @@ public class MessagesTest {
+       Messages.getErrorString( "test.threeParams", "ONE", "TWO", "THREE" ) );
+   }
+ 
++  @Test
++  public void testGetString_5params() {
++    assertEquals( "Test A, B, C, D, E params", Messages.getString( "test.fiveParams", "A", "B", "C", "D", "E" ) );
++  }
++
++  @Test
++  public void testGetString_missingKeyWithParam() {
++    assertEquals( "!noKeyMatch!", Messages.getString( "noKeyMatch", "x" ) );
++  }
++
++  @Test
++  public void testGetErrorString_missingKey() {
++    assertEquals( "noKeyMatch - !noKeyMatch!", Messages.getErrorString( "noKeyMatch" ) );
++  }
++
++  @Test
++  public void testGetErrorString_missingKeyWithParam() {
++    assertEquals( "noKeyMatch - !noKeyMatch!", Messages.getErrorString( "noKeyMatch", "x" ) );
++  }
++
++  @Test
++  public void testGetString_badPattern() {
++    assertEquals( "!test.badPattern!", Messages.getString( "test.badPattern", "x" ) );
++  }
++
++  @Test
++  public void testGetString_quoteRuleWithParams() {
++    assertEquals( "It's ok", Messages.getString( "test.quote", "ok" ) );
++  }
++
++  @Test
++  public void testGetString_noParamsIsNotFormatted() {
++    assertEquals( "It''s {0}", Messages.getString( "test.quote" ) );
++  }
++
++  @Test
++  public void testGetString_nullParam() {
++    assertEquals( "Test null param", Messages.getString( "test.oneParam", (String) null ) );
++  }
++
++  @Test
++  public void testGetString_paramNotRescanned() {
++    assertEquals( "Test {1}, B params", Messages.getString( "test.twoParams", "{1}", "B" ) );
++  }
++
++  @Test
++  public void testGetErrorString_withMarker() {
++    assertEquals( "Foo.ERROR_0012 - Boom x", Messages.getErrorString( "Foo.ERROR_0012.bar", "x" ) );
++  }
++
++  @Test
++  public void testGetErrorString_markerShortKey() {
++    assertEquals( "Foo.ERROR_12 - Boom", Messages.getErrorString( "Foo.ERROR_12" ) );
++  }
++
++  @Test
++  public void testGetErrorString_errorPrefixIsNotMarker() {
++    assertEquals( "ERROR.Thing.IsNull - Thing is null!", Messages.getErrorString( "ERROR.Thing.IsNull" ) );
++  }
++
++  @Test
++  public void testLocaleIndependence() {
++    Locale original = Locale.getDefault();
++    try {
++      Locale.setDefault( Locale.GERMANY );
++      assertEquals( "Test message", Messages.getString( "test.noParams" ) );
++    } finally {
++      Locale.setDefault( original );
++    }
++  }
++
++  @Test
++  public void testGetBundleFollowsDefaultLocale() {
++    Locale original = Locale.getDefault();
++    try {
++      assertNotNull( Messages.getBundle() );
++      Locale.setDefault( Locale.GERMANY );
++      ResourceBundle bundle = Messages.getBundle();
++      assertNotNull( bundle );
++      assertEquals( "Test message", bundle.getString( "test.noParams" ) );
++    } finally {
++      Locale.setDefault( original );
++    }
++  }
+ }
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/model/BaseMetaverseBuilderTest.java b/api/src/test/java/org/pentaho/metaverse/api/model/BaseMetaverseBuilderTest.java
+new file mode 100644
+index 00000000..0d7918ce
+--- /dev/null
++++ b/api/src/test/java/org/pentaho/metaverse/api/model/BaseMetaverseBuilderTest.java
+@@ -0,0 +1,59 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package org.pentaho.metaverse.api.model;
++
++import com.crosswalkdata.metaverse.api.MetaverseServices;
++import com.tinkerpop.blueprints.impls.tg.TinkerGraph;
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++import org.pentaho.metaverse.api.IMetaverseObjectFactory;
++
++import static org.junit.Assert.assertSame;
++import static org.mockito.Mockito.mock;
++
++public class BaseMetaverseBuilderTest {
++
++  @Before
++  public void setUp() {
++    MetaverseServices.clear();
++  }
++
++  @After
++  public void tearDown() {
++    MetaverseServices.clear();
++  }
++
++  @Test
++  public void testFactoryDefaultsToBuilder() {
++    BaseMetaverseBuilder builder = new BaseMetaverseBuilder( new TinkerGraph() );
++    assertSame( builder, builder.getMetaverseObjectFactory() );
++  }
++
++  @Test
++  public void testFactoryFromRegistry() {
++    IMetaverseObjectFactory factory = mock( IMetaverseObjectFactory.class );
++    MetaverseServices.register( IMetaverseObjectFactory.class, factory );
++    BaseMetaverseBuilder builder = new BaseMetaverseBuilder( new TinkerGraph() );
++    // the field starts out as the builder itself; the registry is consulted only after a reset to null
++    builder.setMetaverseObjectFactory( null );
++    assertSame( factory, builder.getMetaverseObjectFactory() );
++  }
++
++  @Test
++  public void testSetFactoryWinsOverRegistry() {
++    MetaverseServices.register( IMetaverseObjectFactory.class, mock( IMetaverseObjectFactory.class ) );
++    IMetaverseObjectFactory other = mock( IMetaverseObjectFactory.class );
++    BaseMetaverseBuilder builder = new BaseMetaverseBuilder( new TinkerGraph() );
++    builder.setMetaverseObjectFactory( other );
++    assertSame( other, builder.getMetaverseObjectFactory() );
++  }
++
++  @Test
++  public void testSetFactoryNullFallsBackToBuilder() {
++    BaseMetaverseBuilder builder = new BaseMetaverseBuilder( new TinkerGraph() );
++    builder.setMetaverseObjectFactory( null );
++    assertSame( builder, builder.getMetaverseObjectFactory() );
++  }
++}
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java b/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java
+index 73350829..ed7d2cf7 100644
+--- a/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java
++++ b/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java
+@@ -59,4 +59,59 @@ public class BaseResourceInfoTest {
+     resourceInfo.putAttribute( "testKey", "testValue" );
+     assertEquals( "testValue", resourceInfo.getAttributes().get( "testKey" ) );
+   }
++
++  private static BaseResourceInfo infoA() {
++    BaseResourceInfo info = new BaseResourceInfo();
++    info.setName( "n" );
++    info.setDescription( "d" );
++    info.setType( "t" );
++    info.setInput( false );
++    info.putAttribute( "k", "v" );
++    return info;
++  }
++
++  @Test
++  public void testEqualsAndHashCode() throws Exception {
++    BaseResourceInfo a = infoA();
++    BaseResourceInfo b = infoA();
++    assertTrue( a.equals( b ) );
++    assertEquals( 1390229149, a.hashCode() );
++    assertEquals( 1390229149, b.hashCode() );
++
++    BaseResourceInfo empty = new BaseResourceInfo();
++    assertEquals( 1178847306, empty.hashCode() );
++    assertFalse( empty.equals( a ) );
++
++    BaseResourceInfo partial = new BaseResourceInfo();
++    partial.setName( "n" );
++    partial.setType( "t" );
++    partial.setInput( true );
++    assertEquals( 1385163783, partial.hashCode() );
++    assertFalse( partial.equals( a ) );
++
++    BaseResourceInfo input = infoA();
++    input.setInput( true );
++    assertFalse( input.equals( a ) );
++    assertEquals( 1390229112, input.hashCode() );
++
++    BaseResourceInfo twoAttributes = infoA();
++    twoAttributes.putAttribute( "k2", "v2" );
++    assertFalse( twoAttributes.equals( a ) );
++    assertEquals( 1390230008, twoAttributes.hashCode() );
++  }
++
++  @Test
++  public void testEquals_nullSelfAndOtherClass() throws Exception {
++    BaseResourceInfo a = infoA();
++    assertFalse( a.equals( null ) );
++    assertTrue( a.equals( a ) );
++
++    WebServiceResourceInfo web = new WebServiceResourceInfo();
++    web.setName( "n" );
++    web.setDescription( "d" );
++    web.setType( "t" );
++    web.setInput( false );
++    web.putAttribute( "k", "v" );
++    assertFalse( a.equals( web ) );
++  }
+ }
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactoryTest.java b/api/src/test/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactoryTest.java
+new file mode 100644
+index 00000000..d08ed181
+--- /dev/null
++++ b/api/src/test/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactoryTest.java
+@@ -0,0 +1,58 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package org.pentaho.metaverse.api.model;
++
++import com.tinkerpop.blueprints.Graph;
++import com.tinkerpop.blueprints.Vertex;
++import com.tinkerpop.blueprints.impls.tg.TinkerGraph;
++import com.tinkerpop.blueprints.util.wrappers.id.IdGraph;
++import org.junit.Test;
++
++import java.lang.reflect.Method;
++
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertNotSame;
++import static org.junit.Assert.assertTrue;
++
++public class BaseSynchronizedGraphFactoryTest {
++
++  private static final String CONFIGURATION_PACKAGE = "org.apache.commons.configuration";
++
++  @Test
++  public void testGetDefaultGraph() throws Exception {
++    Graph graph = BaseSynchronizedGraphFactory.getDefaultGraph();
++    assertTrue( graph instanceof BaseSynchronizedGraph );
++    Graph inner = ( (BaseSynchronizedGraph) graph ).getGraph();
++    assertTrue( inner instanceof IdGraph );
++    assertTrue( ( (IdGraph<?>) inner ).getBaseGraph() instanceof TinkerGraph );
++    assertFalse( graph.getVertices().iterator().hasNext() );
++  }
++
++  @Test
++  public void testGetDefaultGraph_newInstanceEachCall() throws Exception {
++    Graph first = BaseSynchronizedGraphFactory.getDefaultGraph();
++    Graph second = BaseSynchronizedGraphFactory.getDefaultGraph();
++    assertNotSame( first, second );
++
++    Vertex vertex = first.addVertex( null );
++    assertNotNull( vertex );
++    assertTrue( first.getVertices().iterator().hasNext() );
++    assertFalse( second.getVertices().iterator().hasNext() );
++  }
++
++  /**
++   * Reflecting on the class must not need commons-configuration: Blueprint resolves a factory-method that way.
++   * This keeps an open( Configuration ) overload from coming back.
++   */
++  @Test
++  public void testNoMethodUsesConfigurationTypes() throws Exception {
++    for ( Method method : BaseSynchronizedGraphFactory.class.getMethods() ) {
++      assertFalse( method.toString(), method.getReturnType().getName().startsWith( CONFIGURATION_PACKAGE ) );
++      for ( Class<?> parameterType : method.getParameterTypes() ) {
++        assertFalse( method.toString(), parameterType.getName().startsWith( CONFIGURATION_PACKAGE ) );
++      }
++    }
++  }
++}
+diff --git a/api/src/test/resources/org/pentaho/metaverse/api/messages/messages.properties b/api/src/test/resources/org/pentaho/metaverse/api/messages/messages.properties
+index bdfcd14d..fb95fd7a 100644
+--- a/api/src/test/resources/org/pentaho/metaverse/api/messages/messages.properties
++++ b/api/src/test/resources/org/pentaho/metaverse/api/messages/messages.properties
+@@ -44,3 +44,10 @@ WARNING.AddingNodesRemoved=There was a problem trying to determine nodes removed
+ WARNING.CannotDetermineRowMeta=Could not determine rowMeta for {0}. Root cause {1}
+ 
+ DEBUG.FallingBackToFirstSetOfInputFields=Step to use to determine which step to use for previous fields is unknown, choosing {0}.
++
++test.fiveParams=Test {0}, {1}, {2}, {3}, {4} params
++test.badPattern=Open {0 brace
++test.quote=It''s {0}
++Foo.ERROR_0012.bar=Boom {0}
++Foo.ERROR_12=Boom
++ERROR.Thing.IsNull=Thing is null!
+diff --git a/assemblies/plugin/pom.xml b/assemblies/plugin/pom.xml
+index dbfdb6ca..386b75d1 100644
+--- a/assemblies/plugin/pom.xml
++++ b/assemblies/plugin/pom.xml
+@@ -16,6 +16,9 @@
+ 
+   <name>Pentaho Metaverse Distribution</name>
+   <description></description>
++  <properties>
++    <maven.deploy.skip>false</maven.deploy.skip>
++  </properties>
+ 
+   <dependencies>
+     <dependency>
+diff --git a/assemblies/plugin/src/assembly/assembly.xml b/assemblies/plugin/src/assembly/assembly.xml
+index 0555fc3f..d2cfe6c5 100644
+--- a/assemblies/plugin/src/assembly/assembly.xml
++++ b/assemblies/plugin/src/assembly/assembly.xml
+@@ -29,6 +29,8 @@
+       <excludes>
+         <exclude>org.pentaho.*</exclude>
+         <exclude>com.tinkerpop.blueprints:*</exclude>
++        <exclude>commons-configuration:commons-configuration</exclude>
++        <exclude>commons-lang:commons-lang</exclude>
+         <exclude>pentaho:pentaho-metaverse-core:jar</exclude>
+       </excludes>
+     </dependencySet>
+diff --git a/assemblies/pom.xml b/assemblies/pom.xml
+index 7726716a..70c972ed 100644
+--- a/assemblies/pom.xml
++++ b/assemblies/pom.xml
+@@ -15,6 +15,9 @@
+   <packaging>pom</packaging>
+ 
+   <name>Pentaho Metaverse Assemblies</name>
++  <properties>
++    <maven.deploy.skip>false</maven.deploy.skip>
++  </properties>
+ 
+   <modules>
+     <module>plugin</module>
+diff --git a/core/pom.xml b/core/pom.xml
+index 0f37e670..13018cbe 100644
+--- a/core/pom.xml
++++ b/core/pom.xml
+@@ -24,14 +24,11 @@
+     <enunciate.version>1.27</enunciate.version>
+     <gremlin-java.version>2.6.0</gremlin-java.version>
+     <pdi.plugin.name>pdi</pdi.plugin.name>
+-    <pentaho-mongodb-plugin.version>10.1.0.0-SNAPSHOT</pentaho-mongodb-plugin.version>
+-    <platform.version>10.1.0.0-SNAPSHOT</platform.version>
+-    <metastore.version>10.1.0.0-SNAPSHOT</metastore.version>
+-    <!-- TODO: uncomment once https://jira.pentaho.com/browse/ENGOPS-4612 is resolved -->
+-    <!--<pdi.version>${project.version}</pdi.version>-->
++    <platform.version>10.1.0.0-helix1</platform.version>
++    <metastore.version>10.1.0.0-helix1</metastore.version>
++    <maven.deploy.skip>true</maven.deploy.skip>
+     <maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
+ 
+-    <commons-lang.version>2.6</commons-lang.version>
+     <dependency.com.tinkerpop.pipes.version>2.6.0</dependency.com.tinkerpop.pipes.version>
+     <commons-collections.version>3.2.2</commons-collections.version>
+   </properties>
+@@ -59,12 +56,16 @@
+       <artifactId>blueprints-core</artifactId>
+       <version>${dependency.com.tinkerpop.blueprints.version}</version>
+       <scope>provided</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>commons-configuration</groupId>
+-      <artifactId>commons-configuration</artifactId>
+-      <version>${dependency.commons-configuration.commons-configuration.version}</version>
+-      <scope>provided</scope>
++      <exclusions>
++        <exclusion>
++          <groupId>stax</groupId>
++          <artifactId>stax-api</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>commons-beanutils</groupId>
++          <artifactId>commons-beanutils-core</artifactId>
++        </exclusion>
++      </exclusions>
+     </dependency>
+     <dependency>
+       <groupId>com.google.guava</groupId>
+@@ -106,9 +107,9 @@
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+-      <groupId>commons-lang</groupId>
+-      <artifactId>commons-lang</artifactId>
+-      <version>${commons-lang.version}</version>
++      <groupId>org.apache.commons</groupId>
++      <artifactId>commons-lang3</artifactId>
++      <version>${commons-lang3.version}</version>
+       <scope>provided</scope>
+     </dependency>
+     <dependency>
+@@ -125,6 +126,10 @@
+           <groupId>commons-beanutils</groupId>
+           <artifactId>commons-beanutils-core</artifactId>
+         </exclusion>
++        <exclusion>
++          <groupId>stax</groupId>
++          <artifactId>stax-api</artifactId>
++        </exclusion>
+       </exclusions>
+     </dependency>
+     <dependency>
+@@ -148,42 +153,6 @@
+       <artifactId>slf4j-api</artifactId>
+       <scope>provided</scope>
+     </dependency>
+-    <dependency>
+-      <groupId>pentaho</groupId>
+-      <artifactId>pentaho-platform-core</artifactId>
+-      <version>${dependency.pentaho.pentaho-platform-core.version}</version>
+-      <scope>provided</scope>
+-      <exclusions>
+-        <exclusion>
+-          <artifactId>xercesImpl</artifactId>
+-          <groupId>xerces</groupId>
+-        </exclusion>
+-      </exclusions>
+-    </dependency>
+-    <dependency>
+-      <groupId>pentaho</groupId>
+-      <artifactId>pentaho-platform-repository</artifactId>
+-      <version>${dependency.pentaho.pentaho-platform-repository.version}</version>
+-      <scope>provided</scope>
+-      <exclusions>
+-        <exclusion>
+-          <artifactId>jackson-jaxrs</artifactId>
+-          <groupId>org.codehaus.jackson</groupId>
+-        </exclusion>
+-        <exclusion>
+-          <artifactId>jackson-xc</artifactId>
+-          <groupId>org.codehaus.jackson</groupId>
+-        </exclusion>
+-        <exclusion>
+-          <artifactId>jackson-core-asl</artifactId>
+-          <groupId>org.codehaus.jackson</groupId>
+-        </exclusion>
+-        <exclusion>
+-          <artifactId>jackson-mapper-asl</artifactId>
+-          <groupId>org.codehaus.jackson</groupId>
+-        </exclusion>
+-      </exclusions>
+-    </dependency>
+     <dependency>
+       <groupId>pentaho-kettle</groupId>
+       <artifactId>kettle-core</artifactId>
+@@ -248,30 +217,10 @@
+       <version>${dependency.org.powermock.version}</version>
+       <scope>test</scope>
+     </dependency>
+-    <!-- TODO: uncomment once https://jira.pentaho.com/browse/ENGOPS-4612 is resolved -->
+-    <!--
+-    <dependency>
+-      <groupId>org.pentaho.di.plugins</groupId>
+-      <artifactId>meta-inject-plugin</artifactId>
+-      <version>${pdi.version}</version>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.pentaho.di.plugins</groupId>
+-      <artifactId>pdi-core-plugins-impl</artifactId>
+-      <version>${pdi.version}</version>
+-      <scope>test</scope>
+-    </dependency>
+-    <dependency>
+-      <groupId>org.pentaho.di.plugins</groupId>
+-      <artifactId>pentaho-streaming-jms-plugin</artifactId>
+-      <version>${pdi.version}</version>
+-      <scope>provided</scope>
+-    </dependency>-->
+     <dependency>
+       <groupId>pentaho</groupId>
+       <artifactId>pentaho-mongo-utils</artifactId>
+-      <version>${project.version}</version>
++      <version>10.1.0.0-helix1</version>
+       <scope>test</scope>
+     </dependency>
+     <dependency>
+@@ -283,13 +232,45 @@
+     <dependency>
+       <groupId>pentaho-kettle</groupId>
+       <artifactId>kettle-core</artifactId>
+-      <version>${project.version}</version>
++      <version>${dependency.pentaho-kettle.kettle-core.version}</version>
+       <classifier>tests</classifier>
+       <scope>test</scope>
+     </dependency>
+   </dependencies>
+   <build>
+     <plugins>
++      <plugin>
++        <groupId>org.apache.maven.plugins</groupId>
++        <artifactId>maven-surefire-plugin</artifactId>
++        <executions>
++          <execution>
++            <id>default-test</id>
++            <configuration>
++              <excludes>
++                <exclude>**/NoLegacyCommonsClasspathTest.java</exclude>
++              </excludes>
++            </configuration>
++          </execution>
++          <!-- The step analyzers and the guard run without commons-lang 2 and commons-configuration on the class path -->
++          <execution>
++            <id>no-legacy-commons</id>
++            <phase>test</phase>
++            <goals>
++              <goal>test</goal>
++            </goals>
++            <configuration>
++              <includes>
++                <include>**/NoLegacyCommonsClasspathTest.java</include>
++                <include>**/analyzer/kettle/step/**/*Test.java</include>
++              </includes>
++              <classpathDependencyExcludes>
++                <classpathDependencyExclude>commons-lang:commons-lang</classpathDependencyExclude>
++                <classpathDependencyExclude>commons-configuration:commons-configuration</classpathDependencyExclude>
++              </classpathDependencyExcludes>
++            </configuration>
++          </execution>
++        </executions>
++      </plugin>
+       <plugin>
+         <artifactId>maven-pmd-plugin</artifactId>
+         <version>${maven-pmd-plugin.version}</version>
+@@ -323,11 +304,6 @@
+             <artifactId>gremlin-groovy</artifactId>
+             <version>${gremlin-java.version}</version>
+           </dependency>
+-          <dependency>
+-            <groupId>pentaho-kettle</groupId>
+-            <artifactId>kettle-ui-swt</artifactId>
+-            <version>${dependency.pentaho-kettle.kettle-core.version}</version>
+-          </dependency>
+           <dependency>
+             <groupId>pentaho</groupId>
+             <artifactId>pentaho-metaverse-api</artifactId>
+diff --git a/core/src/it/java/org/pentaho/metaverse/BaseMetaverseValidationIT.java b/core/src/it/java/org/pentaho/metaverse/BaseMetaverseValidationIT.java
+index eb68a580..17cb50d0 100644
+--- a/core/src/it/java/org/pentaho/metaverse/BaseMetaverseValidationIT.java
++++ b/core/src/it/java/org/pentaho/metaverse/BaseMetaverseValidationIT.java
+@@ -30,7 +30,7 @@ import com.tinkerpop.frames.modules.gremlingroovy.GremlinGroovyModule;
+ import com.tinkerpop.frames.modules.javahandler.JavaHandlerModule;
+ import org.apache.commons.collections.IteratorUtils;
+ import org.apache.commons.io.FileUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.junit.After;
+ import org.junit.AfterClass;
+ import org.pentaho.dictionary.DictionaryConst;
+diff --git a/core/src/it/java/org/pentaho/metaverse/MetaverseValidationIT.java b/core/src/it/java/org/pentaho/metaverse/MetaverseValidationIT.java
+index 64aefd39..bf59d34d 100644
+--- a/core/src/it/java/org/pentaho/metaverse/MetaverseValidationIT.java
++++ b/core/src/it/java/org/pentaho/metaverse/MetaverseValidationIT.java
+@@ -24,7 +24,7 @@ package org.pentaho.metaverse;
+ 
+ import org.apache.commons.collections.IteratorUtils;
+ import org.apache.commons.io.FileUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.junit.AfterClass;
+ import org.junit.Test;
+ import org.pentaho.di.core.Const;
+diff --git a/core/src/it/java/org/pentaho/metaverse/analyzer/kettle/ExternalResourceConsumerIT.java b/core/src/it/java/org/pentaho/metaverse/analyzer/kettle/ExternalResourceConsumerIT.java
+index 41a22216..4199d8da 100644
+--- a/core/src/it/java/org/pentaho/metaverse/analyzer/kettle/ExternalResourceConsumerIT.java
++++ b/core/src/it/java/org/pentaho/metaverse/analyzer/kettle/ExternalResourceConsumerIT.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle;
+ 
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.junit.AfterClass;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+diff --git a/core/src/it/java/org/pentaho/metaverse/step/MdiValidationIT.java b/core/src/it/java/org/pentaho/metaverse/step/MdiValidationIT.java
+index f9a66c15..7a81369d 100644
+--- a/core/src/it/java/org/pentaho/metaverse/step/MdiValidationIT.java
++++ b/core/src/it/java/org/pentaho/metaverse/step/MdiValidationIT.java
+@@ -24,7 +24,7 @@ package org.pentaho.metaverse.step;
+ 
+ import com.google.common.collect.ImmutableMap;
+ import org.apache.commons.collections.IteratorUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.junit.Ignore;
+ import org.junit.Test;
+ import org.junit.runner.RunWith;
+diff --git a/core/src/main/feature/feature.xml b/core/src/main/feature/feature.xml
+deleted file mode 100644
+index 6bc8a469..00000000
+--- a/core/src/main/feature/feature.xml
++++ /dev/null
+@@ -1,7 +0,0 @@
+-<features name="${project.artifactId}-repo" xmlns="http://karaf.apache.org/xmlns/features/v1.2.1">
+-  <feature name="${project.artifactId}" version="${project.version}">
+-
+-    <details>${project.description}</details>
+-
+-  </feature>
+-</features>
+\ No newline at end of file
+diff --git a/core/src/main/java/com/crosswalkdata/metaverse/core/MetaverseCoreRegistry.java b/core/src/main/java/com/crosswalkdata/metaverse/core/MetaverseCoreRegistry.java
+new file mode 100644
+index 00000000..57af5f36
+--- /dev/null
++++ b/core/src/main/java/com/crosswalkdata/metaverse/core/MetaverseCoreRegistry.java
+@@ -0,0 +1,137 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.core;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.Iterator;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++
++/**
++ * Small static, thread-safe registry of core objects (analyzers, providers, controllers and so on). An object is
++ * published under every interface it implements (including inherited ones), every superclass and its own class, and
++ * is found by any of those types. JDK only.
++ */
++public final class MetaverseCoreRegistry {
++
++  private static final Object LOCK = new Object();
++
++  // type -> objects in registration order; guarded by LOCK
++  private static final Map<Class<?>, List<Object>> OBJECTS = new HashMap<Class<?>, List<Object>>();
++
++  private MetaverseCoreRegistry() {
++  }
++
++  /**
++   * Publishes the object under all its types. Registering the same instance again does not add a duplicate.
++   *
++   * @throws NullPointerException if obj is null
++   */
++  public static void register( Object obj ) {
++    if ( obj == null ) {
++      throw new NullPointerException( "obj" );
++    }
++    Set<Class<?>> types = typesOf( obj.getClass() );
++    synchronized ( LOCK ) {
++      for ( Class<?> type : types ) {
++        List<Object> list = OBJECTS.get( type );
++        if ( list == null ) {
++          list = new ArrayList<Object>();
++          OBJECTS.put( type, list );
++        }
++        if ( !containsInstance( list, obj ) ) {
++          list.add( obj );
++        }
++      }
++    }
++  }
++
++  /**
++   * @return the first registered object of the type, or null if there is none
++   */
++  public static <T> T get( Class<T> type ) {
++    synchronized ( LOCK ) {
++      List<Object> list = OBJECTS.get( type );
++      return list == null || list.isEmpty() ? null : type.cast( list.get( 0 ) );
++    }
++  }
++
++  /**
++   * @return a new list of all registered objects of the type, in registration order; empty if there are none
++   */
++  public static <T> List<T> getAll( Class<T> type ) {
++    List<T> result = new ArrayList<T>();
++    synchronized ( LOCK ) {
++      List<Object> list = OBJECTS.get( type );
++      if ( list != null ) {
++        for ( Object o : list ) {
++          result.add( type.cast( o ) );
++        }
++      }
++    }
++    return result;
++  }
++
++  /**
++   * Removes the object from every type it was published under. An object that is not registered is ignored.
++   */
++  public static void unregister( Object obj ) {
++    if ( obj == null ) {
++      return;
++    }
++    synchronized ( LOCK ) {
++      Iterator<List<Object>> lists = OBJECTS.values().iterator();
++      while ( lists.hasNext() ) {
++        List<Object> list = lists.next();
++        Iterator<Object> it = list.iterator();
++        while ( it.hasNext() ) {
++          if ( it.next() == obj ) {
++            it.remove();
++          }
++        }
++        if ( list.isEmpty() ) {
++          lists.remove();
++        }
++      }
++    }
++  }
++
++  /**
++   * Removes everything. Intended for tests.
++   */
++  public static void clear() {
++    synchronized ( LOCK ) {
++      OBJECTS.clear();
++    }
++  }
++
++  private static boolean containsInstance( List<Object> list, Object obj ) {
++    for ( Object o : list ) {
++      if ( o == obj ) {
++        return true;
++      }
++    }
++    return false;
++  }
++
++  private static Set<Class<?>> typesOf( Class<?> clazz ) {
++    Set<Class<?>> types = new HashSet<Class<?>>();
++    for ( Class<?> c = clazz; c != null && c != Object.class; c = c.getSuperclass() ) {
++      types.add( c );
++      addInterfaces( c, types );
++    }
++    return types;
++  }
++
++  private static void addInterfaces( Class<?> c, Set<Class<?>> types ) {
++    for ( Class<?> i : c.getInterfaces() ) {
++      if ( types.add( i ) ) {
++        addInterfaces( i, types );
++      }
++    }
++  }
++}
+diff --git a/core/src/main/java/com/crosswalkdata/metaverse/core/MetaverseServicesRegistrar.java b/core/src/main/java/com/crosswalkdata/metaverse/core/MetaverseServicesRegistrar.java
+new file mode 100644
+index 00000000..ac222b52
+--- /dev/null
++++ b/core/src/main/java/com/crosswalkdata/metaverse/core/MetaverseServicesRegistrar.java
+@@ -0,0 +1,64 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.core;
++
++import com.crosswalkdata.metaverse.api.MetaverseServices;
++import com.tinkerpop.blueprints.Graph;
++import org.pentaho.metaverse.api.IMetaverseConfig;
++import org.pentaho.metaverse.api.IMetaverseObjectFactory;
++
++/**
++ * Publishes the configuration, object factory and graph of this bundle so that the api ({@link MetaverseServices})
++ * and core ({@link MetaverseCoreRegistry}) can find them. Wired as a Blueprint bean with init and destroy methods,
++ * and used by the Kettle lifecycle listener outside OSGi.
++ */
++public class MetaverseServicesRegistrar {
++
++  private IMetaverseConfig config;
++  private IMetaverseObjectFactory objectFactory;
++  private Graph graph;
++
++  public void setConfig( IMetaverseConfig config ) {
++    this.config = config;
++  }
++
++  public void setObjectFactory( IMetaverseObjectFactory objectFactory ) {
++    this.objectFactory = objectFactory;
++  }
++
++  public void setGraph( Graph graph ) {
++    this.graph = graph;
++  }
++
++  /**
++   * Registers each value that was set. A later call replaces earlier registrations.
++   */
++  public void init() {
++    if ( config != null ) {
++      MetaverseServices.register( IMetaverseConfig.class, config );
++    }
++    if ( objectFactory != null ) {
++      MetaverseServices.register( IMetaverseObjectFactory.class, objectFactory );
++    }
++    if ( graph != null ) {
++      MetaverseCoreRegistry.register( graph );
++    }
++  }
++
++  /**
++   * Unregisters each value, but only where the registry still holds this same instance, so a registration made by
++   * another host is left alone.
++   */
++  public void destroy() {
++    if ( config != null && MetaverseServices.get( IMetaverseConfig.class ) == config ) {
++      MetaverseServices.unregister( IMetaverseConfig.class );
++    }
++    if ( objectFactory != null && MetaverseServices.get( IMetaverseObjectFactory.class ) == objectFactory ) {
++      MetaverseServices.unregister( IMetaverseObjectFactory.class );
++    }
++    if ( graph != null ) {
++      MetaverseCoreRegistry.unregister( graph );
++    }
++  }
++}
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/JobAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/JobAnalyzer.java
+index 29dbd10b..717c5c10 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/JobAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/JobAnalyzer.java
+@@ -49,7 +49,7 @@ import org.pentaho.metaverse.api.analyzer.kettle.jobentry.IClonableJobEntryAnaly
+ import org.pentaho.metaverse.api.analyzer.kettle.jobentry.IJobEntryAnalyzer;
+ import org.pentaho.metaverse.api.analyzer.kettle.jobentry.IJobEntryAnalyzerProvider;
+ import org.pentaho.metaverse.messages.Messages;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -320,7 +320,7 @@ public class JobAnalyzer extends BaseDocumentAnalyzer {
+     if ( jobEntryAnalyzerProvider != null ) {
+       return jobEntryAnalyzerProvider;
+     }
+-    jobEntryAnalyzerProvider = PentahoSystem.get( IJobEntryAnalyzerProvider.class );
++    jobEntryAnalyzerProvider = MetaverseCoreRegistry.get( IJobEntryAnalyzerProvider.class );
+     return jobEntryAnalyzerProvider;
+   }
+ 
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/TransformationAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/TransformationAnalyzer.java
+index d0048513..cfa32ef9 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/TransformationAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/TransformationAnalyzer.java
+@@ -51,7 +51,7 @@ import org.pentaho.metaverse.api.analyzer.kettle.step.IClonableStepAnalyzer;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzer;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzerProvider;
+ import org.pentaho.metaverse.messages.Messages;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -361,7 +361,7 @@ public class TransformationAnalyzer extends BaseDocumentAnalyzer {
+     if ( stepAnalyzerProvider != null ) {
+       return stepAnalyzerProvider;
+     }
+-    stepAnalyzerProvider = (IStepAnalyzerProvider) PentahoSystem.get( IStepAnalyzerProvider.class );
++    stepAnalyzerProvider = (IStepAnalyzerProvider) MetaverseCoreRegistry.get( IStepAnalyzerProvider.class );
+     return stepAnalyzerProvider;
+   }
+ 
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPoint.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPoint.java
+index 2115326b..55a8fed2 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPoint.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPoint.java
+@@ -22,7 +22,6 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.extensionpoints;
+ 
+-import org.apache.commons.lang.ObjectUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.pentaho.di.connections.ConnectionDetails;
+ import org.pentaho.di.connections.ConnectionManager;
+@@ -59,6 +58,7 @@ import java.sql.Timestamp;
+ import java.util.Collection;
+ import java.util.Date;
+ import java.util.Map;
++import java.util.Objects;
+ import java.util.Optional;
+ import java.util.function.Supplier;
+ 
+@@ -193,8 +193,8 @@ public abstract class BaseRuntimeExtensionPoint implements ExtensionPointInterfa
+   public boolean allowedAsync() {
+     KettleClientEnvironment.ClientType client = KettleClientEnvironment.getInstance().getClient();
+     return client != null && !(
+-          ObjectUtils.equals( client, KettleClientEnvironment.ClientType.KITCHEN )
+-          || ObjectUtils.equals( client, KettleClientEnvironment.ClientType.PAN ) );
++          Objects.equals( client, KettleClientEnvironment.ClientType.KITCHEN )
++          || Objects.equals( client, KettleClientEnvironment.ClientType.PAN ) );
+   }
+ 
+   /**
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/JobEntryExternalResourceConsumerProvider.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/JobEntryExternalResourceConsumerProvider.java
+index 0d6187d6..a0245874 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/JobEntryExternalResourceConsumerProvider.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/JobEntryExternalResourceConsumerProvider.java
+@@ -27,7 +27,7 @@ import com.google.common.annotations.VisibleForTesting;
+ import org.pentaho.di.job.entry.JobEntryBase;
+ import org.pentaho.metaverse.api.analyzer.kettle.jobentry.IJobEntryExternalResourceConsumer;
+ import org.pentaho.metaverse.api.analyzer.kettle.jobentry.IJobEntryExternalResourceConsumerProvider;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ 
+ import java.util.ArrayList;
+ import java.util.Collection;
+@@ -87,7 +87,7 @@ public class JobEntryExternalResourceConsumerProvider implements IJobEntryExtern
+   public List<IJobEntryExternalResourceConsumer> getExternalResourceConsumers() {
+     if ( null == jobEntryExternalResourceConsumers || jobEntryExternalResourceConsumers.isEmpty() ) {
+       jobEntryExternalResourceConsumers = Collections.synchronizedList( new ArrayList<>() );
+-      jobEntryExternalResourceConsumers.addAll( PentahoSystem.getAll( IJobEntryExternalResourceConsumer.class ) );
++      jobEntryExternalResourceConsumers.addAll( MetaverseCoreRegistry.getAll( IJobEntryExternalResourceConsumer.class ) );
+     }
+     return jobEntryExternalResourceConsumers;
+   }
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/transjob/TransJobEntryAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/transjob/TransJobEntryAnalyzer.java
+index b83e7199..57171b57 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/transjob/TransJobEntryAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/jobentry/transjob/TransJobEntryAnalyzer.java
+@@ -44,7 +44,7 @@ import org.pentaho.metaverse.api.analyzer.kettle.jobentry.JobEntryAnalyzer;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzerProvider;
+ import org.pentaho.metaverse.impl.MetaverseConfig;
+ import org.pentaho.metaverse.api.messages.Messages;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -156,7 +156,7 @@ public class TransJobEntryAnalyzer extends JobEntryAnalyzer<JobEntryTrans> {
+ 
+         // analyze the sub-transformation
+         final TransformationAnalyzer transformationAnalyzer = new TransformationAnalyzer();
+-        transformationAnalyzer.setStepAnalyzerProvider( PentahoSystem.get( IStepAnalyzerProvider.class ) );
++        transformationAnalyzer.setStepAnalyzerProvider( MetaverseCoreRegistry.get( IStepAnalyzerProvider.class ) );
+         transformationAnalyzer.setMetaverseBuilder( getMetaverseBuilder() );
+         transformationAnalyzer.analyze( subtransDocumentDescriptor, subTransMeta, transformationNode, transPath );
+       }
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/lifecycle/MetaversePluginLifecycleListener.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/lifecycle/MetaversePluginLifecycleListener.java
+index 5cef3fb8..6d91e776 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/lifecycle/MetaversePluginLifecycleListener.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/lifecycle/MetaversePluginLifecycleListener.java
+@@ -75,99 +75,118 @@ import org.pentaho.metaverse.impl.DocumentController;
+ import org.pentaho.metaverse.impl.MetaverseBuilder;
+ import org.pentaho.metaverse.impl.MetaverseDocumentLocatorProvider;
+ import org.pentaho.metaverse.impl.VfsLineageCollector;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.api.MetaverseServices;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
++import com.crosswalkdata.metaverse.core.MetaverseServicesRegistrar;
++import org.pentaho.metaverse.api.IMetaverseConfig;
++import org.pentaho.metaverse.api.IMetaverseObjectFactory;
++import org.pentaho.metaverse.impl.MetaverseConfig;
+ 
+ @KettleLifecyclePlugin( id = "MetaversePlugin", name = "MetaversePlugin" )
+ public class MetaversePluginLifecycleListener implements KettleLifecycleListener {
++  private MetaverseServicesRegistrar servicesRegistrar;
++
+   @Override public void onEnvironmentInit() throws LifecycleException {
+     // REGISTER OBJECT FACTORY
+-    PentahoSystem.registerObject( MetaverseObjectFactory.getInstance() );
++    MetaverseCoreRegistry.register( MetaverseObjectFactory.getInstance() );
++
++    // Make the factory and the configuration visible to the api. A registration made earlier (for example by the
++    // Blueprint bean) wins, so only fill in what is absent.
++    MetaverseServicesRegistrar registrar = new MetaverseServicesRegistrar();
++    if ( MetaverseServices.get( IMetaverseObjectFactory.class ) == null ) {
++      registrar.setObjectFactory( MetaverseObjectFactory.getInstance() );
++    }
++    if ( MetaverseServices.get( IMetaverseConfig.class ) == null ) {
++      registrar.setConfig( MetaverseConfig.getInstance() );
++    }
++    registrar.init();
++    servicesRegistrar = registrar;
+ 
+     // DB CONNECTION ANALYZERS
+     StepDatabaseConnectionAnalyzer stepDatabaseConnectionAnalyzer = new StepDatabaseConnectionAnalyzer();
+     stepDatabaseConnectionAnalyzer.setMetaverseBuilder( MetaverseBuilder.getInstance() );
+-    PentahoSystem.registerObject( stepDatabaseConnectionAnalyzer );
++    MetaverseCoreRegistry.register( stepDatabaseConnectionAnalyzer );
+ 
+     JobEntryDatabaseConnectionAnalyzer jobEntryDatabaseConnectionAnalyzer = new JobEntryDatabaseConnectionAnalyzer();
+     jobEntryDatabaseConnectionAnalyzer.setMetaverseBuilder( MetaverseBuilder.getInstance() );
+-    PentahoSystem.registerObject( jobEntryDatabaseConnectionAnalyzer );
++    MetaverseCoreRegistry.register( jobEntryDatabaseConnectionAnalyzer );
+ 
+     // CREATE AND REGISTER STEP ANALYZERS
+-    PentahoSystem.registerObject( new SimpleMappingAnalyzer() );
+-    PentahoSystem.registerObject( new MappingAnalyzer() );
++    MetaverseCoreRegistry.register( new SimpleMappingAnalyzer() );
++    MetaverseCoreRegistry.register( new MappingAnalyzer() );
+ 
+     TableOutputStepAnalyzer tableOutputStepAnalyzer = new TableOutputStepAnalyzer();
+     tableOutputStepAnalyzer.setConnectionAnalyzer( stepDatabaseConnectionAnalyzer );
+     tableOutputStepAnalyzer.setExternalResourceConsumer( TableOutputExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( tableOutputStepAnalyzer );
++    MetaverseCoreRegistry.register( tableOutputStepAnalyzer );
+ 
+     TableInputStepAnalyzer tableInputStepAnalyzer = new TableInputStepAnalyzer();
+     tableInputStepAnalyzer.setConnectionAnalyzer( stepDatabaseConnectionAnalyzer );
+     tableInputStepAnalyzer.setExternalResourceConsumer( TableInputExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( tableInputStepAnalyzer );
++    MetaverseCoreRegistry.register( tableInputStepAnalyzer );
+ 
+     TextFileInputStepAnalyzer oldTextFileInputStepAnalyzer = new TextFileInputStepAnalyzer();
+     oldTextFileInputStepAnalyzer.setExternalResourceConsumer( TextFileInputExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( oldTextFileInputStepAnalyzer );
++    MetaverseCoreRegistry.register( oldTextFileInputStepAnalyzer );
+ 
+     org.pentaho.metaverse.analyzer.kettle.step.fileinput.text.TextFileInputStepAnalyzer textFileInputStepAnalyzer
+       = new org.pentaho.metaverse.analyzer.kettle.step.fileinput.text.TextFileInputStepAnalyzer();
+     textFileInputStepAnalyzer.setExternalResourceConsumer(
+       org.pentaho.metaverse.analyzer.kettle.step.fileinput.text.TextFileInputExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( textFileInputStepAnalyzer );
++    MetaverseCoreRegistry.register( textFileInputStepAnalyzer );
+ 
+-    PentahoSystem.registerObject( new SelectValuesStepAnalyzer() );
+-    PentahoSystem.registerObject( new NumberRangeStepAnalyzer() );
+-    PentahoSystem.registerObject( new ValueMapperStepAnalyzer() );
++    MetaverseCoreRegistry.register( new SelectValuesStepAnalyzer() );
++    MetaverseCoreRegistry.register( new NumberRangeStepAnalyzer() );
++    MetaverseCoreRegistry.register( new ValueMapperStepAnalyzer() );
+ 
+     TextFileOutputStepAnalyzer textFileOutputStepAnalyzer = new TextFileOutputStepAnalyzer();
+     textFileOutputStepAnalyzer.setExternalResourceConsumer( TextFileOutputExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( textFileOutputStepAnalyzer );
+-
+-    PentahoSystem.registerObject( new MergeJoinStepAnalyzer() );
+-    PentahoSystem.registerObject( new StreamLookupStepAnalyzer() );
+-    PentahoSystem.registerObject( new CalculatorStepAnalyzer() );
+-    PentahoSystem.registerObject( new GroupByStepAnalyzer() );
+-    PentahoSystem.registerObject( new SplitFieldsStepAnalyzer() );
+-    PentahoSystem.registerObject( new TransExecutorStepAnalyzer() );
+-    PentahoSystem.registerObject( new JobExecutorStepAnalyzer() );
+-    PentahoSystem.registerObject( new RowsToResultStepAnalyzer() );
+-    PentahoSystem.registerObject( new RowsFromResultStepAnalyzer() );
+-    PentahoSystem.registerObject( new StringOperationsStepAnalyzer() );
+-    PentahoSystem.registerObject( new StringsCutStepAnalyzer() );
++    MetaverseCoreRegistry.register( textFileOutputStepAnalyzer );
++
++    MetaverseCoreRegistry.register( new MergeJoinStepAnalyzer() );
++    MetaverseCoreRegistry.register( new StreamLookupStepAnalyzer() );
++    MetaverseCoreRegistry.register( new CalculatorStepAnalyzer() );
++    MetaverseCoreRegistry.register( new GroupByStepAnalyzer() );
++    MetaverseCoreRegistry.register( new SplitFieldsStepAnalyzer() );
++    MetaverseCoreRegistry.register( new TransExecutorStepAnalyzer() );
++    MetaverseCoreRegistry.register( new JobExecutorStepAnalyzer() );
++    MetaverseCoreRegistry.register( new RowsToResultStepAnalyzer() );
++    MetaverseCoreRegistry.register( new RowsFromResultStepAnalyzer() );
++    MetaverseCoreRegistry.register( new StringOperationsStepAnalyzer() );
++    MetaverseCoreRegistry.register( new StringsCutStepAnalyzer() );
+ 
+     CsvFileInputStepAnalyzer csvFileInputStepAnalyzer = new CsvFileInputStepAnalyzer();
+     csvFileInputStepAnalyzer.setExternalResourceConsumer( CsvFileInputExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( csvFileInputStepAnalyzer );
++    MetaverseCoreRegistry.register( csvFileInputStepAnalyzer );
+ 
+-    PentahoSystem.registerObject( new StringsReplaceStepAnalyzer() );
++    MetaverseCoreRegistry.register( new StringsReplaceStepAnalyzer() );
+ 
+     FixedFileInputStepAnalyzer fixedFileInputStepAnalyzer = new FixedFileInputStepAnalyzer();
+     fixedFileInputStepAnalyzer.setExternalResourceConsumer( FixedFileInputExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( fixedFileInputStepAnalyzer );
++    MetaverseCoreRegistry.register( fixedFileInputStepAnalyzer );
+ 
+     HTTPClientStepAnalyzer httpClientStepAnalyzer = new HTTPClientStepAnalyzer();
+     httpClientStepAnalyzer.setExternalResourceConsumer( HTTPClientExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( httpClientStepAnalyzer );
++    MetaverseCoreRegistry.register( httpClientStepAnalyzer );
+ 
+     HTTPPostStepAnalyzer httpPostStepAnalyzer = new HTTPPostStepAnalyzer();
+     httpPostStepAnalyzer.setExternalResourceConsumer( HTTPPostExternalResourceConsumer.getInstance() );
+-    PentahoSystem.registerObject( httpPostStepAnalyzer );
++    MetaverseCoreRegistry.register( httpPostStepAnalyzer );
+ 
+-    PentahoSystem.registerObject( new SingleThreaderStepAnalyzer() );
++    MetaverseCoreRegistry.register( new SingleThreaderStepAnalyzer() );
+ 
+     //CREATE AND REGISTER JOB ENTRY ANALYZERS
+-    PentahoSystem.registerObject( new TransJobEntryAnalyzer() );
+-    PentahoSystem.registerObject( new JobJobEntryAnalyzer() );
++    MetaverseCoreRegistry.register( new TransJobEntryAnalyzer() );
++    MetaverseCoreRegistry.register( new JobJobEntryAnalyzer() );
+ 
+     //CREATE AND REGISTER PROVIDERS
+-    // Providers will call PentahoSystem to get the analyzers they provide upon first invocation
++    // Providers will call the core registry to get the analyzers they provide upon first invocation
+     // We can't assume other plugins registering step analyzers have initialized before this one
+-    PentahoSystem.registerObject( StepAnalyzerProvider.getInstance() );
+-    PentahoSystem.registerObject( JobEntryAnalyzerProvider.getInstance() );
++    MetaverseCoreRegistry.register( StepAnalyzerProvider.getInstance() );
++    MetaverseCoreRegistry.register( JobEntryAnalyzerProvider.getInstance() );
+ 
+-    PentahoSystem.registerObject( StepExternalResourceConsumerProvider.getInstance() );
+-    PentahoSystem.registerObject( JobEntryExternalResourceConsumerProvider.getInstance() );
++    MetaverseCoreRegistry.register( StepExternalResourceConsumerProvider.getInstance() );
++    MetaverseCoreRegistry.register( JobEntryExternalResourceConsumerProvider.getInstance() );
+ 
+     // DOCUMENT CONTROLLER
+     DocumentController documentController = DocumentController.getInstance();
+@@ -177,16 +196,19 @@ public class MetaversePluginLifecycleListener implements KettleLifecycleListener
+     documentController.addClonableAnalyzer( transformationAnalyzer );
+     JobAnalyzer jobAnalyzer = new JobAnalyzer();
+     documentController.addClonableAnalyzer( jobAnalyzer );
+-    PentahoSystem.registerObject( documentController );
++    MetaverseCoreRegistry.register( documentController );
+ 
+     // METAVERSE READER
+-    PentahoSystem.registerObject( BlueprintsGraphMetaverseReader.getInstance() );
+-    PentahoSystem.registerObject( MetaverseDocumentLocatorProvider.getInstance() );
+-    PentahoSystem.registerObject( new VfsLineageCollector() );
+-    PentahoSystem.registerObject( new LineageClient() );
++    MetaverseCoreRegistry.register( BlueprintsGraphMetaverseReader.getInstance() );
++    MetaverseCoreRegistry.register( MetaverseDocumentLocatorProvider.getInstance() );
++    MetaverseCoreRegistry.register( new VfsLineageCollector() );
++    MetaverseCoreRegistry.register( new LineageClient() );
+   }
+ 
+   @Override public void onEnvironmentShutdown() {
+-
++    if ( servicesRegistrar != null ) {
++      servicesRegistrar.destroy();
++      servicesRegistrar = null;
++    }
+   }
+ }
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProvider.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProvider.java
+index 60b35237..b5188e5c 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProvider.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProvider.java
+@@ -23,13 +23,12 @@
+ package org.pentaho.metaverse.analyzer.kettle.step;
+ 
+ import com.google.common.annotations.VisibleForTesting;
+-import org.jaxen.expr.Step;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.metaverse.api.analyzer.kettle.BaseKettleMetaverseComponent;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IClonableStepAnalyzer;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzer;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzerProvider;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ 
+ import java.util.ArrayList;
+ import java.util.Collection;
+@@ -79,7 +78,7 @@ public class StepAnalyzerProvider extends BaseKettleMetaverseComponent implement
+       // could be the first time this has been invoked after startup; see who registered
+       // this obviously does not support dynamically adding/removing analyzers at runtime
+       stepAnalyzers = Collections.synchronizedList( new ArrayList<>() );
+-      stepAnalyzers.addAll( PentahoSystem.getAll( IStepAnalyzer.class ) );
++      stepAnalyzers.addAll( MetaverseCoreRegistry.getAll( IStepAnalyzer.class ) );
+       loadAnalyzerTypeMap();
+     }
+     return stepAnalyzers;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepExternalResourceConsumerProvider.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepExternalResourceConsumerProvider.java
+index a29cb682..98c62499 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepExternalResourceConsumerProvider.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/StepExternalResourceConsumerProvider.java
+@@ -26,7 +26,7 @@ import com.google.common.annotations.VisibleForTesting;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IStepExternalResourceConsumer;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IStepExternalResourceConsumerProvider;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ 
+ import java.util.ArrayList;
+ import java.util.Collection;
+@@ -82,7 +82,7 @@ public class StepExternalResourceConsumerProvider implements IStepExternalResour
+     if ( null == stepConsumers || stepConsumers.isEmpty() ) {
+       stepConsumers = Collections.synchronizedList( new ArrayList<>() );
+       // need to check this at runtime vs during startup in case external plugins have registered StepExternalResourceConsumers
+-      stepConsumers.addAll( PentahoSystem.getAll( IStepExternalResourceConsumer.class ) );
++      stepConsumers.addAll( MetaverseCoreRegistry.getAll( IStepExternalResourceConsumer.class ) );
+     }
+     return stepConsumers;
+   }
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/calculator/CalculatorStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/calculator/CalculatorStepAnalyzer.java
+index f8e70214..002df6c0 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/calculator/CalculatorStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/calculator/CalculatorStepAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.calculator;
+ 
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.di.trans.steps.calculator.CalculatorMeta;
+ import org.pentaho.di.trans.steps.calculator.CalculatorMetaFunction;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/fileinput/text/TextFileInputStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/fileinput/text/TextFileInputStepAnalyzer.java
+index 727a02a5..91d4aa34 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/fileinput/text/TextFileInputStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/fileinput/text/TextFileInputStepAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.fileinput.text;
+ 
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.di.trans.steps.fileinput.text.TextFileInputMeta;
+ import org.pentaho.dictionary.DictionaryConst;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientExternalResourceConsumer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientExternalResourceConsumer.java
+index db6b4dd8..60feeb85 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientExternalResourceConsumer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientExternalResourceConsumer.java
+@@ -23,7 +23,7 @@
+ package org.pentaho.metaverse.analyzer.kettle.step.httpclient;
+ 
+ import com.google.common.annotations.VisibleForTesting;
+-import org.apache.commons.lang.ArrayUtils;
++import org.apache.commons.lang3.ArrayUtils;
+ import org.pentaho.di.core.Const;
+ import org.pentaho.di.core.exception.KettleException;
+ import org.pentaho.di.core.exception.KettleFileException;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientStepAnalyzer.java
+index 1d5d9241..51c9f2c1 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httpclient/HTTPClientStepAnalyzer.java
+@@ -22,8 +22,8 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.httpclient;
+ 
+-import org.apache.commons.lang.ArrayUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.core.row.RowMetaInterface;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.di.trans.steps.http.HTTPMeta;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostExternalResourceConsumer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostExternalResourceConsumer.java
+index e67913b9..eaf0d042 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostExternalResourceConsumer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostExternalResourceConsumer.java
+@@ -23,7 +23,7 @@
+ package org.pentaho.metaverse.analyzer.kettle.step.httppost;
+ 
+ import com.google.common.annotations.VisibleForTesting;
+-import org.apache.commons.lang.ArrayUtils;
++import org.apache.commons.lang3.ArrayUtils;
+ import org.pentaho.di.core.Const;
+ import org.pentaho.di.core.exception.KettleException;
+ import org.pentaho.di.core.exception.KettleFileException;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostStepAnalyzer.java
+index abdbe90b..640704fa 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/httppost/HTTPPostStepAnalyzer.java
+@@ -22,8 +22,8 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.httppost;
+ 
+-import org.apache.commons.lang.ArrayUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.core.row.RowMetaInterface;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.di.trans.steps.httppost.HTTPPOSTMeta;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/jobexecutor/JobExecutorStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/jobexecutor/JobExecutorStepAnalyzer.java
+index df50f938..955a9ab5 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/jobexecutor/JobExecutorStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/jobexecutor/JobExecutorStepAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.jobexecutor;
+ 
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.core.ProgressNullMonitorListener;
+ import org.pentaho.di.core.exception.KettleException;
+ import org.pentaho.di.core.exception.KettleMissingPluginsException;
+@@ -52,7 +52,7 @@ import org.pentaho.metaverse.api.analyzer.kettle.step.IClonableStepAnalyzer;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.StepAnalyzer;
+ import org.pentaho.metaverse.impl.MetaverseConfig;
+ import org.pentaho.metaverse.api.messages.Messages;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -187,7 +187,7 @@ public class JobExecutorStepAnalyzer extends StepAnalyzer<JobExecutorMeta> {
+ 
+       // analyze the sub-job
+       final JobAnalyzer jobAnalyzer = new JobAnalyzer();
+-      jobAnalyzer.setJobEntryAnalyzerProvider( PentahoSystem.get( IJobEntryAnalyzerProvider.class ) );
++      jobAnalyzer.setJobEntryAnalyzerProvider( MetaverseCoreRegistry.get( IJobEntryAnalyzerProvider.class ) );
+       jobAnalyzer.setMetaverseBuilder( getMetaverseBuilder() );
+       jobAnalyzer.analyze( subtransDocumentDescriptor, subJobMeta, jobNode, jobPath );
+ 
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/mapping/BaseMappingAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/mapping/BaseMappingAnalyzer.java
+index 69e1ea58..f9d8051a 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/mapping/BaseMappingAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/mapping/BaseMappingAnalyzer.java
+@@ -25,8 +25,8 @@ package org.pentaho.metaverse.analyzer.kettle.step.mapping;
+ import com.tinkerpop.blueprints.Direction;
+ import com.tinkerpop.blueprints.Vertex;
+ import org.apache.commons.collections.IteratorUtils;
+-import org.apache.commons.lang.ArrayUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ import org.pentaho.di.i18n.BaseMessages;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzer.java
+index a230b99d..4402a073 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzer.java
+@@ -23,8 +23,8 @@
+ package org.pentaho.metaverse.analyzer.kettle.step.selectvalues;
+ 
+ import org.apache.commons.collections.CollectionUtils;
+-import org.apache.commons.lang.ArrayUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.core.Const;
+ import org.pentaho.di.core.row.RowMetaInterface;
+ import org.pentaho.di.core.row.ValueMetaInterface;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/tableoutput/TableOutputStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/tableoutput/TableOutputStepAnalyzer.java
+index 4da36d29..028ebb60 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/tableoutput/TableOutputStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/tableoutput/TableOutputStepAnalyzer.java
+@@ -22,8 +22,8 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.tableoutput;
+ 
+-import org.apache.commons.lang.ArrayUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.core.row.RowMeta;
+ import org.pentaho.di.core.row.RowMetaInterface;
+ import org.pentaho.di.core.row.ValueMeta;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/textfileinput/TextFileInputStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/textfileinput/TextFileInputStepAnalyzer.java
+index 70674b3b..a85b74ba 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/textfileinput/TextFileInputStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/textfileinput/TextFileInputStepAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.textfileinput;
+ 
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.di.trans.steps.textfileinput.TextFileInputMeta;
+ import org.pentaho.dictionary.DictionaryConst;
+diff --git a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/transexecutor/TransExecutorStepAnalyzer.java b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/transexecutor/TransExecutorStepAnalyzer.java
+index a3ff97ec..6e75b89f 100644
+--- a/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/transexecutor/TransExecutorStepAnalyzer.java
++++ b/core/src/main/java/org/pentaho/metaverse/analyzer/kettle/step/transexecutor/TransExecutorStepAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.transexecutor;
+ 
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.di.core.ProgressNullMonitorListener;
+ import org.pentaho.di.core.exception.KettleMissingPluginsException;
+ import org.pentaho.di.core.exception.KettleStepException;
+diff --git a/core/src/main/java/org/pentaho/metaverse/impl/model/kettle/json/AbstractStepMetaJsonSerializer.java b/core/src/main/java/org/pentaho/metaverse/impl/model/kettle/json/AbstractStepMetaJsonSerializer.java
+index 75ed1f94..9c18a0db 100644
+--- a/core/src/main/java/org/pentaho/metaverse/impl/model/kettle/json/AbstractStepMetaJsonSerializer.java
++++ b/core/src/main/java/org/pentaho/metaverse/impl/model/kettle/json/AbstractStepMetaJsonSerializer.java
+@@ -51,7 +51,7 @@ import org.pentaho.metaverse.api.model.kettle.FieldInfo;
+ import org.pentaho.metaverse.api.model.kettle.IFieldMapping;
+ import org.pentaho.metaverse.impl.model.kettle.LineageRepository;
+ import org.pentaho.metaverse.messages.Messages;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -277,8 +277,8 @@ public abstract class AbstractStepMetaJsonSerializer<T extends BaseStepMeta>
+   protected IFieldLineageMetadataProvider getFieldLineageMetadataProvider( T meta ) {
+     IStepAnalyzerProvider provider = getStepAnalyzerProvider();
+     if ( provider == null ) {
+-      // try to get it from PentahoSystem
+-      provider = PentahoSystem.get( IStepAnalyzerProvider.class );
++      // try to get it from the core registry
++      provider = MetaverseCoreRegistry.get( IStepAnalyzerProvider.class );
+     }
+ 
+     if ( provider != null ) {
+diff --git a/core/src/main/java/org/pentaho/metaverse/listener/MetaversePluginLifecycleListener.java b/core/src/main/java/org/pentaho/metaverse/listener/MetaversePluginLifecycleListener.java
+index 769a2c26..dc407528 100644
+--- a/core/src/main/java/org/pentaho/metaverse/listener/MetaversePluginLifecycleListener.java
++++ b/core/src/main/java/org/pentaho/metaverse/listener/MetaversePluginLifecycleListener.java
+@@ -26,7 +26,7 @@ import com.tinkerpop.blueprints.Graph;
+ import org.pentaho.metaverse.messages.Messages;
+ import org.pentaho.platform.api.engine.IPluginLifecycleListener;
+ import org.pentaho.platform.api.engine.PluginLifecycleException;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -47,8 +47,8 @@ public class MetaversePluginLifecycleListener implements IPluginLifecycleListene
+    */
+   public Graph getGraph() {
+     if ( this.graph == null ) {
+-      // try to get it from PentahoSystem
+-      this.graph = PentahoSystem.get( Graph.class, "MetaverseGraphImpl", null );
++      // try to get it from the core registry
++      this.graph = MetaverseCoreRegistry.get( Graph.class );
+     }
+     return graph;
+   }
+diff --git a/core/src/main/java/org/pentaho/metaverse/locator/RepositoryLocator.java b/core/src/main/java/org/pentaho/metaverse/locator/RepositoryLocator.java
+index 0b92a822..a51fac2e 100644
+--- a/core/src/main/java/org/pentaho/metaverse/locator/RepositoryLocator.java
++++ b/core/src/main/java/org/pentaho/metaverse/locator/RepositoryLocator.java
+@@ -30,7 +30,6 @@ import org.pentaho.platform.api.repository2.unified.IUnifiedRepository;
+ import org.pentaho.platform.api.repository2.unified.RepositoryFile;
+ import org.pentaho.platform.api.repository2.unified.RepositoryFileTree;
+ import org.pentaho.platform.api.repository2.unified.RepositoryRequest;
+-import org.pentaho.platform.repository2.ClientRepositoryPaths;
+ 
+ import java.util.List;
+ 
+@@ -78,7 +77,7 @@ public abstract class RepositoryLocator extends BaseLocator<RepositoryFile> {
+       }
+     }
+ 
+-    RepositoryRequest request = new RepositoryRequest( ClientRepositoryPaths.getRootFolderPath(), true, -1, null );
++    RepositoryRequest request = new RepositoryRequest( RepositoryFile.SEPARATOR, true, -1, null );
+     RepositoryFileTree root = unifiedRepository.getTree( request );
+     List<RepositoryFileTree> children = root.getChildren();
+ 
+diff --git a/core/src/main/java/org/pentaho/metaverse/messages/Messages.java b/core/src/main/java/org/pentaho/metaverse/messages/Messages.java
+index 600660e7..9c149d16 100644
+--- a/core/src/main/java/org/pentaho/metaverse/messages/Messages.java
++++ b/core/src/main/java/org/pentaho/metaverse/messages/Messages.java
+@@ -22,9 +22,7 @@
+ 
+ package org.pentaho.metaverse.messages;
+ 
+-import org.pentaho.platform.util.messages.LocaleHelper;
+-import org.pentaho.platform.util.messages.MessageUtil;
+-
++import java.text.MessageFormat;
+ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.Locale;
+@@ -39,7 +37,7 @@ public class Messages {
+   locales = Collections.synchronizedMap( new HashMap<Locale, ResourceBundle>() );
+ 
+   protected static ResourceBundle getBundle() {
+-    Locale locale = LocaleHelper.getLocale();
++    Locale locale = Locale.getDefault();
+     ResourceBundle bundle = Messages.locales.get( locale );
+     if ( bundle == null ) {
+       bundle = ResourceBundle.getBundle( Messages.BUNDLE_NAME, locale );
+@@ -57,37 +55,58 @@ public class Messages {
+   }
+ 
+   public static String getString( final String key, final String param1 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1 );
++    return formatString( Messages.getBundle(), key, param1 );
+   }
+ 
+   public static String getString( final String key, final String param1, final String param2 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1, param2 );
++    return formatString( Messages.getBundle(), key, param1, param2 );
+   }
+ 
+   public static String getString( final String key, final String param1, final String param2, final String param3 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1, param2, param3 );
++    return formatString( Messages.getBundle(), key, param1, param2, param3 );
+   }
+ 
+   public static String getString( final String key, final String param1, final String param2, final String param3,
+                                   final String param4 ) {
+-    return MessageUtil.getString( Messages.getBundle(), key, param1, param2, param3, param4 );
++    return formatString( Messages.getBundle(), key, param1, param2, param3, param4 );
+   }
+ 
+   public static String getErrorString( final String key ) {
+-    return MessageUtil.formatErrorMessage( key, Messages.getString( key ) );
++    return formatErrorMessage( key, Messages.getString( key ) );
+   }
+ 
+   public static String getErrorString( final String key, final String param1 ) {
+-    return MessageUtil.getErrorString( Messages.getBundle(), key, param1 );
++    return formatErrorString( Messages.getBundle(), key, param1 );
+   }
+ 
+   public static String getErrorString( final String key, final String param1, final String param2 ) {
+-    return MessageUtil.getErrorString( Messages.getBundle(), key, param1, param2 );
++    return formatErrorString( Messages.getBundle(), key, param1, param2 );
+   }
+ 
+   public static String getErrorString( final String key, final String param1, final String param2,
+                                        final String param3 ) {
+-    return MessageUtil.getErrorString( Messages.getBundle(), key, param1, param2, param3 );
++    return formatErrorString( Messages.getBundle(), key, param1, param2, param3 );
++  }
++
++  private static final String ERROR_MARKER = ".ERROR_";
++  private static final int ERROR_KEPT_LENGTH = 11; // ".ERROR_0000"
++
++  private static String formatString( final ResourceBundle bundle, final String key, final String... params ) {
++    try {
++      return MessageFormat.format( bundle.getString( key ), (Object[]) params );
++    } catch ( Exception e ) {
++      return '!' + key + '!';
++    }
++  }
++
++  private static String formatErrorMessage( final String key, final String message ) {
++    int idx = key.indexOf( ERROR_MARKER );
++    int end = idx < 0 ? key.length() : Math.min( idx + ERROR_KEPT_LENGTH, key.length() );
++    return key.substring( 0, end ) + " - " + message;
++  }
++
++  private static String formatErrorString( final ResourceBundle bundle, final String key, final String... params ) {
++    return formatErrorMessage( key, formatString( bundle, key, params ) );
+   }
+ 
+ }
+diff --git a/core/src/main/java/org/pentaho/metaverse/util/MetaverseBeanUtil.java b/core/src/main/java/org/pentaho/metaverse/util/MetaverseBeanUtil.java
+index 5d251860..3da56ad0 100644
+--- a/core/src/main/java/org/pentaho/metaverse/util/MetaverseBeanUtil.java
++++ b/core/src/main/java/org/pentaho/metaverse/util/MetaverseBeanUtil.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.util;
+ 
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -45,7 +45,7 @@ public class MetaverseBeanUtil {
+   public Object get( String id ) {
+     Object service = null;
+     try {
+-      service = PentahoSystem.get( Class.forName( id ) );
++      service = MetaverseCoreRegistry.get( Class.forName( id ) );
+     } catch ( ClassNotFoundException e ) {
+       logger.error( "Error getting service", e );
+     }
+@@ -53,7 +53,7 @@ public class MetaverseBeanUtil {
+   }
+ 
+   public Object get( Class clazz ) {
+-    return PentahoSystem.get( clazz );
++    return MetaverseCoreRegistry.get( clazz );
+   }
+ 
+ }
+diff --git a/core/src/main/resources/OSGI-INF/blueprint/blueprint.xml b/core/src/main/resources/OSGI-INF/blueprint/blueprint.xml
+index afe33341..eef76818 100644
+--- a/core/src/main/resources/OSGI-INF/blueprint/blueprint.xml
++++ b/core/src/main/resources/OSGI-INF/blueprint/blueprint.xml
+@@ -25,13 +25,7 @@
+   </cm:property-placeholder>
+ 
+   <!-- Configure our graph using the SynchronizedGraphFactory and a configuration file -->
+-  <bean id="MetaverseGraphImpl" class="org.pentaho.metaverse.graph.SynchronizedGraphFactory" factory-method="open">
+-    <argument>
+-      <map>
+-        <entry key="blueprints.graph" value="com.tinkerpop.blueprints.impls.tg.TinkerGraph"/>
+-      </map>
+-    </argument>
+-  </bean>
++  <bean id="MetaverseGraphImpl" class="org.pentaho.metaverse.graph.SynchronizedGraphFactory" factory-method="getDefaultGraph"/>
+ 
+   <!-- A single point of access for all metaverse osgi config properties -->
+   <bean id="metaverseConfig" class="org.pentaho.metaverse.impl.MetaverseConfig" scope="singleton">
+@@ -49,13 +43,7 @@
+   </bean>
+   <service id="metaverseConfigService" interface="org.pentaho.metaverse.api.IMetaverseConfig" ref="metaverseConfig"/>
+ 
+-  <bean id="MetaverseGraphImplPrototype" class="org.pentaho.metaverse.graph.SynchronizedGraphFactory" factory-method="open" scope="prototype">
+-    <argument>
+-      <map>
+-        <entry key="blueprints.graph" value="com.tinkerpop.blueprints.impls.tg.TinkerGraph"/>
+-      </map>
+-    </argument>
+-  </bean>
++  <bean id="MetaverseGraphImplPrototype" class="org.pentaho.metaverse.graph.SynchronizedGraphFactory" factory-method="getDefaultGraph" scope="prototype"/>
+ 
+   <bean id="lineageCollector" class="org.pentaho.metaverse.impl.VfsLineageCollector" scope="prototype">
+     <property name="outputFolder" value="${lineage.execution.output.folder}"/>
+@@ -73,6 +61,14 @@
+ 
+   <bean id="IMetaverseObjectFactory" class="org.pentaho.metaverse.api.MetaverseObjectFactory" scope="singleton"/>
+ 
++  <!-- Publishes the config, object factory and graph to the api (MetaverseServices) and to the core registry -->
++  <bean id="metaverseServicesRegistrar" class="com.crosswalkdata.metaverse.core.MetaverseServicesRegistrar"
++        init-method="init" destroy-method="destroy">
++    <property name="config" ref="metaverseConfig"/>
++    <property name="objectFactory" ref="IMetaverseObjectFactory"/>
++    <property name="graph" ref="MetaverseGraphImpl"/>
++  </bean>
++
+   <!-- Document Analyzers -->
+   <bean id="TransformationAnalyzer" class="org.pentaho.metaverse.analyzer.kettle.TransformationAnalyzer">
+     <property name="stepAnalyzerProvider" ref="IStepAnalyzerProvider"/>
+diff --git a/core/src/test/java/com/crosswalkdata/metaverse/core/CommonsLang3ContractTest.java b/core/src/test/java/com/crosswalkdata/metaverse/core/CommonsLang3ContractTest.java
+new file mode 100644
+index 00000000..d036a8a7
+--- /dev/null
++++ b/core/src/test/java/com/crosswalkdata/metaverse/core/CommonsLang3ContractTest.java
+@@ -0,0 +1,114 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.core;
++
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
++import org.junit.Test;
++
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Objects;
++import java.util.Set;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertTrue;
++
++/**
++ * The commons-lang3 methods the core uses, called with their inputs. The distribution supplies commons-lang3, so a
++ * change of its behaviour fails here. {@code BaseMappingAnalyzer} and the HTTP analyzers have no unit test that
++ * reaches these calls.
++ */
++public class CommonsLang3ContractTest {
++
++  @Test
++  public void testArrayUtilsIsEmptyAndIsNotEmpty() {
++    assertTrue( ArrayUtils.isEmpty( (String[]) null ) );
++    assertTrue( ArrayUtils.isEmpty( new String[] {} ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { "a" } ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { "a", null, "c" } ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { null } ) );
++
++    assertFalse( ArrayUtils.isNotEmpty( (String[]) null ) );
++    assertFalse( ArrayUtils.isNotEmpty( new String[] {} ) );
++    assertTrue( ArrayUtils.isNotEmpty( new String[] { "a" } ) );
++    assertTrue( ArrayUtils.isNotEmpty( new String[] { "a", null, "c" } ) );
++    assertTrue( ArrayUtils.isNotEmpty( new String[] { null } ) );
++  }
++
++  @Test
++  public void testArrayUtilsContains() {
++    assertTrue( ArrayUtils.contains( new String[] { "a", "b" }, "b" ) );
++    assertFalse( ArrayUtils.contains( new String[] { "a", "b" }, "z" ) );
++    assertFalse( ArrayUtils.contains( (Object[]) null, "z" ) );
++  }
++
++  @Test
++  public void testStringUtilsEmptiness() {
++    assertTrue( StringUtils.isEmpty( null ) );
++    assertTrue( StringUtils.isEmpty( "" ) );
++    assertFalse( StringUtils.isEmpty( " " ) );
++    assertFalse( StringUtils.isEmpty( "  \t\n" ) );
++    assertFalse( StringUtils.isEmpty( "a" ) );
++    assertFalse( StringUtils.isEmpty( " a " ) );
++
++    assertFalse( StringUtils.isNotEmpty( null ) );
++    assertFalse( StringUtils.isNotEmpty( "" ) );
++    assertTrue( StringUtils.isNotEmpty( " " ) );
++    assertTrue( StringUtils.isNotEmpty( "  \t\n" ) );
++    assertTrue( StringUtils.isNotEmpty( "a" ) );
++    assertTrue( StringUtils.isNotEmpty( " a " ) );
++  }
++
++  @Test
++  public void testStringUtilsEquals() {
++    assertTrue( StringUtils.equals( null, null ) );
++    assertFalse( StringUtils.equals( null, "" ) );
++    assertFalse( StringUtils.equals( "", null ) );
++    assertTrue( StringUtils.equals( "", "" ) );
++    assertTrue( StringUtils.equals( "a", "a" ) );
++    assertFalse( StringUtils.equals( "a", "A" ) );
++    assertFalse( StringUtils.equals( "a", " a" ) );
++  }
++
++  @Test
++  public void testStringUtilsJoin() {
++    assertNull( StringUtils.join( (Iterable<String>) null, "," ) );
++    assertEquals( "", StringUtils.join( new ArrayList<String>(), "," ) );
++    assertEquals( "a", StringUtils.join( Arrays.asList( "a" ), "," ) );
++    assertEquals( "a,,c", StringUtils.join( Arrays.asList( "a", null, "c" ), "," ) );
++    assertEquals( "", StringUtils.join( Arrays.asList( (String) null ), "," ) );
++    assertEquals( ",b", StringUtils.join( Arrays.asList( null, "b" ), "," ) );
++    assertEquals( "a,", StringUtils.join( Arrays.asList( "a", null ), "," ) );
++    assertEquals( ",", StringUtils.join( Arrays.asList( (String) null, null ), "," ) );
++    assertEquals( ",", StringUtils.join( Arrays.asList( "", "" ), "," ) );
++
++    List<String> list = new ArrayList<>();
++    list.add( "x" );
++    list.add( "y" );
++    assertEquals( "x,y", StringUtils.join( list, "," ) );
++
++    Set<String> set = new HashSet<>();
++    set.add( "name" );
++    set.add( "length" );
++    set.add( "precision" );
++    set.add( "type" );
++    assertEquals( "precision,name,length,type", StringUtils.join( set, "," ) );
++  }
++
++  @Test
++  public void testObjectsEquals() {
++    Object x = new Object();
++    Object y = new Object();
++    assertTrue( Objects.equals( null, null ) );
++    assertFalse( Objects.equals( null, x ) );
++    assertFalse( Objects.equals( x, null ) );
++    assertTrue( Objects.equals( x, x ) );
++    assertFalse( Objects.equals( x, y ) );
++  }
++}
+diff --git a/core/src/test/java/com/crosswalkdata/metaverse/core/MetaverseCoreRegistryTest.java b/core/src/test/java/com/crosswalkdata/metaverse/core/MetaverseCoreRegistryTest.java
+new file mode 100644
+index 00000000..a0d68c14
+--- /dev/null
++++ b/core/src/test/java/com/crosswalkdata/metaverse/core/MetaverseCoreRegistryTest.java
+@@ -0,0 +1,121 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.core;
++
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzer;
++
++import java.util.AbstractList;
++import java.util.ArrayList;
++import java.util.List;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertSame;
++import static org.junit.Assert.assertTrue;
++import static org.junit.Assert.fail;
++import static org.mockito.Mockito.mock;
++
++public class MetaverseCoreRegistryTest {
++
++  @Before
++  public void setUp() {
++    MetaverseCoreRegistry.clear();
++  }
++
++  @After
++  public void tearDown() {
++    MetaverseCoreRegistry.clear();
++  }
++
++  @Test
++  public void testEmpty() {
++    assertNull( MetaverseCoreRegistry.get( IStepAnalyzer.class ) );
++    List<IStepAnalyzer> all = MetaverseCoreRegistry.getAll( IStepAnalyzer.class );
++    assertNotNull( all );
++    assertTrue( all.isEmpty() );
++  }
++
++  @Test
++  public void testByInterface() {
++    IStepAnalyzer analyzer = mock( IStepAnalyzer.class );
++    MetaverseCoreRegistry.register( analyzer );
++    assertSame( analyzer, MetaverseCoreRegistry.get( IStepAnalyzer.class ) );
++  }
++
++  @Test
++  public void testByClassAndSuperclass() {
++    ArrayList<String> list = new ArrayList<String>();
++    MetaverseCoreRegistry.register( list );
++    assertSame( list, MetaverseCoreRegistry.get( ArrayList.class ) );
++    assertSame( list, MetaverseCoreRegistry.get( List.class ) );
++    assertSame( list, MetaverseCoreRegistry.get( AbstractList.class ) );
++  }
++
++  @Test
++  public void testGetAllOrder() {
++    IStepAnalyzer a = mock( IStepAnalyzer.class );
++    IStepAnalyzer b = mock( IStepAnalyzer.class );
++    MetaverseCoreRegistry.register( a );
++    MetaverseCoreRegistry.register( b );
++    List<IStepAnalyzer> all = MetaverseCoreRegistry.getAll( IStepAnalyzer.class );
++    assertEquals( 2, all.size() );
++    assertSame( a, all.get( 0 ) );
++    assertSame( b, all.get( 1 ) );
++    assertSame( a, MetaverseCoreRegistry.get( IStepAnalyzer.class ) );
++  }
++
++  @Test
++  public void testNoDuplicate() {
++    IStepAnalyzer a = mock( IStepAnalyzer.class );
++    MetaverseCoreRegistry.register( a );
++    MetaverseCoreRegistry.register( a );
++    assertEquals( 1, MetaverseCoreRegistry.getAll( IStepAnalyzer.class ).size() );
++  }
++
++  @Test
++  public void testUnregister() {
++    IStepAnalyzer a = mock( IStepAnalyzer.class );
++    MetaverseCoreRegistry.register( a );
++    MetaverseCoreRegistry.unregister( a );
++    assertTrue( MetaverseCoreRegistry.getAll( IStepAnalyzer.class ).isEmpty() );
++    assertNull( MetaverseCoreRegistry.get( IStepAnalyzer.class ) );
++    // absent: no error
++    MetaverseCoreRegistry.unregister( a );
++    MetaverseCoreRegistry.unregister( new Object() );
++  }
++
++  @Test
++  public void testUnregisterLeavesOthers() {
++    IStepAnalyzer a = mock( IStepAnalyzer.class );
++    IStepAnalyzer b = mock( IStepAnalyzer.class );
++    MetaverseCoreRegistry.register( a );
++    MetaverseCoreRegistry.register( b );
++    MetaverseCoreRegistry.unregister( a );
++    assertSame( b, MetaverseCoreRegistry.get( IStepAnalyzer.class ) );
++    assertEquals( 1, MetaverseCoreRegistry.getAll( IStepAnalyzer.class ).size() );
++  }
++
++  @Test
++  public void testRegisterNull() {
++    try {
++      MetaverseCoreRegistry.register( null );
++      fail( "expected NullPointerException" );
++    } catch ( NullPointerException expected ) {
++      // expected
++    }
++  }
++
++  @Test
++  public void testListIsACopy() {
++    IStepAnalyzer a = mock( IStepAnalyzer.class );
++    MetaverseCoreRegistry.register( a );
++    List<IStepAnalyzer> all = MetaverseCoreRegistry.getAll( IStepAnalyzer.class );
++    all.clear();
++    assertEquals( 1, MetaverseCoreRegistry.getAll( IStepAnalyzer.class ).size() );
++  }
++}
+diff --git a/core/src/test/java/com/crosswalkdata/metaverse/core/MetaverseServicesRegistrarTest.java b/core/src/test/java/com/crosswalkdata/metaverse/core/MetaverseServicesRegistrarTest.java
+new file mode 100644
+index 00000000..77926d2d
+--- /dev/null
++++ b/core/src/test/java/com/crosswalkdata/metaverse/core/MetaverseServicesRegistrarTest.java
+@@ -0,0 +1,103 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.core;
++
++import com.crosswalkdata.metaverse.api.MetaverseServices;
++import com.tinkerpop.blueprints.Graph;
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++import org.pentaho.metaverse.api.IMetaverseConfig;
++import org.pentaho.metaverse.api.IMetaverseObjectFactory;
++import org.pentaho.metaverse.api.analyzer.kettle.KettleAnalyzerUtil;
++
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertSame;
++import static org.junit.Assert.assertTrue;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++
++public class MetaverseServicesRegistrarTest {
++
++  private IMetaverseConfig config;
++  private IMetaverseObjectFactory factory;
++  private Graph graph;
++  private MetaverseServicesRegistrar registrar;
++
++  @Before
++  public void setUp() {
++    MetaverseServices.clear();
++    MetaverseCoreRegistry.clear();
++    config = mock( IMetaverseConfig.class );
++    factory = mock( IMetaverseObjectFactory.class );
++    graph = mock( Graph.class );
++    registrar = new MetaverseServicesRegistrar();
++  }
++
++  @After
++  public void tearDown() {
++    MetaverseServices.clear();
++    MetaverseCoreRegistry.clear();
++  }
++
++  @Test
++  public void testInit() {
++    registrar.setConfig( config );
++    registrar.setObjectFactory( factory );
++    registrar.setGraph( graph );
++    registrar.init();
++    assertSame( config, MetaverseServices.get( IMetaverseConfig.class ) );
++    assertSame( factory, MetaverseServices.get( IMetaverseObjectFactory.class ) );
++    assertSame( graph, MetaverseCoreRegistry.get( Graph.class ) );
++  }
++
++  @Test
++  public void testDestroy() {
++    registrar.setConfig( config );
++    registrar.setObjectFactory( factory );
++    registrar.setGraph( graph );
++    registrar.init();
++    registrar.destroy();
++    assertNull( MetaverseServices.get( IMetaverseConfig.class ) );
++    assertNull( MetaverseServices.get( IMetaverseObjectFactory.class ) );
++    assertNull( MetaverseCoreRegistry.get( Graph.class ) );
++  }
++
++  @Test
++  public void testDestroyKeepsReplacedRegistrations() {
++    registrar.setConfig( config );
++    registrar.setObjectFactory( factory );
++    registrar.init();
++    IMetaverseConfig otherConfig = mock( IMetaverseConfig.class );
++    IMetaverseObjectFactory otherFactory = mock( IMetaverseObjectFactory.class );
++    MetaverseServices.register( IMetaverseConfig.class, otherConfig );
++    MetaverseServices.register( IMetaverseObjectFactory.class, otherFactory );
++    registrar.destroy();
++    assertSame( otherConfig, MetaverseServices.get( IMetaverseConfig.class ) );
++    assertSame( otherFactory, MetaverseServices.get( IMetaverseObjectFactory.class ) );
++  }
++
++  @Test
++  public void testNullProperties() {
++    registrar.setConfig( config );
++    registrar.init();
++    assertSame( config, MetaverseServices.get( IMetaverseConfig.class ) );
++    assertNull( MetaverseServices.get( IMetaverseObjectFactory.class ) );
++    assertNull( MetaverseCoreRegistry.get( Graph.class ) );
++    registrar.destroy();
++    new MetaverseServicesRegistrar().init();
++    new MetaverseServicesRegistrar().destroy();
++  }
++
++  @Test
++  public void testApiSeesConfig() {
++    when( config.getConsolidateSubGraphs() ).thenReturn( false );
++    registrar.setConfig( config );
++    registrar.init();
++    assertFalse( KettleAnalyzerUtil.consolidateSubGraphs() );
++    registrar.destroy();
++    assertTrue( KettleAnalyzerUtil.consolidateSubGraphs() );
++  }
++}
+diff --git a/core/src/test/java/com/crosswalkdata/metaverse/core/NoLegacyCommonsClasspathTest.java b/core/src/test/java/com/crosswalkdata/metaverse/core/NoLegacyCommonsClasspathTest.java
+new file mode 100644
+index 00000000..892439ac
+--- /dev/null
++++ b/core/src/test/java/com/crosswalkdata/metaverse/core/NoLegacyCommonsClasspathTest.java
+@@ -0,0 +1,147 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.core;
++
++import com.tinkerpop.blueprints.Edge;
++import com.tinkerpop.blueprints.Graph;
++import com.tinkerpop.blueprints.Vertex;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.mockito.Mock;
++import org.mockito.runners.MockitoJUnitRunner;
++import org.pentaho.di.trans.TransMeta;
++import org.pentaho.di.trans.step.StepMeta;
++import org.pentaho.di.trans.steps.rowgenerator.RowGeneratorMeta;
++import org.pentaho.dictionary.DictionaryConst;
++import org.pentaho.metaverse.analyzer.kettle.TransformationAnalyzer;
++import org.pentaho.metaverse.api.IComponentDescriptor;
++import org.pentaho.metaverse.api.IDocument;
++import org.pentaho.metaverse.api.IMetaverseNode;
++import org.pentaho.metaverse.api.MetaverseComponentDescriptor;
++import org.pentaho.metaverse.api.Namespace;
++import org.pentaho.metaverse.api.model.BaseSynchronizedGraph;
++import org.pentaho.metaverse.graph.SynchronizedGraphFactory;
++import org.pentaho.metaverse.impl.MetaverseBuilder;
++
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertNotSame;
++import static org.junit.Assert.assertTrue;
++import static org.junit.Assert.fail;
++import static org.mockito.Mockito.when;
++
++/**
++ * Runs in the {@code no-legacy-commons} surefire execution of the core pom, where commons-lang 2 and
++ * commons-configuration are removed from the class path. The default execution excludes it. Do not run it with
++ * {@code -Dtest=}: that property overrides the includes and excludes of both executions.
++ *
++ * <p>It does not call {@code KettleEnvironment.init()}: the Kettle jars of this build still use commons-lang 2.
++ */
++@RunWith( MockitoJUnitRunner.class )
++public class NoLegacyCommonsClasspathTest {
++
++  @Mock
++  private IDocument document;
++
++  @Mock
++  private TransMeta transMeta;
++
++  @Mock
++  private StepMeta stepMeta;
++
++  @Mock
++  private RowGeneratorMeta rowGeneratorMeta;
++
++  @Test
++  public void legacyClassesAreAbsent() {
++    String[] legacy = new String[] {
++      "org.apache.commons.lang.StringUtils",
++      "org.apache.commons.lang.builder.HashCodeBuilder",
++      "org.apache.commons.configuration.Configuration"
++    };
++    for ( String name : legacy ) {
++      try {
++        Class.forName( name );
++        fail( name + " is on the class path" );
++      } catch ( ClassNotFoundException expected ) {
++        // absent, as required
++      }
++    }
++  }
++
++  @Test
++  public void defaultGraph() throws Exception {
++    Graph first = SynchronizedGraphFactory.getDefaultGraph();
++    Graph second = SynchronizedGraphFactory.getDefaultGraph();
++    assertTrue( first instanceof BaseSynchronizedGraph );
++    assertNotSame( first, second );
++    assertFalse( first.getVertices().iterator().hasNext() );
++
++    Vertex a = first.addVertex( null );
++    Vertex b = first.addVertex( null );
++    a.setProperty( "name", "a" );
++    Edge edge = first.addEdge( null, a, b, "links" );
++    assertNotNull( edge );
++    assertEquals( "links", edge.getLabel() );
++
++    int count = 0;
++    for ( Vertex ignored : first.getVertices() ) {
++      count++;
++    }
++    assertEquals( 2, count );
++    assertFalse( second.getVertices().iterator().hasNext() );
++
++    first.shutdown();
++  }
++
++  @Test
++  public void oneTransformationAnalysisOnDefaultGraph() throws Exception {
++    Graph graph = SynchronizedGraphFactory.getDefaultGraph();
++    MetaverseBuilder builder = new MetaverseBuilder( graph );
++    TransformationAnalyzer analyzer = new TransformationAnalyzer();
++    analyzer.setMetaverseBuilder( builder );
++
++    Namespace namespace = new Namespace( "guard-ns" );
++    when( document.getType() ).thenReturn( DictionaryConst.NODE_TYPE_TRANS );
++    when( document.getContent() ).thenReturn( transMeta );
++    when( document.getNamespace() ).thenReturn( namespace );
++    when( document.getStringID() ).thenReturn( "guard.ktr" );
++    when( document.getProperty( DictionaryConst.PROPERTY_PATH ) ).thenReturn( "/guard.ktr" );
++
++    when( transMeta.getName() ).thenReturn( "guard" );
++    when( transMeta.listVariables() ).thenReturn( new String[] {} );
++    when( transMeta.listParameters() ).thenReturn( new String[] { "param1" } );
++    when( transMeta.getParameterDefault( "param1" ) ).thenReturn( "default" );
++    when( transMeta.nrSteps() ).thenReturn( 1 );
++    when( transMeta.getStep( 0 ) ).thenReturn( stepMeta );
++    when( transMeta.getNextStepNames( stepMeta ) ).thenReturn( new String[] { "previousStepName" } );
++
++    when( stepMeta.getName() ).thenReturn( "gen" );
++    when( stepMeta.getStepMetaInterface() ).thenReturn( rowGeneratorMeta );
++    when( stepMeta.getParentTransMeta() ).thenReturn( transMeta );
++    when( rowGeneratorMeta.getParentStepMeta() ).thenReturn( stepMeta );
++
++    IComponentDescriptor descriptor =
++      new MetaverseComponentDescriptor( "guard", DictionaryConst.NODE_TYPE_TRANS, namespace );
++    IMetaverseNode node = analyzer.analyze( descriptor, document );
++    assertNotNull( node );
++
++    List<String> actual = new ArrayList<>();
++    for ( Vertex vertex : graph.getVertices() ) {
++      actual.add( vertex.getProperty( "name" ) + "|" + vertex.getProperty( "type" ) );
++    }
++    List<String> expected = Arrays.asList( "gen|Transformation Step", "Transformation Step|Entity",
++      "Transformation|Entity", "METAVERSE|Root_Entity", "guard|Transformation", "null|null" );
++    assertEquals( 6, actual.size() );
++    for ( String pair : expected ) {
++      assertTrue( pair + " missing from " + actual, actual.remove( pair ) );
++    }
++    assertTrue( actual.isEmpty() );
++  }
++}
+diff --git a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPointTest.java b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPointTest.java
+index a0891d0f..3609bdb6 100644
+--- a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPointTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/BaseRuntimeExtensionPointTest.java
+@@ -26,6 +26,7 @@ import com.tinkerpop.blueprints.Graph;
+ import org.junit.Before;
+ import org.junit.Test;
+ import org.mockito.Mockito;
++import org.pentaho.di.core.KettleClientEnvironment;
+ import org.pentaho.di.core.exception.KettleException;
+ import org.pentaho.di.core.logging.LogChannelInterface;
+ import org.pentaho.di.job.Job;
+@@ -189,6 +190,30 @@ public class BaseRuntimeExtensionPointTest {
+     assertFalse( called.get() );
+   }
+ 
++  @Test
++  public void testAllowedAsync() throws Exception {
++    KettleClientEnvironment environment = KettleClientEnvironment.getInstance();
++    KettleClientEnvironment.ClientType original = environment.getClient();
++    try {
++      environment.setClient( null );
++      assertFalse( extensionPoint.allowedAsync() );
++      for ( KettleClientEnvironment.ClientType client : KettleClientEnvironment.ClientType.values() ) {
++        environment.setClient( client );
++        boolean expected = client != KettleClientEnvironment.ClientType.PAN
++          && client != KettleClientEnvironment.ClientType.KITCHEN;
++        assertEquals( client.name(), expected, extensionPoint.allowedAsync() );
++      }
++      environment.setClient( KettleClientEnvironment.ClientType.SPOON );
++      assertTrue( extensionPoint.allowedAsync() );
++      environment.setClient( KettleClientEnvironment.ClientType.PAN );
++      assertFalse( extensionPoint.allowedAsync() );
++      environment.setClient( KettleClientEnvironment.ClientType.KITCHEN );
++      assertFalse( extensionPoint.allowedAsync() );
++    } finally {
++      environment.setClient( original );
++    }
++  }
++
+   @Test
+   public void testLogMinimal() throws Exception {
+     LogChannelInterface logChannelMock = Mockito.mock( LogChannelInterface.class );
+diff --git a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/StepExternalResourceConsumerProviderTest.java b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/StepExternalResourceConsumerProviderTest.java
+index 7ec4d8e0..77d035b8 100644
+--- a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/StepExternalResourceConsumerProviderTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/extensionpoints/StepExternalResourceConsumerProviderTest.java
+@@ -22,6 +22,11 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.extensionpoints;
+ 
++import static org.mockito.Mockito.mock;
++import static org.junit.Assert.assertTrue;
++import static org.junit.Assert.assertEquals;
++import org.pentaho.metaverse.api.analyzer.kettle.step.IStepExternalResourceConsumer;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import org.junit.Before;
+ import org.junit.Test;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+@@ -54,4 +59,19 @@ public class StepExternalResourceConsumerProviderTest {
+     assertNotNull( stepExternalResourceConsumerProvider.getExternalResourceConsumers( metaClassSet ) );
+   }
+ 
++  @Test
++  public void testGetConsumersFromCoreRegistry() throws Exception {
++    MetaverseCoreRegistry.clear();
++    try {
++      StepExternalResourceConsumerProvider.clearInstance();
++      assertTrue( StepExternalResourceConsumerProvider.getInstance().getExternalResourceConsumers().isEmpty() );
++      IStepExternalResourceConsumer registered = mock( IStepExternalResourceConsumer.class );
++      MetaverseCoreRegistry.register( registered );
++      StepExternalResourceConsumerProvider.clearInstance();
++      assertEquals( 1, StepExternalResourceConsumerProvider.getInstance().getExternalResourceConsumers().size() );
++    } finally {
++      MetaverseCoreRegistry.clear();
++      StepExternalResourceConsumerProvider.clearInstance();
++    }
++  }
+ }
+diff --git a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/jobentry/JobEntryExternalResourceConsumerProviderTest.java b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/jobentry/JobEntryExternalResourceConsumerProviderTest.java
+new file mode 100644
+index 00000000..1fe1dcad
+--- /dev/null
++++ b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/jobentry/JobEntryExternalResourceConsumerProviderTest.java
+@@ -0,0 +1,42 @@
++/*
++ * SPDX-FileCopyrightText: 2026 CrossWalk Data
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.pentaho.metaverse.analyzer.kettle.jobentry;
++
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++import org.pentaho.metaverse.api.analyzer.kettle.jobentry.IJobEntryExternalResourceConsumer;
++
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertTrue;
++import static org.mockito.Mockito.mock;
++
++public class JobEntryExternalResourceConsumerProviderTest {
++
++  @Before
++  public void setUp() {
++    MetaverseCoreRegistry.clear();
++    JobEntryExternalResourceConsumerProvider.clearInstance();
++  }
++
++  @After
++  public void tearDown() {
++    MetaverseCoreRegistry.clear();
++    JobEntryExternalResourceConsumerProvider.clearInstance();
++  }
++
++  @Test
++  public void testNothingRegistered() {
++    assertTrue( JobEntryExternalResourceConsumerProvider.getInstance().getExternalResourceConsumers().isEmpty() );
++  }
++
++  @Test
++  public void testConsumersFromCoreRegistry() {
++    MetaverseCoreRegistry.register( mock( IJobEntryExternalResourceConsumer.class ) );
++    assertEquals( 1, JobEntryExternalResourceConsumerProvider.getInstance().getExternalResourceConsumers().size() );
++  }
++}
+diff --git a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/lifecycle/MetaversePluginLifecycleListenerTest.java b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/lifecycle/MetaversePluginLifecycleListenerTest.java
+new file mode 100644
+index 00000000..8ca7a6e9
+--- /dev/null
++++ b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/lifecycle/MetaversePluginLifecycleListenerTest.java
+@@ -0,0 +1,79 @@
++/*
++ * SPDX-FileCopyrightText: 2026 CrossWalk Data
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.pentaho.metaverse.analyzer.kettle.lifecycle;
++
++import com.crosswalkdata.metaverse.api.MetaverseServices;
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++import org.pentaho.metaverse.api.IDocumentController;
++import org.pentaho.metaverse.api.IMetaverseConfig;
++import org.pentaho.metaverse.api.IMetaverseObjectFactory;
++import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzer;
++import org.pentaho.metaverse.api.analyzer.kettle.step.IStepAnalyzerProvider;
++
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertNull;
++import static org.junit.Assert.assertSame;
++import static org.mockito.Mockito.mock;
++
++public class MetaversePluginLifecycleListenerTest {
++
++  private MetaversePluginLifecycleListener listener;
++
++  @Before
++  public void setUp() {
++    MetaverseServices.clear();
++    MetaverseCoreRegistry.clear();
++    listener = new MetaversePluginLifecycleListener();
++  }
++
++  @After
++  public void tearDown() {
++    MetaverseServices.clear();
++    MetaverseCoreRegistry.clear();
++  }
++
++  @Test
++  public void testInitRegistersObjects() throws Exception {
++    listener.onEnvironmentInit();
++    assertNotNull( MetaverseServices.get( IMetaverseObjectFactory.class ) );
++    assertNotNull( MetaverseServices.get( IMetaverseConfig.class ) );
++    assertFalse( MetaverseCoreRegistry.getAll( IStepAnalyzer.class ).isEmpty() );
++    assertNotNull( MetaverseCoreRegistry.get( IStepAnalyzerProvider.class ) );
++    assertNotNull( MetaverseCoreRegistry.get( IDocumentController.class ) );
++  }
++
++  @Test
++  public void testInitLeavesExistingRegistrations() throws Exception {
++    IMetaverseConfig config = mock( IMetaverseConfig.class );
++    IMetaverseObjectFactory factory = mock( IMetaverseObjectFactory.class );
++    MetaverseServices.register( IMetaverseConfig.class, config );
++    MetaverseServices.register( IMetaverseObjectFactory.class, factory );
++    listener.onEnvironmentInit();
++    assertSame( config, MetaverseServices.get( IMetaverseConfig.class ) );
++    assertSame( factory, MetaverseServices.get( IMetaverseObjectFactory.class ) );
++    listener.onEnvironmentShutdown();
++    // not registered by the listener, so not removed by it
++    assertSame( config, MetaverseServices.get( IMetaverseConfig.class ) );
++    assertSame( factory, MetaverseServices.get( IMetaverseObjectFactory.class ) );
++  }
++
++  @Test
++  public void testShutdownUnregisters() throws Exception {
++    listener.onEnvironmentInit();
++    listener.onEnvironmentShutdown();
++    assertNull( MetaverseServices.get( IMetaverseObjectFactory.class ) );
++    assertNull( MetaverseServices.get( IMetaverseConfig.class ) );
++  }
++
++  @Test
++  public void testShutdownWithoutInit() throws Exception {
++    listener.onEnvironmentShutdown();
++  }
++}
+diff --git a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProviderTest.java b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProviderTest.java
+index ef2b4ada..e301686d 100644
+--- a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProviderTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/StepAnalyzerProviderTest.java
+@@ -22,6 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step;
+ 
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
+ import com.google.common.collect.Lists;
+ import org.junit.After;
+ import org.junit.Before;
+@@ -224,4 +225,19 @@ public class StepAnalyzerProviderTest {
+     provider.setClonableStepAnalyzers( null );
+     assertTrue( provider.getAnalyzers().isEmpty() );
+   }
++
++  @Test
++  public void testGetAnalyzersFromCoreRegistry() throws Exception {
++    MetaverseCoreRegistry.clear();
++    try {
++      assertTrue( new StepAnalyzerProvider().getAnalyzers().isEmpty() );
++      IStepAnalyzer registered = mock( IStepAnalyzer.class );
++      MetaverseCoreRegistry.register( registered );
++      List<IStepAnalyzer> analyzers = new StepAnalyzerProvider().getAnalyzers();
++      assertEquals( 1, analyzers.size() );
++      assertTrue( analyzers.contains( registered ) );
++    } finally {
++      MetaverseCoreRegistry.clear();
++    }
++  }
+ }
+diff --git a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzerTest.java b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzerTest.java
+index ea65264c..a9cbd332 100644
+--- a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzerTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/selectvalues/SelectValuesStepAnalyzerTest.java
+@@ -33,14 +33,18 @@ import org.pentaho.di.trans.TransMeta;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.di.trans.steps.selectvalues.SelectMetadataChange;
+ import org.pentaho.di.trans.steps.selectvalues.SelectValuesMeta;
++import org.pentaho.dictionary.DictionaryConst;
+ import org.pentaho.metaverse.analyzer.kettle.step.ClonableStepAnalyzerTest;
++import org.pentaho.metaverse.api.ChangeType;
+ import org.pentaho.metaverse.api.IMetaverseNode;
+ import org.pentaho.metaverse.api.StepField;
+ import org.pentaho.metaverse.api.analyzer.kettle.ComponentDerivationRecord;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.IClonableStepAnalyzer;
++import org.pentaho.metaverse.api.model.IOperation;
+ import org.pentaho.metaverse.api.analyzer.kettle.step.StepNodes;
+ 
+ import java.util.HashMap;
++import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
+ import java.util.Set;
+@@ -128,6 +132,36 @@ public class SelectValuesStepAnalyzerTest extends ClonableStepAnalyzerTest {
+ 
+   }
+ 
++  @Test
++  public void testGetChangeRecords_select_modifiedProperty() throws Exception {
++    final int notChanged = SelectValuesStepAnalyzer.NOT_CHANGED;
++    when( selectValuesMeta.getSelectName() ).thenReturn( new String[] { "first", "LAST", "age", "both" } );
++    when( selectValuesMeta.getSelectRename() ).thenReturn( new String[] { null, null, "years on earth", "renamed" } );
++    when( selectValuesMeta.getSelectLength() ).thenReturn( new int[] { 60, notChanged, notChanged, 5 } );
++    when( selectValuesMeta.getSelectPrecision() ).thenReturn( new int[] { notChanged, notChanged, 1, 2 } );
++
++    Set<ComponentDerivationRecord> changeRecords = analyzer.getChangeRecords( selectValuesMeta );
++    assertEquals( 4, changeRecords.size() );
++
++    Map<String, ComponentDerivationRecord> byOriginalName = new HashMap<>();
++    for ( ComponentDerivationRecord record : changeRecords ) {
++      byOriginalName.put( record.getOriginalEntityName(), record );
++    }
++
++    assertModified( "length", byOriginalName.get( "first" ) );
++    List<IOperation> none = byOriginalName.get( "LAST" ).getOperations( ChangeType.METADATA );
++    assertTrue( none == null || none.isEmpty() );
++    assertModified( "precision,name", byOriginalName.get( "age" ) );
++    assertModified( "precision,name,length", byOriginalName.get( "both" ) );
++  }
++
++  private static void assertModified( String expectedDescription, ComponentDerivationRecord record ) {
++    List<IOperation> operations = record.getOperations( ChangeType.METADATA );
++    assertEquals( 1, operations.size() );
++    assertEquals( DictionaryConst.PROPERTY_MODIFIED, operations.get( 0 ).getName() );
++    assertEquals( expectedDescription, operations.get( 0 ).getDescription() );
++  }
++
+   @Test
+   public void testGetChangeRecords_meta() throws Exception {
+     SelectMetadataChange[] metadataChanges = new SelectMetadataChange[] { testChange1, testChange2 };
+diff --git a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/splitfields/SplitFieldsStepAnalyzerTest.java b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/splitfields/SplitFieldsStepAnalyzerTest.java
+index 09a3ddf4..6a24cd9c 100644
+--- a/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/splitfields/SplitFieldsStepAnalyzerTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/analyzer/kettle/step/splitfields/SplitFieldsStepAnalyzerTest.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.analyzer.kettle.step.splitfields;
+ 
+-import org.apache.commons.lang.ArrayUtils;
++import org.apache.commons.lang3.ArrayUtils;
+ import org.junit.Before;
+ import org.junit.Test;
+ import org.junit.runner.RunWith;
+diff --git a/core/src/test/java/org/pentaho/metaverse/graph/SynchronizedGraphFactoryTest.java b/core/src/test/java/org/pentaho/metaverse/graph/SynchronizedGraphFactoryTest.java
+index f3d85034..7b4cba24 100644
+--- a/core/src/test/java/org/pentaho/metaverse/graph/SynchronizedGraphFactoryTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/graph/SynchronizedGraphFactoryTest.java
+@@ -26,8 +26,6 @@ import com.tinkerpop.blueprints.Graph;
+ import com.tinkerpop.blueprints.KeyIndexableGraph;
+ import com.tinkerpop.blueprints.impls.tg.TinkerGraph;
+ import com.tinkerpop.blueprints.util.wrappers.id.IdGraph;
+-import org.apache.commons.configuration.Configuration;
+-import org.apache.commons.configuration.PropertiesConfiguration;
+ import org.junit.Test;
+ import org.pentaho.metaverse.api.model.BaseSynchronizedGraph;
+ 
+@@ -47,10 +45,8 @@ public class SynchronizedGraphFactoryTest {
+   }
+ 
+   @Test
+-  public void testOpen_Configuration() throws Exception {
+-    Configuration config = new PropertiesConfiguration();
+-    config.addProperty( "blueprints.graph", "com.tinkerpop.blueprints.impls.tg.TinkerGraph" );
+-    Graph g = SynchronizedGraphFactory.open( config );
++  public void testGetDefaultGraph() throws Exception {
++    Graph g = SynchronizedGraphFactory.getDefaultGraph();
+ 
+     assertTrue( g instanceof BaseSynchronizedGraph );
+   }
+diff --git a/core/src/test/java/org/pentaho/metaverse/messages/MessagesTest.java b/core/src/test/java/org/pentaho/metaverse/messages/MessagesTest.java
+index bb0be758..a9a994c6 100644
+--- a/core/src/test/java/org/pentaho/metaverse/messages/MessagesTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/messages/MessagesTest.java
+@@ -24,6 +24,8 @@ package org.pentaho.metaverse.messages;
+ 
+ import org.junit.Test;
+ 
++import java.util.Locale;
++
+ import static org.junit.Assert.assertEquals;
+ import static org.junit.Assert.assertNotNull;
+ 
+@@ -90,4 +92,78 @@ public class MessagesTest {
+       Messages.getErrorString( "test.threeParams", "ONE", "TWO", "THREE" ) );
+   }
+ 
++  @Test
++  public void testGetString_NoKey_1param() throws Exception {
++    assertEquals( "!noKeyMatch!", Messages.getString( "noKeyMatch", "x" ) );
++  }
++
++  @Test
++  public void testGetErrorString_NoKey() throws Exception {
++    assertEquals( "noKeyMatch - !noKeyMatch!", Messages.getErrorString( "noKeyMatch" ) );
++  }
++
++  @Test
++  public void testGetString_BadPattern() throws Exception {
++    assertEquals( "!test.badPattern!", Messages.getString( "test.badPattern", "x" ) );
++  }
++
++  @Test
++  public void testGetString_QuoteRule() throws Exception {
++    assertEquals( "It's ok", Messages.getString( "test.quote", "ok" ) );
++    assertEquals( "It''s {0}", Messages.getString( "test.quote" ) );
++  }
++
++  @Test
++  public void testGetErrorString_Marker() throws Exception {
++    assertEquals( "Foo.ERROR_0012 - Boom x", Messages.getErrorString( "Foo.ERROR_0012.bar", "x" ) );
++  }
++
++  @Test
++  public void testGetErrorString_ShortMarker() throws Exception {
++    assertEquals( "Foo.ERROR_12 - Boom", Messages.getErrorString( "Foo.ERROR_12" ) );
++  }
++
++  @Test
++  public void testGetErrorString_ErrorPrefixIsNotMarker() throws Exception {
++    assertEquals( "ERROR.Document.IsNull - Document is null!", Messages.getErrorString( "ERROR.Document.IsNull" ) );
++  }
++
++  @Test
++  public void testGetString_NullParam() throws Exception {
++    assertEquals( "Test null param", Messages.getString( "test.oneParam", (String) null ) );
++  }
++
++  @Test
++  public void testGetString_ZhTw() throws Exception {
++    Locale original = Locale.getDefault();
++    try {
++      Locale.setDefault( Locale.TAIWAN );
++      assertEquals( "\u6587\u4ef6\u662f Null\uff01", Messages.getString( "ERROR.Document.IsNull" ) );
++    } finally {
++      Locale.setDefault( original );
++    }
++  }
++
++  @Test
++  public void testGetString_ZhTwFallsBackToBase() throws Exception {
++    Locale original = Locale.getDefault();
++    try {
++      Locale.setDefault( Locale.TAIWAN );
++      assertEquals( "Test message", Messages.getString( "test.noParams" ) );
++    } finally {
++      Locale.setDefault( original );
++    }
++  }
++
++  @Test
++  public void testGetString_German() throws Exception {
++    Locale original = Locale.getDefault();
++    try {
++      Locale.setDefault( Locale.GERMANY );
++      assertEquals( "Test message", Messages.getString( "test.noParams" ) );
++    } finally {
++      Locale.setDefault( original );
++    }
++  }
++
+ }
+diff --git a/core/src/test/java/org/pentaho/metaverse/util/MetaverseBeanUtilTest.java b/core/src/test/java/org/pentaho/metaverse/util/MetaverseBeanUtilTest.java
+index b38c3b4e..89edfe64 100644
+--- a/core/src/test/java/org/pentaho/metaverse/util/MetaverseBeanUtilTest.java
++++ b/core/src/test/java/org/pentaho/metaverse/util/MetaverseBeanUtilTest.java
+@@ -22,12 +22,14 @@
+ 
+ package org.pentaho.metaverse.util;
+ 
++import com.crosswalkdata.metaverse.core.MetaverseCoreRegistry;
++import org.junit.After;
+ import org.junit.Before;
+ import org.junit.Test;
+-import org.pentaho.platform.engine.core.system.PentahoSystem;
+ 
+ import static org.junit.Assert.assertEquals;
+ import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertNull;
+ 
+ public class MetaverseBeanUtilTest {
+ 
+@@ -35,6 +37,12 @@ public class MetaverseBeanUtilTest {
+ 
+   @Before
+   public void setUp() throws Exception {
++    MetaverseCoreRegistry.clear();
++  }
++
++  @After
++  public void tearDown() throws Exception {
++    MetaverseCoreRegistry.clear();
+   }
+ 
+   @Test
+@@ -45,10 +53,22 @@ public class MetaverseBeanUtilTest {
+   @Test
+   public void testGet() throws Exception {
+     TestObject testObject = new TestObject();
+-    PentahoSystem.registerObject( testObject );
++    MetaverseCoreRegistry.register( testObject );
+     assertEquals( MetaverseBeanUtil.getInstance().get( TestInterface.class ), testObject );
+   }
+ 
++  @Test
++  public void testGetByName() throws Exception {
++    TestObject testObject = new TestObject();
++    MetaverseCoreRegistry.register( testObject );
++    assertEquals( testObject, MetaverseBeanUtil.getInstance().get( TestInterface.class.getName() ) );
++  }
++
++  @Test
++  public void testGetUnknownName() throws Exception {
++    assertNull( MetaverseBeanUtil.getInstance().get( "no.such.Clazz" ) );
++  }
++
+   public interface TestInterface {}
+ 
+   public class TestObject implements TestInterface {}
+diff --git a/core/src/test/resources/com/pentaho/metaverse/messages/messages.properties b/core/src/test/resources/com/pentaho/metaverse/messages/messages.properties
+index e7690e9d..19adda12 100644
+--- a/core/src/test/resources/com/pentaho/metaverse/messages/messages.properties
++++ b/core/src/test/resources/com/pentaho/metaverse/messages/messages.properties
+@@ -51,3 +51,8 @@ WARNING.CannotDetermineRowMeta=Could not determine rowMeta for {0}. Root cause {
+ DEBUG.FallingBackToFirstSetOfInputFields=Step to use to determine which step to use for previous fields is unknown, choosing {0}.
+ 
+ INFO.CouldNotGetFileCanonicalPath=Could not get the canonical path for file [{0}], using the getPath method instead.
++
++test.badPattern=Open {0 brace
++test.quote=It''s {0}
++Foo.ERROR_0012.bar=Boom {0}
++Foo.ERROR_12=Boom
+diff --git a/pom.xml b/pom.xml
+index 4061a2b9..20860c1f 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -48,8 +48,6 @@
+   <modules>
+     <module>api</module>
+     <module>core</module>
+-    <module>web</module>
+-    <module>sample</module>
+     <module>assemblies</module>
+   </modules>
+   <scm>
+@@ -58,15 +56,19 @@
+     <url>https://github.com/pentaho/${project.artifactId}</url>
+   </scm>
+   <properties>
++    <maven.deploy.skip>true</maven.deploy.skip>
+     <dependency.net.sf.flexjson.flexjson.version>2.1</dependency.net.sf.flexjson.flexjson.version>
+     <dependency.pentaho.pentaho-platform-repository.version>${project.version}</dependency.pentaho.pentaho-platform-repository.version>
+     <dependency.junit.junit.version>4.11</dependency.junit.junit.version>
+     <dependency.com.tinkerpop.blueprints.version>2.6.0</dependency.com.tinkerpop.blueprints.version>
+-    <dependency.commons-configuration.commons-configuration.version>1.9</dependency.commons-configuration.commons-configuration.version>
++    <commons-lang3.version>3.20.0</commons-lang3.version>
++    <fasterxml-jackson.version>2.18.11</fasterxml-jackson.version>
++    <fasterxml-jackson-databind.version>2.18.11</fasterxml-jackson-databind.version>
++    <commons-beanutils.version>1.11.0</commons-beanutils.version>
+     <dependency.commons-collections.commons-collections.version>3.2.1</dependency.commons-collections.commons-collections.version>
+     <dependency.org.mockito.mockito-all.version>1.10.19</dependency.org.mockito.mockito-all.version>
+     <dependency.org.powermock.version>1.7.4</dependency.org.powermock.version>
+-    <dependency.pentaho-kettle.kettle-core.version>${project.version}</dependency.pentaho-kettle.kettle-core.version>
++    <dependency.pentaho-kettle.kettle-core.version>10.1.0.0-helix2</dependency.pentaho-kettle.kettle-core.version>
+     <dependency.pentaho.pentaho-platform-core.version>${project.version}</dependency.pentaho.pentaho-platform-core.version>
+     <javax.ws.rs-api.version>2.0</javax.ws.rs-api.version>
+   </properties>

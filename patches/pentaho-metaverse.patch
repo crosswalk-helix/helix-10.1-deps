@@ -1,8 +1,38 @@
 diff --git a/api/pom.xml b/api/pom.xml
-index e736f4d0..62aebc1d 100644
+index e736f4d0..ec3388b7 100644
 --- a/api/pom.xml
 +++ b/api/pom.xml
-@@ -79,18 +79,6 @@
+@@ -58,15 +58,26 @@
+       <artifactId>jackson-annotations</artifactId>
+     </dependency>
+     <dependency>
+-      <groupId>commons-configuration</groupId>
+-      <artifactId>commons-configuration</artifactId>
+-      <version>${dependency.commons-configuration.commons-configuration.version}</version>
++      <groupId>org.apache.commons</groupId>
++      <artifactId>commons-lang3</artifactId>
++      <version>${commons-lang3.version}</version>
++      <scope>provided</scope>
+     </dependency>
+     <dependency>
+       <groupId>com.tinkerpop.blueprints</groupId>
+       <artifactId>blueprints-core</artifactId>
+       <version>${dependency.com.tinkerpop.blueprints.version}</version>
+       <scope>compile</scope>
++      <exclusions>
++        <exclusion>
++          <groupId>stax</groupId>
++          <artifactId>stax-api</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>commons-beanutils</groupId>
++          <artifactId>commons-beanutils-core</artifactId>
++        </exclusion>
++      </exclusions>
+     </dependency>
+     <dependency>
+       <groupId>net.sf.flexjson</groupId>
+@@ -79,18 +90,6 @@
        <artifactId>slf4j-api</artifactId>
        <scope>provided</scope>
      </dependency>
@@ -21,7 +51,7 @@ index e736f4d0..62aebc1d 100644
      <dependency>
        <groupId>commons-collections</groupId>
        <artifactId>commons-collections</artifactId>
-@@ -140,14 +128,7 @@
+@@ -140,14 +139,7 @@
      <dependency>
        <groupId>pentaho-kettle</groupId>
        <artifactId>kettle-core</artifactId>
@@ -94,6 +124,42 @@ index 00000000..f3dd53d6
 +    SERVICES.clear();
 +  }
 +}
+diff --git a/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java b/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java
+index 9562f1f9..bb0b913d 100644
+--- a/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java
++++ b/api/src/main/java/org/pentaho/dictionary/DictionaryHelper.java
+@@ -23,7 +23,7 @@
+ package org.pentaho.dictionary;
+ 
+ import com.google.common.annotations.VisibleForTesting;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.pentaho.metaverse.api.IMetaverseNode;
+ 
+ import java.util.Enumeration;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java b/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java
+index 2540b47e..fa6ead91 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/MetaverseLogicalIdGenerator.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.api;
+ 
+-import org.apache.commons.lang.StringEscapeUtils;
++import org.apache.commons.lang3.StringEscapeUtils;
+ import org.pentaho.dictionary.DictionaryConst;
+ 
+ import java.text.DateFormat;
+@@ -107,7 +107,8 @@ public class MetaverseLogicalIdGenerator implements ILogicalIdGenerator {
+                 // pre-stringified JSON, should already be escaped so don't do it again
+                 sb.append( value );
+               } else {
+-                String escaped = StringEscapeUtils.escapeJavaScript( value );
++                // the id is stored and compared, so keep the escape rules; behaviour pinned by MetaverseLogicalIdGeneratorTest
++                String escaped = StringEscapeUtils.escapeEcmaScript( value );
+                 sb.append( QUOTE ).append( escaped ).append( QUOTE );
+               }
+ 
 diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCache.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCache.java
 index abf87172..629e47ce 100644
 --- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCache.java
@@ -152,6 +218,47 @@ index 3dee88c4..d0ac6aab 100644
      // return true by default (if config is null)
      return config == null || config.getConsolidateSubGraphs();
    }
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java
+index 3caae213..db7ea6c4 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/jobentry/JobEntryDatabaseConnectionAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.analyzer.kettle.jobentry;
+ 
+-import org.apache.commons.lang.ArrayUtils;
++import org.apache.commons.lang3.ArrayUtils;
+ import org.pentaho.di.core.database.DatabaseMeta;
+ import org.pentaho.di.job.entry.JobEntryInterface;
+ import org.pentaho.metaverse.api.analyzer.kettle.DatabaseConnectionAnalyzer;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java
+index 5324984a..fe084b73 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepAnalyzer.java
+@@ -27,8 +27,8 @@ import com.tinkerpop.blueprints.Direction;
+ import com.tinkerpop.blueprints.Vertex;
+ import org.apache.commons.collections.CollectionUtils;
+ import org.apache.commons.collections.MapUtils;
+-import org.apache.commons.lang.ArrayUtils;
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ import org.pentaho.di.core.ProgressNullMonitorListener;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java
+index bbe28f2c..a5ffb441 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/analyzer/kettle/step/StepDatabaseConnectionAnalyzer.java
+@@ -22,7 +22,7 @@
+ 
+ package org.pentaho.metaverse.api.analyzer.kettle.step;
+ 
+-import org.apache.commons.lang.ArrayUtils;
++import org.apache.commons.lang3.ArrayUtils;
+ import org.pentaho.di.core.database.DatabaseMeta;
+ import org.pentaho.di.trans.step.BaseStepMeta;
+ import org.pentaho.metaverse.api.analyzer.kettle.DatabaseConnectionAnalyzer;
 diff --git a/api/src/main/java/org/pentaho/metaverse/api/messages/Messages.java b/api/src/main/java/org/pentaho/metaverse/api/messages/Messages.java
 index ff8b90fe..53439c40 100644
 --- a/api/src/main/java/org/pentaho/metaverse/api/messages/Messages.java
@@ -278,6 +385,147 @@ index db03da48..b84d3aea 100644
        if ( pentahoSystemMetaverseObjectFactory != null ) {
          metaverseObjectFactory = pentahoSystemMetaverseObjectFactory;
        } else {
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java b/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java
+index 040cef77..76f1dd0a 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/model/BaseResourceInfo.java
+@@ -23,8 +23,8 @@
+ package org.pentaho.metaverse.api.model;
+ 
+ import com.fasterxml.jackson.annotation.JsonIgnore;
+-import org.apache.commons.lang.builder.EqualsBuilder;
+-import org.apache.commons.lang.builder.HashCodeBuilder;
++import org.apache.commons.lang3.builder.EqualsBuilder;
++import org.apache.commons.lang3.builder.HashCodeBuilder;
+ 
+ import java.util.HashMap;
+ import java.util.Map;
+diff --git a/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java b/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java
+index 80b6019b..50effafc 100644
+--- a/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java
++++ b/api/src/main/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactory.java
+@@ -25,8 +25,8 @@ package org.pentaho.metaverse.api.model;
+ 
+ import com.tinkerpop.blueprints.Graph;
+ import com.tinkerpop.blueprints.KeyIndexableGraph;
++import com.tinkerpop.blueprints.impls.tg.TinkerGraph;
+ import com.tinkerpop.blueprints.util.wrappers.id.IdGraph;
+-import org.apache.commons.configuration.Configuration;
+ import org.pentaho.metaverse.api.messages.Messages;
+ 
+ import java.util.Enumeration;
+@@ -40,12 +40,6 @@ import java.util.ResourceBundle;
+  * com.tinkerpop.blueprints.KeyIndexableGraph} </p>
+  */
+ public class BaseSynchronizedGraphFactory {
+-  private static final Map<String, String> configMap = new HashMap<>();
+-
+-  static {
+-    configMap.put( "blueprints.graph", "com.tinkerpop.blueprints.impls.tg.TinkerGraph" );
+-  }
+-
+   /**
+    * Hides the constructor so that this class cannot be instanced
+    */
+@@ -54,24 +48,14 @@ public class BaseSynchronizedGraphFactory {
+   }
+ 
+   public static Graph getDefaultGraph() {
+-    return open( configMap );
+-  }
+-
+-  /**
+-   * Opens a Graph based on a Configuration
+-   *
+-   * @param configuration The graph configuration
+-   * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+-   * @see com.tinkerpop.blueprints.GraphFactory#open(org.apache.commons.configuration.Configuration)
+-   */
+-  public static Graph open( final Configuration configuration ) {
+-    Graph graph = com.tinkerpop.blueprints.GraphFactory.open( configuration );
+-    return wrapGraph( graph );
++    return wrapGraph( new TinkerGraph() );
+   }
+ 
+   /**
+    * Opens a Graph based on a Map configuration
+    *
++   * <p> Needs commons-configuration on the class path, which is not part of the metaverse plugin. </p>
++   *
+    * @param configuration The graph configuration
+    * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+    * @see com.tinkerpop.blueprints.GraphFactory#open(java.util.Map)
+@@ -84,6 +68,8 @@ public class BaseSynchronizedGraphFactory {
+   /**
+    * Opens Graph based on configuration defined in a file
+    *
++   * <p> Needs commons-configuration on the class path, which is not part of the metaverse plugin. </p>
++   *
+    * @param configurationFile The graph configuration file
+    * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+    * @see com.tinkerpop.blueprints.GraphFactory#open(String)
+@@ -96,6 +82,8 @@ public class BaseSynchronizedGraphFactory {
+   /**
+    * Opens Graph based on configuration defined in a {@link ResourceBundle}.
+    *
++   * <p> Needs commons-configuration on the class path, which is not part of the metaverse plugin. </p>
++   *
+    * @param configBundle The {@link ResourceBundle} containing the graph configuration
+    * @return {@link BaseSynchronizedGraph} instance {@link com.tinkerpop.blueprints.KeyIndexableGraph}
+    * @see com.tinkerpop.blueprints.GraphFactory#open(String)
+diff --git a/api/src/test/java/com/crosswalkdata/metaverse/api/CommonsLang3ContractTest.java b/api/src/test/java/com/crosswalkdata/metaverse/api/CommonsLang3ContractTest.java
+new file mode 100644
+index 00000000..385f0c22
+--- /dev/null
++++ b/api/src/test/java/com/crosswalkdata/metaverse/api/CommonsLang3ContractTest.java
+@@ -0,0 +1,47 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package com.crosswalkdata.metaverse.api;
++
++import org.apache.commons.lang3.ArrayUtils;
++import org.apache.commons.lang3.StringUtils;
++import org.junit.Test;
++
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertTrue;
++
++/**
++ * The commons-lang3 methods the api uses, called with their inputs. The distribution supplies commons-lang3, so a
++ * change of its behaviour fails here.
++ */
++public class CommonsLang3ContractTest {
++
++  @Test
++  public void testArrayUtilsIsEmpty() {
++    assertTrue( ArrayUtils.isEmpty( (String[]) null ) );
++    assertTrue( ArrayUtils.isEmpty( new String[] {} ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { "a" } ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { "a", null, "c" } ) );
++    assertFalse( ArrayUtils.isEmpty( new String[] { null } ) );
++  }
++
++  @Test
++  public void testStringUtilsIsNotEmpty() {
++    assertFalse( StringUtils.isNotEmpty( null ) );
++    assertFalse( StringUtils.isNotEmpty( "" ) );
++    assertTrue( StringUtils.isNotEmpty( " " ) );
++    assertTrue( StringUtils.isNotEmpty( "  \t\n" ) );
++    assertTrue( StringUtils.isNotEmpty( "a" ) );
++    assertTrue( StringUtils.isNotEmpty( " a " ) );
++  }
++
++  @Test
++  public void testStringUtilsIsBlank() {
++    assertTrue( StringUtils.isBlank( null ) );
++    assertTrue( StringUtils.isBlank( "" ) );
++    assertTrue( StringUtils.isBlank( " " ) );
++    assertTrue( StringUtils.isBlank( "  \t\n" ) );
++    assertFalse( StringUtils.isBlank( "a" ) );
++    assertFalse( StringUtils.isBlank( " a " ) );
++  }
++}
 diff --git a/api/src/test/java/com/crosswalkdata/metaverse/api/MetaverseServicesTest.java b/api/src/test/java/com/crosswalkdata/metaverse/api/MetaverseServicesTest.java
 new file mode 100644
 index 00000000..61bcbfe3
@@ -376,6 +624,101 @@ index 00000000..61bcbfe3
 +    assertNull( MetaverseServices.get( IMetaverseObjectFactory.class ) );
 +  }
 +}
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java b/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java
+index ec60cf64..a062dd20 100644
+--- a/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java
++++ b/api/src/test/java/org/pentaho/metaverse/api/MetaverseLogicalIdGeneratorTest.java
+@@ -31,6 +31,7 @@ import org.mockito.Mock;
+ import org.mockito.runners.MockitoJUnitRunner;
+ import org.pentaho.dictionary.DictionaryConst;
+ 
++import java.util.Arrays;
+ import java.util.Calendar;
+ import java.util.GregorianCalendar;
+ import java.util.HashSet;
+@@ -130,6 +131,82 @@ public class MetaverseLogicalIdGeneratorTest {
+ 
+   }
+ 
++  private static String cp( int... codePoints ) {
++    StringBuilder sb = new StringBuilder();
++    for ( int c : codePoints ) {
++      sb.appendCodePoint( c );
++    }
++    return sb.toString();
++  }
++
++  /**
++   * Pins the escape rules of the logical id (same output as commons-lang 2 escapeJavaScript).
++   * The vectors are built from code points, so no unicode escape is written in this source.
++   */
++  @Test
++  public void testGenerateLogicalId_escapeVectors() throws Exception {
++    final String bs = "\\";
++    final String[][] vectors = new String[][] {
++      { "", "" },
++      { "abc", "abc" },
++      { "it's", "it" + bs + "'s" },
++      { "say \"hi\"", "say " + bs + "\"hi" + bs + "\"" },
++      { "a" + bs + "b", "a" + bs + bs + "b" },
++      { "a/b", "a" + bs + "/b" },
++      { "</script>", "<" + bs + "/script>" },
++      { "a" + cp( 0x09 ) + "b", "a" + bs + "tb" },
++      { "a" + cp( 0x0A ) + "b", "a" + bs + "nb" },
++      { "a" + cp( 0x0D ) + "b", "a" + bs + "rb" },
++      { "a" + cp( 0x08 ) + "b", "a" + bs + "bb" },
++      { "a" + cp( 0x0C ) + "b", "a" + bs + "fb" },
++      { cp( 0x0000 ), bs + "u0000" },
++      { cp( 0x0001 ), bs + "u0001" },
++      { cp( 0x000B ), bs + "u000B" },
++      { cp( 0x001F ), bs + "u001F" },
++      { cp( 0x007F ), cp( 0x007F ) },
++      { cp( 0x0080 ), bs + "u0080" },
++      { cp( 0x00AA ), bs + "u00AA" },
++      { cp( 0x00E9 ), bs + "u00E9" },
++      { cp( 0x0100 ), bs + "u0100" },
++      { cp( 0x0FFF ), bs + "u0FFF" },
++      { cp( 0x1000 ), bs + "u1000" },
++      { cp( 0x20AC ), bs + "u20AC" },
++      { cp( 0x2028 ), bs + "u2028" },
++      { cp( 0x1F600 ), bs + "uD83D" + bs + "uDE00" },
++      { String.valueOf( (char) 0xD800 ), bs + "uD800" },
++      { "a\"b" + bs + "c/d", "a" + bs + "\"b" + bs + bs + "c" + bs + "/d" },
++      { bs + "n", bs + bs + "n" },
++      { "He didn't say, \"Stop!\"", "He didn" + bs + "'t say, " + bs + "\"Stop!" + bs + "\"" }
++    };
++    assertEquals( 30, vectors.length );
++
++    MetaverseLogicalIdGenerator generator = new MetaverseLogicalIdGenerator( "v" );
++    when( node.getPropertyKeys() ).thenReturn( new HashSet<String>( Arrays.asList( "v" ) ) );
++    for ( int i = 0; i < vectors.length; i++ ) {
++      when( node.getProperty( "v" ) ).thenReturn( vectors[ i ][ 0 ] );
++      assertEquals( "vector " + ( i + 1 ), "{\"v\":\"" + vectors[ i ][ 1 ] + "\"}", generator.generateId( node ) );
++    }
++  }
++
++  @Test
++  public void testGenerateLogicalId_nullValueAndPreStringifiedJson() throws Exception {
++    MetaverseLogicalIdGenerator generator = new MetaverseLogicalIdGenerator( "v" );
++    when( node.getPropertyKeys() ).thenReturn( new HashSet<String>( Arrays.asList( "v" ) ) );
++
++    when( node.getProperty( "v" ) ).thenReturn( null );
++    assertEquals( "{\"v\":\"\"}", generator.generateId( node ) );
++
++    when( node.getProperty( "v" ) ).thenReturn( "{\"a\":1}" );
++    assertEquals( "{\"v\":{\"a\":1}}", generator.generateId( node ) );
++  }
++
++  @Test
++  public void testGenerateLogicalId_noPropertyKeys() throws Exception {
++    MetaverseLogicalIdGenerator generator = new MetaverseLogicalIdGenerator( "v" );
++    when( node.getPropertyKeys() ).thenReturn( new HashSet<String>() );
++    assertNull( generator.generateId( node ) );
++  }
++
+   @Test
+   public void testGenerateLogicalId_duplicateKey() throws Exception {
+     when( node.getProperty( "name" ) ).thenReturn( "john doe" );
 diff --git a/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCacheTest.java b/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCacheTest.java
 index 7176d068..71702a16 100644
 --- a/api/src/test/java/org/pentaho/metaverse/api/analyzer/kettle/ExternalResourceCacheTest.java
@@ -610,6 +953,134 @@ index 00000000..0d7918ce
 +    assertSame( builder, builder.getMetaverseObjectFactory() );
 +  }
 +}
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java b/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java
+index 73350829..ed7d2cf7 100644
+--- a/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java
++++ b/api/src/test/java/org/pentaho/metaverse/api/model/BaseResourceInfoTest.java
+@@ -59,4 +59,59 @@ public class BaseResourceInfoTest {
+     resourceInfo.putAttribute( "testKey", "testValue" );
+     assertEquals( "testValue", resourceInfo.getAttributes().get( "testKey" ) );
+   }
++
++  private static BaseResourceInfo infoA() {
++    BaseResourceInfo info = new BaseResourceInfo();
++    info.setName( "n" );
++    info.setDescription( "d" );
++    info.setType( "t" );
++    info.setInput( false );
++    info.putAttribute( "k", "v" );
++    return info;
++  }
++
++  @Test
++  public void testEqualsAndHashCode() throws Exception {
++    BaseResourceInfo a = infoA();
++    BaseResourceInfo b = infoA();
++    assertTrue( a.equals( b ) );
++    assertEquals( 1390229149, a.hashCode() );
++    assertEquals( 1390229149, b.hashCode() );
++
++    BaseResourceInfo empty = new BaseResourceInfo();
++    assertEquals( 1178847306, empty.hashCode() );
++    assertFalse( empty.equals( a ) );
++
++    BaseResourceInfo partial = new BaseResourceInfo();
++    partial.setName( "n" );
++    partial.setType( "t" );
++    partial.setInput( true );
++    assertEquals( 1385163783, partial.hashCode() );
++    assertFalse( partial.equals( a ) );
++
++    BaseResourceInfo input = infoA();
++    input.setInput( true );
++    assertFalse( input.equals( a ) );
++    assertEquals( 1390229112, input.hashCode() );
++
++    BaseResourceInfo twoAttributes = infoA();
++    twoAttributes.putAttribute( "k2", "v2" );
++    assertFalse( twoAttributes.equals( a ) );
++    assertEquals( 1390230008, twoAttributes.hashCode() );
++  }
++
++  @Test
++  public void testEquals_nullSelfAndOtherClass() throws Exception {
++    BaseResourceInfo a = infoA();
++    assertFalse( a.equals( null ) );
++    assertTrue( a.equals( a ) );
++
++    WebServiceResourceInfo web = new WebServiceResourceInfo();
++    web.setName( "n" );
++    web.setDescription( "d" );
++    web.setType( "t" );
++    web.setInput( false );
++    web.putAttribute( "k", "v" );
++    assertFalse( a.equals( web ) );
++  }
+ }
+diff --git a/api/src/test/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactoryTest.java b/api/src/test/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactoryTest.java
+new file mode 100644
+index 00000000..d08ed181
+--- /dev/null
++++ b/api/src/test/java/org/pentaho/metaverse/api/model/BaseSynchronizedGraphFactoryTest.java
+@@ -0,0 +1,58 @@
++// SPDX-FileCopyrightText: 2026 CrossWalk Data
++// SPDX-License-Identifier: Apache-2.0
++
++package org.pentaho.metaverse.api.model;
++
++import com.tinkerpop.blueprints.Graph;
++import com.tinkerpop.blueprints.Vertex;
++import com.tinkerpop.blueprints.impls.tg.TinkerGraph;
++import com.tinkerpop.blueprints.util.wrappers.id.IdGraph;
++import org.junit.Test;
++
++import java.lang.reflect.Method;
++
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertNotNull;
++import static org.junit.Assert.assertNotSame;
++import static org.junit.Assert.assertTrue;
++
++public class BaseSynchronizedGraphFactoryTest {
++
++  private static final String CONFIGURATION_PACKAGE = "org.apache.commons.configuration";
++
++  @Test
++  public void testGetDefaultGraph() throws Exception {
++    Graph graph = BaseSynchronizedGraphFactory.getDefaultGraph();
++    assertTrue( graph instanceof BaseSynchronizedGraph );
++    Graph inner = ( (BaseSynchronizedGraph) graph ).getGraph();
++    assertTrue( inner instanceof IdGraph );
++    assertTrue( ( (IdGraph<?>) inner ).getBaseGraph() instanceof TinkerGraph );
++    assertFalse( graph.getVertices().iterator().hasNext() );
++  }
++
++  @Test
++  public void testGetDefaultGraph_newInstanceEachCall() throws Exception {
++    Graph first = BaseSynchronizedGraphFactory.getDefaultGraph();
++    Graph second = BaseSynchronizedGraphFactory.getDefaultGraph();
++    assertNotSame( first, second );
++
++    Vertex vertex = first.addVertex( null );
++    assertNotNull( vertex );
++    assertTrue( first.getVertices().iterator().hasNext() );
++    assertFalse( second.getVertices().iterator().hasNext() );
++  }
++
++  /**
++   * Reflecting on the class must not need commons-configuration: Blueprint resolves a factory-method that way.
++   * This keeps an open( Configuration ) overload from coming back.
++   */
++  @Test
++  public void testNoMethodUsesConfigurationTypes() throws Exception {
++    for ( Method method : BaseSynchronizedGraphFactory.class.getMethods() ) {
++      assertFalse( method.toString(), method.getReturnType().getName().startsWith( CONFIGURATION_PACKAGE ) );
++      for ( Class<?> parameterType : method.getParameterTypes() ) {
++        assertFalse( method.toString(), parameterType.getName().startsWith( CONFIGURATION_PACKAGE ) );
++      }
++    }
++  }
++}
 diff --git a/api/src/test/resources/org/pentaho/metaverse/api/messages/messages.properties b/api/src/test/resources/org/pentaho/metaverse/api/messages/messages.properties
 index bdfcd14d..fb95fd7a 100644
 --- a/api/src/test/resources/org/pentaho/metaverse/api/messages/messages.properties
@@ -626,7 +1097,7 @@ index bdfcd14d..fb95fd7a 100644
 +Foo.ERROR_12=Boom
 +ERROR.Thing.IsNull=Thing is null!
 diff --git a/pom.xml b/pom.xml
-index 4061a2b9..db8d5092 100644
+index 4061a2b9..ae3a6be8 100644
 --- a/pom.xml
 +++ b/pom.xml
 @@ -47,10 +47,6 @@
@@ -640,7 +1111,15 @@ index 4061a2b9..db8d5092 100644
    </modules>
    <scm>
      <connection>scm:git:git@github.com:pentaho/${project.artifactId}.git</connection>
-@@ -66,7 +62,7 @@
+@@ -62,11 +58,14 @@
+     <dependency.pentaho.pentaho-platform-repository.version>${project.version}</dependency.pentaho.pentaho-platform-repository.version>
+     <dependency.junit.junit.version>4.11</dependency.junit.junit.version>
+     <dependency.com.tinkerpop.blueprints.version>2.6.0</dependency.com.tinkerpop.blueprints.version>
+-    <dependency.commons-configuration.commons-configuration.version>1.9</dependency.commons-configuration.commons-configuration.version>
++    <commons-lang3.version>3.20.0</commons-lang3.version>
++    <fasterxml-jackson.version>2.18.11</fasterxml-jackson.version>
++    <fasterxml-jackson-databind.version>2.18.11</fasterxml-jackson-databind.version>
++    <commons-beanutils.version>1.11.0</commons-beanutils.version>
      <dependency.commons-collections.commons-collections.version>3.2.1</dependency.commons-collections.commons-collections.version>
      <dependency.org.mockito.mockito-all.version>1.10.19</dependency.org.mockito.mockito-all.version>
      <dependency.org.powermock.version>1.7.4</dependency.org.powermock.version>
