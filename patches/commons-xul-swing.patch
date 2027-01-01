@@ -1,0 +1,38 @@
+diff --git a/core/pom.xml b/core/pom.xml
+index df95bb18d..2efb61d43 100644
+--- a/core/pom.xml
++++ b/core/pom.xml
+@@ -16,6 +16,7 @@
+   <name>Commons XUL Core</name>
+ 
+   <properties>
++    <maven.deploy.skip>true</maven.deploy.skip>
+     <commons-lang.version>2.6</commons-lang.version>
+   </properties>
+ 
+diff --git a/pom.xml b/pom.xml
+index e998c27c8..4c37e23f7 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -32,6 +32,7 @@
+   </modules>
+ 
+   <properties>
++    <maven.deploy.skip>true</maven.deploy.skip>
+     <license.licenseName>lgpl_v2_1</license.licenseName>
+     <mockito-core.version>4.11.0</mockito-core.version>
+   </properties>
+diff --git a/swing/pom.xml b/swing/pom.xml
+index 237c155d6..7015c5bf7 100644
+--- a/swing/pom.xml
++++ b/swing/pom.xml
+@@ -15,7 +15,8 @@
+ 
+   <name>Commons XUL Swing</name>
+ 
+-  <properties></properties>
++  <properties>
++    <maven.deploy.skip>false</maven.deploy.skip></properties>
+ 
+   <dependencies>
+     <dependency>
