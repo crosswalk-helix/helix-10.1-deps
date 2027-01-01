@@ -99,6 +99,15 @@ sources:
     modules: ":commons-xul-core,:commons-xul-html"   # the platform resolves only these at this version
     jdk: "11"
     release_version: "10.1.0.0-helix1"
+  - name: pentaho-commons-xul-swing
+    stage: 2   # the Swing layer, for the modular Kettle build. helix1 already holds core and html (entry above), and a release
+    # version takes one upload only, so the recorded patch skips the upload of the parent and core and uploads only swing.
+    repository: pentaho/pentaho-commons-xul
+    ref: "10.1"
+    commit: a1590614678791dbd7fbafe5f4adcbf2fdc466f3
+    modules: ":commons-xul-swing"
+    jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: pentaho-commons-xul-swt
     stage: 2   # the SWT layer (and the core it needs) for pentaho-modeler. A second build of the same commit at its own release
     # version: helix1 already holds core and html, and a release version takes one upload only.
