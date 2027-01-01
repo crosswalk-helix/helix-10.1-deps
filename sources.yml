@@ -14,12 +14,13 @@ sources:
     jdk: "11"
   # stage 1: parents
   - name: maven-parent-poms
-    stage: 1
+    stage: 1   # also released as 10.1.0.0-helix1 (pentaho-parent-pom and the three CE parents), for the modular Kettle build (CWDI-605)
     repository: pentaho/maven-parent-poms
     ref: "10.1"
     commit: 3614095804ac338a70d53bcca99105d4239946a4
     modules: ""
     jdk: "11"
+    release_version: "10.1.0.0-helix1"
   - name: maven-parent-poms-9.5
     stage: 1   # simple-jndi 1.0.13's pom names pentaho-ce-jar-parent-pom 9.5.0.0-240 as its parent
     repository: pentaho/maven-parent-poms
