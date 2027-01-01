@@ -5,6 +5,8 @@ Each `<name>.patch` is applied to the pinned upstream commit before that source 
 ## maven-parent-poms
 Removes the two executions of `org.pentaho.maven.plugins:license-helper-maven-plugin` (`bundle-license`, `check-license`) from the root parent pom's `<plugins>`. The plugin has no public source, so it can't be built here. Effect: jars built from these parents don't get that plugin's bundled licence files. For CI only. Licence notices in shipped jars and the war get their own answer before release.
 
+Released as `10.1.0.0-helix1`. The release carries the same patch, so the released parent poms do not bundle or check licence files with that plugin. The four poms are `org.pentaho:pentaho-parent-pom`, `pentaho-ce-parent-pom`, `pentaho-ce-jar-parent-pom` and `pentaho-ce-bundle-parent-pom`. Two properties in the root pom still name `10.1.0.0-SNAPSHOT` artifacts (`coding-standards.version`, `pentaho-eula-wrap-config.version`). They are used only by the checkstyle plugin dependencies and by the EULA-wrap plugin entries, and are not published here, as in the SNAPSHOT parent.
+
 ## maven-parent-poms-9.5
 The same patch as for `maven-parent-poms`, for the 9.5.0.0-240 tag: it removes the two license-helper-maven-plugin executions. These parents are published only because simple-jndi 1.0.13's pom names them; nothing here is built with them.
 
