@@ -7,7 +7,8 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
 ## What is here
 - `sources.yml`: the upstream repositories, the pinned commit of each, the modules to build, and the build stage.
 - `versions.lock`: the build inputs and the version of each `sources.yml` row (see Versions below).
-- `.github/workflows/build.yml`: the builder. It is started by hand, for one stage or one repository.
+- `.github/workflows/build.yml`: the builder of one stage. Started by hand (`stage`, optional `only`), or by the build chain.
+- `.github/workflows/chain.yml`: the build chain. A push to `main` that changes `sources.yml`, `versions.lock`, `patches/` or `ours/` builds what changed, stage after stage (see Build chain below).
 - `scripts/check-source.sh`: runs before each build.
   - **Licence:** the licence file at the pinned commit must be an open licence on the allow-list. Otherwise the build stops and the repository is reported.
   - **Ancestry:** no commit in the pinned history may add the text of the Business Source License, and the tree at the pinned commit must not contain it.
@@ -22,6 +23,13 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
 - Versions stay what the helix-10.1 poms ask for, so consumers need no pom changes.
 - Version check: `scripts/check-pdi-build-collisions.py`: a pull-request check that no version here has the shape of a version crosswalk-data/pdi-build publishes (bare `X.Y.Z`, `X.Y.Z-rc.N`, legacy `9.4.0.0-N` / `10.1.0.0-N`). Registry versions are `<upstream base>-helixN` or the upstream SNAPSHOT. Exceptions (artifacts pdi-build does not publish) are listed in `scripts/pdi-build-exceptions.txt`. With `--published <releases/V/files.tsv>` the script also compares exact coordinates; CI cannot read pdi-build, so it checks the shape only.
 - Published versions: `scripts/check-published.py` runs in the build, before anything is uploaded, so a published release version is never replaced. Before the build it compares the row's manifest (`manifests/<name>-<version>.json`) with the registry: all files there with the recorded sha256 means up to date and the row stops, green; other content fails the row. After `mvn install` it asks the registry for each built artifact: an artifact that is not there is uploaded, one there with the same sha256 is left alone, and one there with other content fails the row if the row names it in `modules` (or builds the whole repository). An artifact built only as a dependency of a named module (`-am`) that another row published is left as published. So a row can add a module at a version that already holds its parent and siblings, with no patch that skips their upload. The build also runs the pdi-build version check above. SNAPSHOT rows deploy as before.
+
+## Build chain
+`scripts/detect-changes.py` compares the push with the commit before it. A row builds when it is new, when one of its build inputs in `sources.yml` changed (repository, ref, commit, modules, jdk, properties, release_version), when `patches/<name>.patch` changed, or, for an `ours/*` row, when a file under `ours/<name>/` changed. Comments, `stage`, `exception`, `needs` and files elsewhere (README, docs, workflows) build nothing.
+
+A row's optional `needs` lists rows in earlier stages it builds against. When one of them builds, the row is rebuilt too if its version is a SNAPSHOT. A release row is not: its version is uploaded once and its own inputs did not change, so the plan reports it and leaves it out. To rebuild it, change its row (which gives it a new version).
+
+The chain then calls `build.yml` once per stage that has rows, in the order `0 1 2 2b 3 3b 4 5 6 7 8 9`. A failed stage stops the later ones. The plan is in the run summary. Started by hand, the chain builds the rows named in its `rows` input, with their dependents. `build.yml`'s own `stage` and `only` inputs stay the manual way to build one stage.
 
 ## Reading the registry
 This repository is public: anyone can read its sources, workflows and manifests. The packages still need a token to read, because GitHub Packages asks for one even for a public Maven package: a token with `read:packages` (outside Actions, a classic personal access token; inside Actions, the workflow's own `GITHUB_TOKEN` when the repository has access). Consumers add the repository `https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps` with that token from their own secrets. See pentaho-platform helix-10.1's `.github/ci/settings.xml`.

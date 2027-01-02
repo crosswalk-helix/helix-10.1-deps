@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2027 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Self-test of scripts/detect-changes.py and the shape of the build chain (no registry access, nothing is built).
+name: detect-changes self-test
+on:
+  pull_request:
+    paths: ["sources.yml", "scripts/detect-changes.py", "scripts/test-detect-changes.sh", ".github/workflows/chain.yml", ".github/workflows/build.yml", ".github/workflows/detect-changes-test.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/detect-changes.py rows "$(python3 scripts/versions.py list | cut -f1 | head -1)" >/dev/null
+      - run: bash scripts/test-detect-changes.sh

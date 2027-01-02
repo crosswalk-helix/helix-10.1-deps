@@ -3,6 +3,8 @@
 # modules: Maven -pl selectors (artifact ids); empty means the whole repository.
 # jdk: the JDK the 10.1 sources build with.
 # properties: optional, space-separated Maven user properties (name or name=value) passed as -D to the build.
+# needs: optional, space-separated rows in earlier stages that this row builds against. When one of them changes, the build
+#   chain rebuilds this row too if its version is a SNAPSHOT (scripts/detect-changes.py). Not a build input.
 sources:
   # stage 0: build plugins the parents need
   - name: build-helper-maven-plugin
@@ -210,6 +212,7 @@ sources:
     ref: "10.1"
     commit: 2f0cd1998f5f19b35183a185abb051baf0b8a87c
     modules: ""
+    needs: "nbmdr-compile-stub"
     jdk: "11"
     release_version: "10.1.0.0-helix1"
   - name: pentaho-metaverse
@@ -303,6 +306,7 @@ sources:
     ref: "10.1"
     commit: cee0fd3197f9aa1261c8dbb3575bd9929d10bcea
     modules: ":pentaho-modeler"
+    needs: "pentaho-platform-helix-10.1 pentaho-commons-xul-swt"
     jdk: "17"
     release_version: "10.1.0.0-helix1"
     properties: "helix.ci"   # the platform poms (helix2) it depends on name org.netbeans jars unless helix.ci is set

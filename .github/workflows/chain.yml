@@ -1,0 +1,193 @@
+# SPDX-FileCopyrightText: 2027 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# The build chain (CWBA-1324): a push to main that changes sources.yml, versions.lock, patches/ or ours/ builds the rows
+# it changed and their SNAPSHOT dependents (scripts/detect-changes.py), stage after stage, through build.yml. Nobody
+# dispatches stage N+1 by hand. A failed stage stops the later ones. Started by hand, it builds the rows named in
+# `rows` the same way. build.yml's own stage/only inputs stay the manual override for one stage.
+name: build chain
+
+on:
+  push:
+    branches: [main]
+    paths: ["sources.yml", "versions.lock", "patches/**", "ours/**"]
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: "Space-separated sources.yml rows to build, with their SNAPSHOT dependents, in stage order"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-chain
+  cancel-in-progress: false   # never stop a chain half-way through its uploads
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      plan: ${{ steps.d.outputs.plan }}
+      any: ${{ steps.d.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the diff needs the commit before the push
+      - name: Versions come from versions.lock and ours/*/VERSION
+        run: python3 scripts/versions.py check
+      - id: d
+        env:
+          BEFORE: ${{ github.event.before }}
+          ROWS: ${{ inputs.rows }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python3 scripts/detect-changes.py diff "$BEFORE" "$GITHUB_SHA" 2> plan.txt | tee -a "$GITHUB_OUTPUT"
+          else
+            python3 scripts/detect-changes.py rows "$ROWS" 2> plan.txt | tee -a "$GITHUB_OUTPUT"
+          fi
+          { echo '### Build plan'; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat plan.txt
+
+  stage-0:
+    needs: [detect]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['0'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "0"
+      names: ${{ fromJson(needs.detect.outputs.plan)['0'] }}
+
+  stage-1:
+    needs: [detect, stage-0]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['1'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "1"
+      names: ${{ fromJson(needs.detect.outputs.plan)['1'] }}
+
+  stage-2:
+    needs: [detect, stage-1]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['2'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "2"
+      names: ${{ fromJson(needs.detect.outputs.plan)['2'] }}
+
+  stage-2b:
+    needs: [detect, stage-2]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['2b'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "2b"
+      names: ${{ fromJson(needs.detect.outputs.plan)['2b'] }}
+
+  stage-3:
+    needs: [detect, stage-2b]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['3'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "3"
+      names: ${{ fromJson(needs.detect.outputs.plan)['3'] }}
+
+  stage-3b:
+    needs: [detect, stage-3]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['3b'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "3b"
+      names: ${{ fromJson(needs.detect.outputs.plan)['3b'] }}
+
+  stage-4:
+    needs: [detect, stage-3b]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['4'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "4"
+      names: ${{ fromJson(needs.detect.outputs.plan)['4'] }}
+
+  stage-5:
+    needs: [detect, stage-4]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['5'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "5"
+      names: ${{ fromJson(needs.detect.outputs.plan)['5'] }}
+
+  stage-6:
+    needs: [detect, stage-5]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['6'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "6"
+      names: ${{ fromJson(needs.detect.outputs.plan)['6'] }}
+
+  stage-7:
+    needs: [detect, stage-6]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['7'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "7"
+      names: ${{ fromJson(needs.detect.outputs.plan)['7'] }}
+
+  stage-8:
+    needs: [detect, stage-7]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['8'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "8"
+      names: ${{ fromJson(needs.detect.outputs.plan)['8'] }}
+
+  stage-9:
+    needs: [detect, stage-8]
+    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['9'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "9"
+      names: ${{ fromJson(needs.detect.outputs.plan)['9'] }}
