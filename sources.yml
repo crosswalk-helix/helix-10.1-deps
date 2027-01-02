@@ -3,6 +3,8 @@
 # modules: Maven -pl selectors (artifact ids); empty means the whole repository.
 # jdk: the JDK the 10.1 sources build with.
 # properties: optional, space-separated Maven user properties (name or name=value) passed as -D to the build.
+# needs: optional, space-separated rows in earlier stages that this row builds against. When one of them changes, the build
+#   chain rebuilds this row too if its version is a SNAPSHOT (scripts/detect-changes.py). Not a build input.
 sources:
   # stage 0: build plugins the parents need
   - name: build-helper-maven-plugin
@@ -163,7 +165,7 @@ sources:
     # helix1 was partly uploaded by a failed run and those versions are unused; a release version takes one upload only,
     # so Kettle is helix2. The patch names the upstream api at its own helix1.
     release_version: "10.1.0.0-helix2"
-  # stage 4: Kettle's users
+  # stage 4: Kettle's users (the metaverse rows build in order: api 4, core 4b, plugin 4c)
   - name: pentaho-connections
     stage: 2   # a leaf; the upstream platform api (stage 3) needs it
     repository: pentaho/pentaho-connections
@@ -210,6 +212,7 @@ sources:
     ref: "10.1"
     commit: 2f0cd1998f5f19b35183a185abb051baf0b8a87c
     modules: ""
+    needs: "nbmdr-compile-stub"
     jdk: "11"
     release_version: "10.1.0.0-helix1"
   - name: pentaho-metaverse
@@ -221,19 +224,21 @@ sources:
     jdk: "11"
     release_version: "10.1.0.0-helix2"
   - name: pentaho-metaverse-core
-    stage: 4   # the core module on top of the api (recorded code patch: no pentaho-platform-core or pentaho-platform-repository). Needs pentaho-metaverse (same stage) to have run first: its parent and api are not uploaded again
+    stage: 4b   # the core module on top of the api (recorded code patch: no pentaho-platform-core or pentaho-platform-repository). After pentaho-metaverse (stage 4): its parent and api are not uploaded again
     repository: pentaho/pentaho-metaverse
     ref: "10.1"
     commit: 77c22b424d1d6fda5c29b1e9a81f57bd20abe36f
     modules: ":pentaho-metaverse-core"
+    needs: "pentaho-metaverse"
     jdk: "11"
     release_version: "10.1.0.0-helix2"
   - name: pentaho-metaverse-plugin
-    stage: 4   # the plugin zip (pentaho:metaverse-plugin:zip) on top of the core (recorded patch: the core patch plus the assemblies module and two excluded jars). Needs pentaho-metaverse and pentaho-metaverse-core to have run first: their poms and jars are not uploaded again. The recorded patch includes the commons-lang3 / no-commons-configuration code change (MV-03)
+    stage: 4c   # the plugin zip (pentaho:metaverse-plugin:zip) on top of the core (recorded patch: the core patch plus the assemblies module and two excluded jars). After pentaho-metaverse (4) and pentaho-metaverse-core (4b): their poms and jars are not uploaded again. The recorded patch includes the commons-lang3 / no-commons-configuration code change (MV-03)
     repository: pentaho/pentaho-metaverse
     ref: "10.1"
     commit: 77c22b424d1d6fda5c29b1e9a81f57bd20abe36f
     modules: ":metaverse-plugin"
+    needs: "pentaho-metaverse pentaho-metaverse-core"
     jdk: "11"
     release_version: "10.1.0.0-helix2"
   # stage 5: charting (Mondrian moved to stage 3)
@@ -303,6 +308,7 @@ sources:
     ref: "10.1"
     commit: cee0fd3197f9aa1261c8dbb3575bd9929d10bcea
     modules: ":pentaho-modeler"
+    needs: "pentaho-platform-helix-10.1 pentaho-commons-xul-swt"
     jdk: "17"
     release_version: "10.1.0.0-helix1"
     properties: "helix.ci"   # the platform poms (helix2) it depends on name org.netbeans jars unless helix.ci is set
