@@ -83,7 +83,9 @@ for i, (s, needs) in enumerate(jobs):
     assert f"stage: \"{s}\"" in chain and f"plan)['{s}']" in chain, s
 # the publish gate: one job in the release environment, and every stage waits for its success
 assert re.search(r'^  approve:\n    needs: detect\n(?:    .*\n)*?    environment: release\n', chain, re.M), 'no approve job in release'
-assert chain.count("needs.approve.result == 'success'") == len(stages)
+for s in stages:
+    block = chain.split(f'\n  stage-{s}:\n', 1)[1].split('\n\n', 1)[0]
+    assert "needs.approve.result == 'success'" in block, s
 assert chain.count('environment:') == 1
 build = open(f'{here}/.github/workflows/build.yml').read()
 assert 'workflow_dispatch:' in build and 'only:' in build and 'workflow_call:' in build
