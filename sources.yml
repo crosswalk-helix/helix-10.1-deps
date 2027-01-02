@@ -77,6 +77,13 @@ sources:
     modules: ""
     jdk: "11"
     release_version: "10.1.0.0-helix1"
+  - name: crosswalk-license-api
+    stage: 2   # no dependencies; pentaho-platform (extensions) builds against it
+    repository: ours
+    ref: ""
+    commit: ""
+    modules: ""
+    jdk: "17"
   - name: pentaho-actionsequence-dom
     stage: 2b   # needs pentaho-connections (stage 2); the upstream api (stage 3) needs it
     repository: pentaho/pentaho-actionsequence-dom

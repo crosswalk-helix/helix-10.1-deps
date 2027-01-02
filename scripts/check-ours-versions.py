@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 
 root = sys.argv[1] if len(sys.argv) > 1 else '.'
 BARE = re.compile(r'^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$')
-BARE_OK_GROUPS = ('com.crosswalkdata.', 'org.pentaho.helix.patched')   # prefix or exact group, our own namespaces
+BARE_OK_GROUPS = ('com.crosswalkdata', 'com.crosswalkdata.', 'org.pentaho.helix.patched')   # prefix or exact group, our own namespaces
 NS = '{http://maven.apache.org/POM/4.0.0}'
 
 rows, cur = {}, None
