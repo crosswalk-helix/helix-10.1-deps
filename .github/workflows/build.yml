@@ -24,6 +24,8 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+      - name: Versions come from versions.lock and ours/*/VERSION
+        run: python3 scripts/versions.py check
       - id: m
         env:
           STAGE: ${{ inputs.stage }}

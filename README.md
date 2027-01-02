@@ -6,6 +6,7 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
 
 ## What is here
 - `sources.yml`: the upstream repositories, the pinned commit of each, the modules to build, and the build stage.
+- `versions.lock`: the build inputs and the version of each `sources.yml` row (see Versions below).
 - `.github/workflows/build.yml`: the builder. It is started by hand, for one stage or one repository.
 - `scripts/check-source.sh`: runs before each build.
   - **Licence:** the licence file at the pinned commit must be an open licence on the allow-list. Otherwise the build stops and the repository is reported.
@@ -23,7 +24,17 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
 - Published versions: `scripts/check-published.py` runs in the build, before anything is uploaded, so a published release version is never replaced. Before the build it compares the row's manifest (`manifests/<name>-<version>.json`) with the registry: all files there with the recorded sha256 means up to date and the row stops, green; other content fails the row. After `mvn install` it asks the registry for each built artifact: an artifact that is not there is uploaded, one there with the same sha256 is left alone, and one there with other content fails the row if the row names it in `modules` (or builds the whole repository). An artifact built only as a dependency of a named module (`-am`) that another row published is left as published. So a row can add a module at a version that already holds its parent and siblings, with no patch that skips their upload. The build also runs the pdi-build version check above. SNAPSHOT rows deploy as before.
 
 ## Reading the registry
-Consumers add the repository `https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps` with a read-only token from their own secrets. See pentaho-platform helix-10.1's `.github/ci/settings.xml`.
+This repository is public: anyone can read its sources, workflows and manifests. The packages still need a token to read, because GitHub Packages asks for one even for a public Maven package: a token with `read:packages` (outside Actions, a classic personal access token; inside Actions, the workflow's own `GITHUB_TOKEN` when the repository has access). Consumers add the repository `https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps` with that token from their own secrets. See pentaho-platform helix-10.1's `.github/ci/settings.xml`.
+
+## Versions
+Versions are not typed by hand. `versions.lock` records, for every row of `sources.yml`, the build inputs (repository, commit, modules, JDK, Maven properties, the sha256 of `patches/<name>.patch`, and for `ours/*` the sha256 of the module's files) and where the version comes from:
+- upstream-derived release rows: `<upstream base>-helixN`, with N in the lock. `release_version` in `sources.yml` must equal it.
+- `ours/*` rows: `ours/<name>/VERSION`.
+- rows without `release_version`: the upstream pom's version at the pinned commit (a SNAPSHOT, or an upstream release such as `0.4.0`), recorded for the version list.
+
+`scripts/versions.py check` (a pull-request check, and the first step of the build's `plan` job) fails when the lock and `sources.yml` disagree. After changing a row, a patch or an `ours/*` module, run `python3 scripts/versions.py update`: it rewrites the lock and, for a helix row whose inputs changed, sets `release_version` to the next free N (one more than the highest N of any row from the same upstream repository with the same base). A changed `ours/*` module needs a new `VERSION` first. `scripts/versions.py list` prints the version of every row.
+
+The published sha256 of each file is not in the lock: it is in `manifests/<name>-<version>.json`, which the build's registry check (`scripts/check-published.py`) reads.
 
 ## Versions of our own modules
 Each module in `ours/` has a `VERSION` file with the version it is published under. `scripts/check-ours-versions.py` (a pull-request check) compares it with `sources.yml` and the pom, and rejects a bare upstream-style number on a group that upstream could publish under.
