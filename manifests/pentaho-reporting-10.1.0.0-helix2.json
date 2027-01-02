@@ -1,0 +1,508 @@
+{
+  "format": 1,
+  "name": "pentaho-reporting",
+  "source": {
+    "repository": "https://github.com/rmansoor/pentaho-reporting",
+    "ref": "helix-10.1",
+    "commit": "3229c3f34a400b877c2b3366a0ea66f117ce4ccf",
+    "tag": null,
+    "licence_file": "LICENSE.txt",
+    "licence": "LGPL-2.1",
+    "licence_sha256": "00e5db3459f9a3c8a785ae7c1190aca9beb7d8be65f14501cde3bf8606ac004b"
+  },
+  "checks": {
+    "licence_allowed": true,
+    "bsl_text_in_history": false,
+    "bsl_text_in_tree": false
+  },
+  "exceptions": [],
+  "build": {
+    "workflow_run": "https://github.com/crosswalk-helix/helix-10.1-deps/actions/runs/53315960910",
+    "jdk": "11",
+    "maven_args": ":classic-core,:classic-extensions,:classic-extensions-cda,:classic-extensions-drill-down,:classic-extensions-kettle,:classic-extensions-mondrian,:classic-extensions-olap4j,:classic-extensions-pmd,:classic-extensions-reportdesigner-parser,:classic-extensions-sampledata,:classic-extensions-scripting,:classic-extensions-toc,:classic-extensions-xpath,:legacy-charts,:legacy-functions,:wizard-core,:flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:librepository,:libserializer,:libswing,:libxml",
+    "release_version": "10.1.0.0-helix2",
+    "started": "2027-01-02T15:44:09Z"
+  },
+  "artifacts": [
+    {
+      "gav": "org.pentaho.reporting:pentaho-reporting:10.1.0.0-helix2",
+      "file": "pentaho-reporting-10.1.0.0-helix2.pom",
+      "sha256": "c5906bc81eb8699b8017ab829e26b0893eb0f971859d34e79377c6d6f0f265f9"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-core:10.1.0.0-helix2",
+      "file": "classic-core-10.1.0.0-helix2.jar",
+      "sha256": "8da5dd2159c2f8b2f60750784f852055d596b6eac2bebbe8cd393b210f0ab455"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-core:10.1.0.0-helix2",
+      "file": "classic-core-10.1.0.0-helix2.pom",
+      "sha256": "3fcc462f7ae850662a063f13dec3b385a39bf72aa2b8e1532617faf38bba20f7"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-core:10.1.0.0-helix2",
+      "file": "classic-core-10.1.0.0-helix2-sources.jar",
+      "sha256": "e711c51576cf3eba00b38727aa6f0159ab8843493b5ecc520d31a9f2d2e7b068"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-core:10.1.0.0-helix2",
+      "file": "classic-core-10.1.0.0-helix2-tests.jar",
+      "sha256": "31d47cf8edb4d36792386c9dbefbdc8fd71bc8dc3310ab1a7025481ba2b46508"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions:10.1.0.0-helix2",
+      "file": "classic-extensions-10.1.0.0-helix2.jar",
+      "sha256": "2f6e12de730f648e35feb48c5a9393e6a9bb196215f2b555bf24f9684b3e1218"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions:10.1.0.0-helix2",
+      "file": "classic-extensions-10.1.0.0-helix2.pom",
+      "sha256": "a0749e77735e10684dc2857c8dc2b26304e253ce17cefc8e6b34f90af2ab512a"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions:10.1.0.0-helix2",
+      "file": "classic-extensions-10.1.0.0-helix2-sources.jar",
+      "sha256": "591ab50bf51f803630602fc4e6d66c0e26269344fe08f0deccc68981fefc8b5b"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-cda:10.1.0.0-helix2",
+      "file": "classic-extensions-cda-10.1.0.0-helix2.jar",
+      "sha256": "981c43617acf2a9318d116afbef58368f10a3e34e9303881693bff43ced4af64"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-cda:10.1.0.0-helix2",
+      "file": "classic-extensions-cda-10.1.0.0-helix2.pom",
+      "sha256": "888dd6c44857c962fb5a4e5ac022b5f5eec802d13603280bdc93870994633694"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-cda:10.1.0.0-helix2",
+      "file": "classic-extensions-cda-10.1.0.0-helix2-sources.jar",
+      "sha256": "a9e1d23596d250d0b30ba311a549db34f709a46c8fde8dc64ac7b72511e1764f"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-drill-down:10.1.0.0-helix2",
+      "file": "classic-extensions-drill-down-10.1.0.0-helix2.jar",
+      "sha256": "6d9ed4f86e6eb5364e73783407f322d5500d68ba2a1b0d8da2560760b63e7837"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-drill-down:10.1.0.0-helix2",
+      "file": "classic-extensions-drill-down-10.1.0.0-helix2.pom",
+      "sha256": "d9019c6721e1b3c4ea1981632a699cd529b0977b0143fb03601336827685ad89"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-drill-down:10.1.0.0-helix2",
+      "file": "classic-extensions-drill-down-10.1.0.0-helix2-sources.jar",
+      "sha256": "b8d63c2cfb6fb6a253c8e135f99475951cfefde3daeb3f8c8d9e48109ea3ae42"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-kettle:10.1.0.0-helix2",
+      "file": "classic-extensions-kettle-10.1.0.0-helix2.jar",
+      "sha256": "572007dd18ef67ac8edc584327e56d7b728c260dec53c4d5d0e034ddc01c20f8"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-kettle:10.1.0.0-helix2",
+      "file": "classic-extensions-kettle-10.1.0.0-helix2.pom",
+      "sha256": "84637cd65eacf36a11a10b4c2e1f658c9815b2b7a76af13b00a999cfbdf0b64f"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-kettle:10.1.0.0-helix2",
+      "file": "classic-extensions-kettle-10.1.0.0-helix2-sources.jar",
+      "sha256": "a7244ea19e4029d748ceb74b3327c0912ed490400314edd5ac879a2fdaab6274"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-mondrian:10.1.0.0-helix2",
+      "file": "classic-extensions-mondrian-10.1.0.0-helix2.jar",
+      "sha256": "a87553bb5b9c7816e959e4b616d78f4edb457055d016736e678a21c33b6a7866"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-mondrian:10.1.0.0-helix2",
+      "file": "classic-extensions-mondrian-10.1.0.0-helix2.pom",
+      "sha256": "3eb32493d14d2b4b579bb2b8bc6d326e2d3f24d120951f3e1f0511c11705f959"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-mondrian:10.1.0.0-helix2",
+      "file": "classic-extensions-mondrian-10.1.0.0-helix2-sources.jar",
+      "sha256": "4033f330761916376cf7ec0282ed21952c6bff5c839c45cfcbba5f253b9117f0"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-olap4j:10.1.0.0-helix2",
+      "file": "classic-extensions-olap4j-10.1.0.0-helix2.jar",
+      "sha256": "aea70296764f649647329e763343da4f53a29b2960af915babe1741a7b4fb201"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-olap4j:10.1.0.0-helix2",
+      "file": "classic-extensions-olap4j-10.1.0.0-helix2.pom",
+      "sha256": "0377304b318a98577341847f6495fd7fcd7c11d3fc1fc60d76b9707eb8a4f81d"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-olap4j:10.1.0.0-helix2",
+      "file": "classic-extensions-olap4j-10.1.0.0-helix2-sources.jar",
+      "sha256": "32f62fa09fa164c9a403d6453133879f5eec84bdf61d572a2f2c67a81122362c"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-pmd:10.1.0.0-helix2",
+      "file": "classic-extensions-pmd-10.1.0.0-helix2.jar",
+      "sha256": "8f91031b372a13b888e74c6e983529be6c4e165b08b00c3e107f6f0f6370180e"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-pmd:10.1.0.0-helix2",
+      "file": "classic-extensions-pmd-10.1.0.0-helix2.pom",
+      "sha256": "2c9332b46ef616cfbb6ab3a338de152ef155bbd726397b764f2222e2177f3eeb"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-pmd:10.1.0.0-helix2",
+      "file": "classic-extensions-pmd-10.1.0.0-helix2-sources.jar",
+      "sha256": "ae343320ceca4dd3de642ec718dcede9ccfeb0027eb3b5b8d7a8751ceb7dc1cb"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-reportdesigner-parser:10.1.0.0-helix2",
+      "file": "classic-extensions-reportdesigner-parser-10.1.0.0-helix2.jar",
+      "sha256": "520a7af5a95df73c59d2aee7e65503c487c7754d12ca6dbbf1e4f4c4e3e521f1"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-reportdesigner-parser:10.1.0.0-helix2",
+      "file": "classic-extensions-reportdesigner-parser-10.1.0.0-helix2.pom",
+      "sha256": "faa284a5a2ca1f537a3279423e11ac9192d0160a21fae810155433c934023611"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-reportdesigner-parser:10.1.0.0-helix2",
+      "file": "classic-extensions-reportdesigner-parser-10.1.0.0-helix2-sources.jar",
+      "sha256": "59d844f1dbd434a7acc083c32a34b33c8d33214874477a1ab896eed418a64297"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-sampledata:10.1.0.0-helix2",
+      "file": "classic-extensions-sampledata-10.1.0.0-helix2.jar",
+      "sha256": "50b096d6d9f62fc61d70429ca5eda3c59de14d11e739e4f80634e53a7b30e02f"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-sampledata:10.1.0.0-helix2",
+      "file": "classic-extensions-sampledata-10.1.0.0-helix2.pom",
+      "sha256": "c22f4f148873761fd1754eeae7d930f8798bdc2dc866cdadc081e2d6de6fa029"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-sampledata:10.1.0.0-helix2",
+      "file": "classic-extensions-sampledata-10.1.0.0-helix2-sources.jar",
+      "sha256": "5ee9b49d98da15c2d8b11755b4f42edd27215a39dbd64a3b9eb15feb848d6062"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-scripting:10.1.0.0-helix2",
+      "file": "classic-extensions-scripting-10.1.0.0-helix2.jar",
+      "sha256": "d1a7591d6afff1423e7f89ee80d5618d959b4d55714f243f2f9fd6a7be7967ae"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-scripting:10.1.0.0-helix2",
+      "file": "classic-extensions-scripting-10.1.0.0-helix2.pom",
+      "sha256": "7aa27494bfb8c9cca63f455e7c40f5211b86a0f72cdbac28f7ffc05c92d05a22"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-scripting:10.1.0.0-helix2",
+      "file": "classic-extensions-scripting-10.1.0.0-helix2-sources.jar",
+      "sha256": "ce91e04538dcb3e9cba12b0c18faff2b27d423f5963f32946d05b219505ad8dd"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-toc:10.1.0.0-helix2",
+      "file": "classic-extensions-toc-10.1.0.0-helix2.jar",
+      "sha256": "529e442752eb3dbcd0acbe1c96aba5b544058706332c518b013ab9044afe5bba"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-toc:10.1.0.0-helix2",
+      "file": "classic-extensions-toc-10.1.0.0-helix2-sources.jar",
+      "sha256": "09c54fd506180818cbe8cee734ab8cc54e204a6c10843bfd6b45b514677f4559"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-toc:10.1.0.0-helix2",
+      "file": "classic-extensions-toc-10.1.0.0-helix2.pom",
+      "sha256": "4dd9eae440a901f929633d242d92069b4b8f8a25a1355bd4788cb4a44afc5929"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-xpath:10.1.0.0-helix2",
+      "file": "classic-extensions-xpath-10.1.0.0-helix2.jar",
+      "sha256": "814e8bf36c0afcc93fc7adbbff408a85e3f6588416fa32418af03050051fb517"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-xpath:10.1.0.0-helix2",
+      "file": "classic-extensions-xpath-10.1.0.0-helix2-sources.jar",
+      "sha256": "b100d001d885b033dc1e943f4936fe22cc874c6838ae0afa409e2872d55295e3"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:classic-extensions-xpath:10.1.0.0-helix2",
+      "file": "classic-extensions-xpath-10.1.0.0-helix2.pom",
+      "sha256": "ab9d04c77e47c370103cf5ddfbaf6ea3c9e6e2a15c412035607ab56bfb62b238"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:legacy-charts:10.1.0.0-helix2",
+      "file": "legacy-charts-10.1.0.0-helix2.jar",
+      "sha256": "a4764d9d0e407adafed548fea8498003fb6df1d9df0ce27c3c85c69cb84fa950"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:legacy-charts:10.1.0.0-helix2",
+      "file": "legacy-charts-10.1.0.0-helix2.pom",
+      "sha256": "b877abe0a608f5c5d2d8f14d3163d19ffe8115539a0161388e39b0e5bcce50fd"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:legacy-charts:10.1.0.0-helix2",
+      "file": "legacy-charts-10.1.0.0-helix2-sources.jar",
+      "sha256": "f627fb8ed8a240ee223c39022f0f433e017d474e3a2fb78407fb9ff5f69daeb8"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:legacy-functions:10.1.0.0-helix2",
+      "file": "legacy-functions-10.1.0.0-helix2.jar",
+      "sha256": "12ba67c068dc0ff62c8d80d2201d4a14db911ae495d4464a5d704cac044b58a6"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:legacy-functions:10.1.0.0-helix2",
+      "file": "legacy-functions-10.1.0.0-helix2.pom",
+      "sha256": "cffc9e63d0fe196e582fa0fca15b8dabe0fdf09e55e0dd992ff21a1c9dd5dc3c"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:legacy-functions:10.1.0.0-helix2",
+      "file": "legacy-functions-10.1.0.0-helix2-sources.jar",
+      "sha256": "df64653f8cdde4e7d9a7bf619faf91f5b7b2b56082862bd8fd6dfd4e48f9711f"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:reporting-engine:10.1.0.0-helix2",
+      "file": "reporting-engine-10.1.0.0-helix2.pom",
+      "sha256": "8ff7123b948fd017ed99bdcfc0fcd01ef17661388be3338bf8a3288f14585c51"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:wizard-core:10.1.0.0-helix2",
+      "file": "wizard-core-10.1.0.0-helix2.jar",
+      "sha256": "8a855492e92c65d754e6e9d197e0ecc26aaad1841c7436d229d6b11d17a76f8e"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:wizard-core:10.1.0.0-helix2",
+      "file": "wizard-core-10.1.0.0-helix2.pom",
+      "sha256": "4a26b423144eee250562b130eeceffefff29da7ee88ab783bf77e74a03be4cd8"
+    },
+    {
+      "gav": "org.pentaho.reporting.engine:wizard-core:10.1.0.0-helix2",
+      "file": "wizard-core-10.1.0.0-helix2-sources.jar",
+      "sha256": "f0d146e9751eb0209bfac7b7c636f80d93273aa18338c58b1a266a34b99b0b20"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:flute:10.1.0.0-helix2",
+      "file": "flute-10.1.0.0-helix2.jar",
+      "sha256": "e13e693ba335abf8b7b75faf2af07b1f582f8eda47267e7058db93e9d281fea4"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:flute:10.1.0.0-helix2",
+      "file": "flute-10.1.0.0-helix2.pom",
+      "sha256": "55405d1b7f8bf1d55926b8bca40ca3e881227ea93701d0478e94d01206f3b180"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:flute:10.1.0.0-helix2",
+      "file": "flute-10.1.0.0-helix2-sources.jar",
+      "sha256": "9e4f0237e6349efa7a5950467f3011e85edeab497aecb0ecc727391d093cbe35"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libbase:10.1.0.0-helix2",
+      "file": "libbase-10.1.0.0-helix2.jar",
+      "sha256": "89c484f779230eac97ed57e9edd45349294f0ea49c28d1518509875be57065a4"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libbase:10.1.0.0-helix2",
+      "file": "libbase-10.1.0.0-helix2.pom",
+      "sha256": "49836c3f751c931fc9eb2d5b2915e6563cc73ac1970c09a5a5304679402f695e"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libbase:10.1.0.0-helix2",
+      "file": "libbase-10.1.0.0-helix2-sources.jar",
+      "sha256": "349fdf2650a3466f86c9168ae2dfa29a90624044f61998611c7c9af9f76ef6a6"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libcss:10.1.0.0-helix2",
+      "file": "libcss-10.1.0.0-helix2.jar",
+      "sha256": "713ca25fa8d26632d0c1a69a686d72aa550cbce554f98966e7c8993ce05c9b96"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libcss:10.1.0.0-helix2",
+      "file": "libcss-10.1.0.0-helix2.pom",
+      "sha256": "1c1640aa3216ccfb4e28e2c20bca316051411402696956d70cfb91a04b3c2c14"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libcss:10.1.0.0-helix2",
+      "file": "libcss-10.1.0.0-helix2-sources.jar",
+      "sha256": "2f085b21b7d819396b3c58cdd3d68aeb32363378551f7dc7a72b7cadf2b12987"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libdocbundle:10.1.0.0-helix2",
+      "file": "libdocbundle-10.1.0.0-helix2.jar",
+      "sha256": "c42fc00653ee848ec90c91dd7de1693607a2d9ec7ae156f72205772cdc65d8a9"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libdocbundle:10.1.0.0-helix2",
+      "file": "libdocbundle-10.1.0.0-helix2-sources.jar",
+      "sha256": "e86d2346ea4146d2403466aeeeb931f9132f68b829666df92f206765d0d6bbab"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libdocbundle:10.1.0.0-helix2",
+      "file": "libdocbundle-10.1.0.0-helix2.pom",
+      "sha256": "421a1de95b5931bf766fb86ed4b6754ecb586f9927d92e6636c4ada459dd0cea"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libfonts:10.1.0.0-helix2",
+      "file": "libfonts-10.1.0.0-helix2.jar",
+      "sha256": "222234c6d1b05546bf5e5eb0b41a4bec889d24a94cd264fe5866c953b96913f0"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libfonts:10.1.0.0-helix2",
+      "file": "libfonts-10.1.0.0-helix2.pom",
+      "sha256": "617e971b938784acfe01cbc32568cb03cffea9ef077dc97d26783fb6e5fdad0a"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libfonts:10.1.0.0-helix2",
+      "file": "libfonts-10.1.0.0-helix2-sources.jar",
+      "sha256": "6ea937dd76579b10ddc3d3b5d7ce94f1c284b20ef6682cd37ece7b9eaf3122d6"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformat:10.1.0.0-helix2",
+      "file": "libformat-10.1.0.0-helix2.jar",
+      "sha256": "0ddb651a858e6241671fd93cbf174af5ffb33625d3352035c6c4c2ed1c3a5ff7"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformat:10.1.0.0-helix2",
+      "file": "libformat-10.1.0.0-helix2.pom",
+      "sha256": "4a25297ceaf23155d74bf3a1aaf3eaf4065ff2497a7e6569b8e7a4f8f4cce6a0"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformat:10.1.0.0-helix2",
+      "file": "libformat-10.1.0.0-helix2-sources.jar",
+      "sha256": "5296b55f326c7598dfb1807d57a716db02f49987f2559398d8cb8748ac055413"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-helix2",
+      "file": "libformula-10.1.0.0-helix2.jar",
+      "sha256": "bfe2b575847144dd277c3d977525a5878785333907758542750acb9214e36395"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-helix2",
+      "file": "libformula-10.1.0.0-helix2-tests.jar",
+      "sha256": "7927a1821114e3a2ac149c463805dbb3ce845163a94a8134428ee0d88a6dbda0"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-helix2",
+      "file": "libformula-10.1.0.0-helix2-sources.jar",
+      "sha256": "3368e2f2aa864fa97cdadbc7e29d169f472ca8ef0c87ad553fd6050f368bb940"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-helix2",
+      "file": "libformula-10.1.0.0-helix2.pom",
+      "sha256": "8d17602b163eba3b0035eba23b3268bd1f31beede5c63feb8564135e0db907f0"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libloader:10.1.0.0-helix2",
+      "file": "libloader-10.1.0.0-helix2.jar",
+      "sha256": "6223689c1613f2364cf7f3e374d11362f4308e4309b98380635701d981f171b8"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libloader:10.1.0.0-helix2",
+      "file": "libloader-10.1.0.0-helix2-sources.jar",
+      "sha256": "7e6c1b729e010fc609ddab66f3758895d204cd37af4c592bb36f941adaa94b48"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libloader:10.1.0.0-helix2",
+      "file": "libloader-10.1.0.0-helix2.pom",
+      "sha256": "7eb32956a6c9cf321734c813fee7274199dbad02cd8890e0ed576647b9b393ac"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libpixie:10.1.0.0-helix2",
+      "file": "libpixie-10.1.0.0-helix2.jar",
+      "sha256": "383b8d005950d66cb54f1102548979f8bf48a9e9259be1b7e5d722d825f5bc85"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libpixie:10.1.0.0-helix2",
+      "file": "libpixie-10.1.0.0-helix2.pom",
+      "sha256": "77df4d47bcf6ae5c3af3f5d69cdaf2cf946d4f394d6cabf414c2682497c18e36"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libpixie:10.1.0.0-helix2",
+      "file": "libpixie-10.1.0.0-helix2-sources.jar",
+      "sha256": "8fe7e9304e26bd333aac8f727e6dcef8cbcea2bb9d3d17419a7e00d118125c55"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:librepository:10.1.0.0-helix2",
+      "file": "librepository-10.1.0.0-helix2.jar",
+      "sha256": "231a3ba81c9373108410fa92e0717843ddaab7ab207dca3baa11f79393b4555e"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:librepository:10.1.0.0-helix2",
+      "file": "librepository-10.1.0.0-helix2.pom",
+      "sha256": "d463bcf50ceb4735815ff56862d63ef363e66e65570947e547b3b9512e8e47bd"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:librepository:10.1.0.0-helix2",
+      "file": "librepository-10.1.0.0-helix2-sources.jar",
+      "sha256": "ecae6239b0073c9e4c5413e00deb1f14183ce1414e420a3abd22de2a7d057e9e"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libserializer:10.1.0.0-helix2",
+      "file": "libserializer-10.1.0.0-helix2.jar",
+      "sha256": "fb8c5819838bfa38b9175841590f9306eae4cba726fcc91de06658cb5bec2839"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libserializer:10.1.0.0-helix2",
+      "file": "libserializer-10.1.0.0-helix2-sources.jar",
+      "sha256": "9d313bc37d1b9a3a43b48f3f3562e0da334d9d79df1d48df9bd6b7420888b901"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libserializer:10.1.0.0-helix2",
+      "file": "libserializer-10.1.0.0-helix2.pom",
+      "sha256": "18360d7db68b58b33a38560d9c3204090411878af345506720ee4840e587db64"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libsparkline:10.1.0.0-helix2",
+      "file": "libsparkline-10.1.0.0-helix2.jar",
+      "sha256": "d66d787fbb39ad5701198079bcfb9fff8974acb00e23a5e350659b22dba56a4c"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libsparkline:10.1.0.0-helix2",
+      "file": "libsparkline-10.1.0.0-helix2.pom",
+      "sha256": "edbd78a7865d1907a285e5632b14afcb32b0f526a61045300730009a22927d7e"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libsparkline:10.1.0.0-helix2",
+      "file": "libsparkline-10.1.0.0-helix2-sources.jar",
+      "sha256": "468ae0c8cfdad7f0f6328eb53f4c61cc94b00be2f823bcda1cab40703eefd572"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libswing:10.1.0.0-helix2",
+      "file": "libswing-10.1.0.0-helix2.jar",
+      "sha256": "f8502a1949ef7fd3cbc74090cbe0b4b2819a3a9e9df33c78125d2230b4244df3"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libswing:10.1.0.0-helix2",
+      "file": "libswing-10.1.0.0-helix2.pom",
+      "sha256": "1f023ecf69420d9e8215636e1e9a5485812019ea3b0d10b727e6158b5b8e145b"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libswing:10.1.0.0-helix2",
+      "file": "libswing-10.1.0.0-helix2-sources.jar",
+      "sha256": "93571498a9d33e55a19201a46e82f7587e159806cac27ff35a6c5cecafe1b0c7"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libxml:10.1.0.0-helix2",
+      "file": "libxml-10.1.0.0-helix2.jar",
+      "sha256": "e700f0b68ab6caa1a6eb33decd73912f019931a99e678d153fa8a38e71cfbae9"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libxml:10.1.0.0-helix2",
+      "file": "libxml-10.1.0.0-helix2.pom",
+      "sha256": "a15bd1586c312ab369eea46cee519ddc27fb5e9d8be1ff3e5022852437e8f692"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libxml:10.1.0.0-helix2",
+      "file": "libxml-10.1.0.0-helix2-sources.jar",
+      "sha256": "5be08fff3eeeae799f2a7aedd19e01f408cf53f296d0272954648eee7cd6b81c"
+    },
+    {
+      "gav": "org.pentaho.reporting.library:reporting-libraries:10.1.0.0-helix2",
+      "file": "reporting-libraries-10.1.0.0-helix2.pom",
+      "sha256": "ea2ecccfe85749820ac2ea39dfca487d2a69d51fb10ac5421308a8ab879a8a1d"
+    }
+  ],
+  "patch": {
+    "file": "patches/pentaho-reporting.patch",
+    "sha256": "529b5a6cc6bc386bb529e6442c40bb2d0144781ff39fd613f5dd8c7002b98a4c",
+    "why": "In `engine/extensions-kettle/pom.xml` and `engine/extensions-pentaho-metadata/pom.xml`, the test-scope `pentaho-kettle:kettle-core:tests` dependency takes `${pdi.version}` instead of `${project.version}`. Kettle is not part of this build, so under a release version `${project.version}` would name a Kettle version that this source doesn't choose. `${pdi.version}` is how the rest of the pom names Kettle. The sources are unchanged."
+  }
+}
