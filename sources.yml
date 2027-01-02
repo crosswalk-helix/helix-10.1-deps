@@ -146,9 +146,9 @@ sources:
     release_version: "10.1.0.0-helix1"   # fixed version: the platform pins it and checks its checksum (CWBA-1117)
   - name: pentaho-reporting-libraries
     stage: 3   # kettle-engine (3b) needs libformula; the libraries do not need Kettle
-    repository: pentaho/pentaho-reporting
-    ref: "10.1"
-    commit: ac9b5bf04e0093669c67780e53529470f470ebfa
+    repository: rmansoor/pentaho-reporting
+    ref: "helix-10.1"
+    commit: 3229c3f34a400b877c2b3366a0ea66f117ce4ccf
     modules: ":flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:libpixie,:librepository,:libserializer,:libsparkline,:libswing,:libxml"
     jdk: "11"
   # stage 3b: Kettle, the whole of what the platform needs in one build (kettle-core, kettle-engine, the metastore locator
@@ -254,14 +254,14 @@ sources:
   # stage 6: Reporting, then the report wizard
   - name: pentaho-reporting
     stage: 6
-    repository: pentaho/pentaho-reporting
-    ref: "10.1"
-    commit: ac9b5bf04e0093669c67780e53529470f470ebfa
+    repository: rmansoor/pentaho-reporting
+    ref: "helix-10.1"
+    commit: 3229c3f34a400b877c2b3366a0ea66f117ce4ccf
     modules: ":classic-core,:classic-extensions,:classic-extensions-cda,:classic-extensions-drill-down,:classic-extensions-kettle,:classic-extensions-mondrian,:classic-extensions-olap4j,:classic-extensions-pmd,:classic-extensions-reportdesigner-parser,:classic-extensions-sampledata,:classic-extensions-scripting,:classic-extensions-toc,:classic-extensions-xpath,:legacy-charts,:legacy-functions,:wizard-core,:flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:librepository,:libserializer,:libswing,:libxml"
     jdk: "11"
     # The release build also builds the reporting libraries the platform uses (listed above), so they come out under the
     # same version. pentaho-reporting-libraries (stage 3) stays a SNAPSHOT build for Kettle; the two never share a version.
-    release_version: "10.1.0.0-helix1"
+    release_version: "10.1.0.0-helix2"
   - name: pentaho-reportwizard-core
     stage: 7
     repository: pentaho/pentaho-reportwizard-core

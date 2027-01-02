@@ -238,8 +238,8 @@
     },
     {
       "name": "pentaho-reporting-libraries",
-      "repository": "pentaho/pentaho-reporting",
-      "commit": "ac9b5bf04e0093669c67780e53529470f470ebfa",
+      "repository": "rmansoor/pentaho-reporting",
+      "commit": "3229c3f34a400b877c2b3366a0ea66f117ce4ccf",
       "modules": ":flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:libpixie,:librepository,:libserializer,:libsparkline,:libswing,:libxml",
       "jdk": "11",
       "properties": "",
@@ -405,8 +405,8 @@
     },
     {
       "name": "pentaho-reporting",
-      "repository": "pentaho/pentaho-reporting",
-      "commit": "ac9b5bf04e0093669c67780e53529470f470ebfa",
+      "repository": "rmansoor/pentaho-reporting",
+      "commit": "3229c3f34a400b877c2b3366a0ea66f117ce4ccf",
       "modules": ":classic-core,:classic-extensions,:classic-extensions-cda,:classic-extensions-drill-down,:classic-extensions-kettle,:classic-extensions-mondrian,:classic-extensions-olap4j,:classic-extensions-pmd,:classic-extensions-reportdesigner-parser,:classic-extensions-sampledata,:classic-extensions-scripting,:classic-extensions-toc,:classic-extensions-xpath,:legacy-charts,:legacy-functions,:wizard-core,:flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:librepository,:libserializer,:libswing,:libxml",
       "jdk": "11",
       "properties": "",
@@ -414,7 +414,7 @@
       "version": {
         "from": "helix",
         "base": "10.1.0.0",
-        "n": 1
+        "n": 2
       }
     },
     {
