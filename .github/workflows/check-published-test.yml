@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2027 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Self-test of scripts/check-published.py, the registry check of the build workflow (no network, no registry access).
+name: check-published self-test
+on:
+  pull_request:
+    paths: ["scripts/check-published.py", "scripts/test-check-published.sh", ".github/workflows/check-published-test.yml", ".github/workflows/build.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-check-published.sh

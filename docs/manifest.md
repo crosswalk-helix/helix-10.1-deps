@@ -40,5 +40,6 @@ Each build of one upstream repository writes `manifest-<name>.json`. It is uploa
 Rules:
 - `build.release_version` is the fixed version a source is published under (CWBA-1117), or null for a SNAPSHOT build. A published release version never changes: a new build gets a new version.
 - `artifacts` lists every file the build deployed: jars, poms and test-jars, each with its sha256.
+- The manifest is the record the build's registry check (`scripts/check-published.py before`) compares the registry with: a row whose files are all in the registry with these sha256 values is up to date and is not built again.
 - `checks` must all be in the allowed state, or nothing is deployed and the run fails.
 - Third-party jars published from pdi-build's committed folder use the same format. In that case `source.repository` is pdi-build, `source.commit` is pdi-build's commit, and each artifact also has a `licence` with the file that shows it.
