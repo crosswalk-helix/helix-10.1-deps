@@ -15,6 +15,11 @@ on:
       rows:
         description: "Space-separated sources.yml rows to build, with their SNAPSHOT dependents, in stage order"
         required: true
+      tag:
+        description: "Tag the run registry-YYYYMMDD-N (docs/tags.md). Leave off until the user's policy yes is on CWBA-1325"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -191,3 +196,20 @@ jobs:
     with:
       stage: "9"
       names: ${{ fromJson(needs.detect.outputs.plan)['9'] }}
+
+  # Run tag (docs/tags.md): off by default. By hand with the tag input, or on pushes when the repository variable
+  # REGISTRY_TAG_RUNS is "on". Both wait for the user's one-time policy yes (CWBA-1325).
+  tag:
+    needs: [detect, stage-0, stage-1, stage-2, stage-2b, stage-3, stage-3b, stage-4, stage-5, stage-6, stage-7, stage-8, stage-9]
+    if: ${{ !cancelled() && !failure() && needs.detect.outputs.any == 'true' && github.ref == 'refs/heads/main' && (inputs.tag == true || vars.REGISTRY_TAG_RUNS == 'on') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: registry-tags
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash scripts/tag-run.sh "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
