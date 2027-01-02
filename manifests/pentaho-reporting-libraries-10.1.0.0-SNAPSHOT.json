@@ -1,0 +1,253 @@
+{
+  "format": 1,
+  "name": "pentaho-reporting-libraries",
+  "source": {
+    "repository": "https://github.com/rmansoor/pentaho-reporting",
+    "ref": "helix-10.1",
+    "commit": "3229c3f34a400b877c2b3366a0ea66f117ce4ccf",
+    "tag": null,
+    "licence_file": "LICENSE.txt",
+    "licence": "LGPL-2.1",
+    "licence_sha256": "00e5db3459f9a3c8a785ae7c1190aca9beb7d8be65f14501cde3bf8606ac004b"
+  },
+  "checks": {
+    "licence_allowed": true,
+    "bsl_text_in_history": false,
+    "bsl_text_in_tree": false
+  },
+  "exceptions": [],
+  "build": {
+    "workflow_run": "https://github.com/crosswalk-helix/helix-10.1-deps/actions/runs/53315960910",
+    "jdk": "11",
+    "maven_args": ":flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:libpixie,:librepository,:libserializer,:libsparkline,:libswing,:libxml",
+    "release_version": null,
+    "started": "2027-01-02T15:29:17Z"
+  },
+  "artifacts": [
+    {
+      "gav": "org.pentaho.reporting:pentaho-reporting:10.1.0.0-SNAPSHOT",
+      "file": "pentaho-reporting-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:reporting-libraries:10.1.0.0-SNAPSHOT",
+      "file": "reporting-libraries-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libbase:10.1.0.0-SNAPSHOT",
+      "file": "libbase-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libbase:10.1.0.0-SNAPSHOT",
+      "file": "libbase-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libbase:10.1.0.0-SNAPSHOT",
+      "file": "libbase-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libpixie:10.1.0.0-SNAPSHOT",
+      "file": "libpixie-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libpixie:10.1.0.0-SNAPSHOT",
+      "file": "libpixie-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libpixie:10.1.0.0-SNAPSHOT",
+      "file": "libpixie-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libloader:10.1.0.0-SNAPSHOT",
+      "file": "libloader-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libloader:10.1.0.0-SNAPSHOT",
+      "file": "libloader-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libloader:10.1.0.0-SNAPSHOT",
+      "file": "libloader-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libxml:10.1.0.0-SNAPSHOT",
+      "file": "libxml-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libxml:10.1.0.0-SNAPSHOT",
+      "file": "libxml-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libxml:10.1.0.0-SNAPSHOT",
+      "file": "libxml-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:flute:10.1.0.0-SNAPSHOT",
+      "file": "flute-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:flute:10.1.0.0-SNAPSHOT",
+      "file": "flute-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:flute:10.1.0.0-SNAPSHOT",
+      "file": "flute-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libfonts:10.1.0.0-SNAPSHOT",
+      "file": "libfonts-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libfonts:10.1.0.0-SNAPSHOT",
+      "file": "libfonts-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libfonts:10.1.0.0-SNAPSHOT",
+      "file": "libfonts-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libcss:10.1.0.0-SNAPSHOT",
+      "file": "libcss-10.1.0.0-20270102.152230-2.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libcss:10.1.0.0-SNAPSHOT",
+      "file": "libcss-10.1.0.0-20270102.152230-2.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libcss:10.1.0.0-SNAPSHOT",
+      "file": "libcss-10.1.0.0-20270102.152230-2-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:librepository:10.1.0.0-SNAPSHOT",
+      "file": "librepository-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:librepository:10.1.0.0-SNAPSHOT",
+      "file": "librepository-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:librepository:10.1.0.0-SNAPSHOT",
+      "file": "librepository-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libdocbundle:10.1.0.0-SNAPSHOT",
+      "file": "libdocbundle-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libdocbundle:10.1.0.0-SNAPSHOT",
+      "file": "libdocbundle-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libdocbundle:10.1.0.0-SNAPSHOT",
+      "file": "libdocbundle-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-SNAPSHOT",
+      "file": "libformula-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-SNAPSHOT",
+      "file": "libformula-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-SNAPSHOT",
+      "file": "libformula-10.1.0.0-20270102.152230-8-tests.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformula:10.1.0.0-SNAPSHOT",
+      "file": "libformula-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libswing:10.1.0.0-SNAPSHOT",
+      "file": "libswing-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libswing:10.1.0.0-SNAPSHOT",
+      "file": "libswing-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libswing:10.1.0.0-SNAPSHOT",
+      "file": "libswing-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformat:10.1.0.0-SNAPSHOT",
+      "file": "libformat-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformat:10.1.0.0-SNAPSHOT",
+      "file": "libformat-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libformat:10.1.0.0-SNAPSHOT",
+      "file": "libformat-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libsparkline:10.1.0.0-SNAPSHOT",
+      "file": "libsparkline-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libsparkline:10.1.0.0-SNAPSHOT",
+      "file": "libsparkline-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libsparkline:10.1.0.0-SNAPSHOT",
+      "file": "libsparkline-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libserializer:10.1.0.0-SNAPSHOT",
+      "file": "libserializer-10.1.0.0-20270102.152230-8.jar",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libserializer:10.1.0.0-SNAPSHOT",
+      "file": "libserializer-10.1.0.0-20270102.152230-8.pom",
+      "sha256": null
+    },
+    {
+      "gav": "org.pentaho.reporting.library:libserializer:10.1.0.0-SNAPSHOT",
+      "file": "libserializer-10.1.0.0-20270102.152230-8-sources.jar",
+      "sha256": null
+    }
+  ]
+}
