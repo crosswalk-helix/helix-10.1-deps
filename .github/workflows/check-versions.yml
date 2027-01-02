@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2027 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# versions.lock and sources.yml agree: every version comes from the lock or ours/<name>/VERSION, not from typing (CWBA-1322).
+name: check versions
+on:
+  pull_request:
+    paths: ["sources.yml", "versions.lock", "patches/**", "ours/**", "scripts/versions.py", "scripts/test-versions.sh", ".github/workflows/check-versions.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/versions.py check
+      - run: python3 scripts/versions.py list >> "$GITHUB_STEP_SUMMARY"
+      - run: bash scripts/test-versions.sh

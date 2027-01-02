@@ -1,0 +1,502 @@
+{
+  "format": 1,
+  "rows": [
+    {
+      "name": "build-helper-maven-plugin",
+      "repository": "pentaho/build-helper-maven-plugin",
+      "commit": "8eff52e38fb03b4dae54cce8bbe42d464b14bb3b",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "upstream",
+        "value": "3.1.0-pentaho"
+      }
+    },
+    {
+      "name": "maven-parent-poms",
+      "repository": "pentaho/maven-parent-poms",
+      "commit": "3614095804ac338a70d53bcca99105d4239946a4",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "99675c85b18766e1d28a6a2ab4a80be12c43e4f8c4f52a92b24f2be52913ca10",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "maven-parent-poms-9.5",
+      "repository": "pentaho/maven-parent-poms",
+      "commit": "60a23f2ef65343277843297b39fc85d139ced570",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "99675c85b18766e1d28a6a2ab4a80be12c43e4f8c4f52a92b24f2be52913ca10",
+      "version": {
+        "from": "upstream",
+        "value": "9.5.0.0-240"
+      }
+    },
+    {
+      "name": "oak-shaded-guava",
+      "repository": "ours",
+      "commit": "",
+      "modules": "",
+      "jdk": "17",
+      "properties": "",
+      "patch_sha256": null,
+      "ours_sha256": "c7530f54cfa1be046e568cf47b7170c96e654e6ca51d5e99740e2d5103032b4a",
+      "version": {
+        "from": "ours",
+        "recorded": "2.8.0"
+      }
+    },
+    {
+      "name": "nbmdr-compile-stub",
+      "repository": "ours",
+      "commit": "",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "ours_sha256": "25a40c9e510c21c0028d27172cb15146da9e4b53ab1fc8f4b67ee5b01b2baecd",
+      "version": {
+        "from": "ours",
+        "recorded": "1.0.0"
+      }
+    },
+    {
+      "name": "jsendnsca",
+      "repository": "jsendnsca/jsendnsca",
+      "commit": "ff85eb044b55e337a01d480e29ec3ae3308b8663",
+      "modules": "",
+      "jdk": "8",
+      "properties": "",
+      "patch_sha256": "9857e802b2e83f9cf3aac889bad76268fff5e2a31b34f880104a45f0441a811f",
+      "version": {
+        "from": "upstream",
+        "value": "2.0.1"
+      }
+    },
+    {
+      "name": "pentaho-registry",
+      "repository": "pentaho/pentaho-registry",
+      "commit": "99e2e5f20c0dff799ba5ab01d1906b6b016d39ce",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-platform-api-10.1",
+      "repository": "pentaho/pentaho-platform",
+      "commit": "4161c8117ff3a01b5a64be66f9869bed36f1a0f0",
+      "modules": ":pentaho-platform-api",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "c9e91acfa79bc1e31f7953a5901579b35464732af7f8f789a9c8daff61ef95b8",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "encryption-support",
+      "repository": "ours",
+      "commit": "",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "ours_sha256": "2a9dc9ac834bb186f0a66e25db8a786c5c2f943e14c193aad3d837391b3b9572",
+      "version": {
+        "from": "ours",
+        "recorded": "10.1.0.0-helix1"
+      }
+    },
+    {
+      "name": "pentaho-actionsequence-dom",
+      "repository": "pentaho/pentaho-actionsequence-dom",
+      "commit": "cc1ffc7dc804275355103269d9472b91da446573",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-commons-database",
+      "repository": "pentaho/pentaho-commons-database",
+      "commit": "21712945c3258eb8f0f6a54ff517d32f6bebeb18",
+      "modules": ":commons-database-model",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-commons-xul",
+      "repository": "pentaho/pentaho-commons-xul",
+      "commit": "a1590614678791dbd7fbafe5f4adcbf2fdc466f3",
+      "modules": ":commons-xul-core,:commons-xul-html",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-commons-xul-swing",
+      "repository": "pentaho/pentaho-commons-xul",
+      "commit": "a1590614678791dbd7fbafe5f4adcbf2fdc466f3",
+      "modules": ":commons-xul-swing",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "7c23f943eb1d54d3f831c8f1b05e17a6d2b1e1a98ce7899118f8845d1c1119e5",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-commons-xul-swt",
+      "repository": "pentaho/pentaho-commons-xul",
+      "commit": "a1590614678791dbd7fbafe5f4adcbf2fdc466f3",
+      "modules": ":commons-xul-swt",
+      "jdk": "17",
+      "properties": "",
+      "patch_sha256": "539ba8d3bf16718422c0e79aff400ad31332651c6de96aae02f42e6f3c8294be",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 2
+      }
+    },
+    {
+      "name": "metastore",
+      "repository": "pentaho/metastore",
+      "commit": "4a32d717b34c51822725a788d6c9c021b980887d",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-commons-json",
+      "repository": "pentaho/pentaho-commons-json",
+      "commit": "0d6f90380a20b39a8276ad37c27bee08552bd97e",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "mondrian",
+      "repository": "pentaho/mondrian",
+      "commit": "4ca46123f10ebb97a3faf9e50fc15dcc18468eb8",
+      "modules": ":mondrian",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-reporting-libraries",
+      "repository": "pentaho/pentaho-reporting",
+      "commit": "ac9b5bf04e0093669c67780e53529470f470ebfa",
+      "modules": ":flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:libpixie,:librepository,:libserializer,:libsparkline,:libswing,:libxml",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "upstream",
+        "value": "10.1.0.0-SNAPSHOT"
+      }
+    },
+    {
+      "name": "pentaho-kettle-engine",
+      "repository": "pentaho/pentaho-kettle",
+      "commit": "6cc4bf72ac8e24b009f30a6c63424bb23e8e08f8",
+      "modules": ":kettle-engine,:pentaho-metastore-locator-api",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "66d21a9ae2a88a1fe8e32ca7d835c307afb2b79e37e23fb0968273ece879aa0e",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 2
+      }
+    },
+    {
+      "name": "pentaho-connections",
+      "repository": "pentaho/pentaho-connections",
+      "commit": "723263e5291b50c475b2d828cd526412242eff6c",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-mongo-utils",
+      "repository": "pentaho/pentaho-mongo-utils",
+      "commit": "d61ff8b8d30f02c6b425cab85a67368947767600",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-application-launcher",
+      "repository": "pentaho/pentaho-application-launcher",
+      "commit": "81a7b0a14c3499842167ab4d1a56f3690996bdf5",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-vfs-browser",
+      "repository": "pentaho/apache-vfs-browser",
+      "commit": "48a42bd4b22e7a672f0ac647bddb84481ad896c0",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-osgi-bundles",
+      "repository": "pentaho/pentaho-osgi-bundles",
+      "commit": "2459e67d5570eb1ee056bec5dd66130fab7bd4b1",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "d33a6ed11fa753d82b877875f30136e7fbd19782aad7934cbd1f0c3f18d884e9",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-metadata",
+      "repository": "pentaho/pentaho-metadata",
+      "commit": "2f0cd1998f5f19b35183a185abb051baf0b8a87c",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "e497df06d49a6ffd8a48a6d6e44a30adf0276d7a647db8fac9d3888a0774fc27",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-metaverse",
+      "repository": "pentaho/pentaho-metaverse",
+      "commit": "77c22b424d1d6fda5c29b1e9a81f57bd20abe36f",
+      "modules": ":pentaho-metaverse-api",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "286f642d83209e3a3fff611588e4805f6b195c93909dbfb1977ea925c2ba7eac",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 2
+      }
+    },
+    {
+      "name": "pentaho-metaverse-core",
+      "repository": "pentaho/pentaho-metaverse",
+      "commit": "77c22b424d1d6fda5c29b1e9a81f57bd20abe36f",
+      "modules": ":pentaho-metaverse-core",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "f2a4cc9ed8121a4d97ffe83d1703304f9e1435f670267d48504796a6473a8665",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 2
+      }
+    },
+    {
+      "name": "pentaho-metaverse-plugin",
+      "repository": "pentaho/pentaho-metaverse",
+      "commit": "77c22b424d1d6fda5c29b1e9a81f57bd20abe36f",
+      "modules": ":metaverse-plugin",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "fea0eecbfd3d34f8f20b0cdf2271ac100a8458b05e97823b04f23b460ea234c3",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 2
+      }
+    },
+    {
+      "name": "pentaho-chartbeans",
+      "repository": "pentaho/pentaho-chartbeans",
+      "commit": "852c59c2f18ce44cad33869889d54a1d9ee19bcb",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "91f32346cb0ff2c9bc7a9c35e4c32e179904b5f2853e689a90b509ee002e160a",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-reporting",
+      "repository": "pentaho/pentaho-reporting",
+      "commit": "ac9b5bf04e0093669c67780e53529470f470ebfa",
+      "modules": ":classic-core,:classic-extensions,:classic-extensions-cda,:classic-extensions-drill-down,:classic-extensions-kettle,:classic-extensions-mondrian,:classic-extensions-olap4j,:classic-extensions-pmd,:classic-extensions-reportdesigner-parser,:classic-extensions-sampledata,:classic-extensions-scripting,:classic-extensions-toc,:classic-extensions-xpath,:legacy-charts,:legacy-functions,:wizard-core,:flute,:libbase,:libcss,:libdocbundle,:libfonts,:libformat,:libformula,:libloader,:librepository,:libserializer,:libswing,:libxml",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": "529b5a6cc6bc386bb529e6442c40bb2d0144781ff39fd613f5dd8c7002b98a4c",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "pentaho-reportwizard-core",
+      "repository": "pentaho/pentaho-reportwizard-core",
+      "commit": "6756416e6672bdccf3a16ed0cb88917033cf4957",
+      "modules": "",
+      "jdk": "11",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    },
+    {
+      "name": "helix-plugin-core",
+      "repository": "rmansoor/helix-plugin-core",
+      "commit": "8303f443f62e39a9e6ddbd5c5e8dd438c6b0e619",
+      "modules": ":helix-plugin-core",
+      "jdk": "17",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "upstream",
+        "value": "0.4.0"
+      }
+    },
+    {
+      "name": "helix-plugins-cli",
+      "repository": "rmansoor/helix-plugin-core",
+      "commit": "8303f443f62e39a9e6ddbd5c5e8dd438c6b0e619",
+      "modules": ":helix-plugins-cli",
+      "jdk": "17",
+      "properties": "",
+      "patch_sha256": "b70e0454a9469f2d3dee81e1beb8fe6ac526505bdcf288304318dbcdfe8b2439",
+      "version": {
+        "from": "upstream",
+        "value": "0.4.0"
+      }
+    },
+    {
+      "name": "vfs-core",
+      "repository": "rmansoor/vfs",
+      "commit": "4a77e3b9cb8d509dd5be23d4cfe946809eb7cc5a",
+      "modules": ":vfs-core",
+      "jdk": "17",
+      "properties": "",
+      "patch_sha256": null,
+      "version": {
+        "from": "upstream",
+        "value": "0.1.0"
+      }
+    },
+    {
+      "name": "pentaho-platform-helix-10.1",
+      "repository": "rmansoor/pentaho-platform",
+      "commit": "c5c94efd33a599b4f317877e01ab8dd649f2defb",
+      "modules": ":pentaho-platform-api,:pentaho-platform-core,:pentaho-platform-repository,:pentaho-platform-extensions,:helix-security-web",
+      "jdk": "17",
+      "properties": "helix.ci",
+      "patch_sha256": null,
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 3
+      }
+    },
+    {
+      "name": "pentaho-modeler",
+      "repository": "pentaho/modeler",
+      "commit": "cee0fd3197f9aa1261c8dbb3575bd9929d10bcea",
+      "modules": ":pentaho-modeler",
+      "jdk": "17",
+      "properties": "helix.ci",
+      "patch_sha256": "b8eca9347c6f9e0c80e49a52dbfb4f6435901836e2bd96e8b8b23e31f6290b5d",
+      "version": {
+        "from": "helix",
+        "base": "10.1.0.0",
+        "n": 1
+      }
+    }
+  ]
+}
