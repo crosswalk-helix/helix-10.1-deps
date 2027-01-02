@@ -95,7 +95,22 @@ jobs:
             echo "applied $p sha256=$(sha256sum "$p" | cut -d' ' -f1)" | tee patch.txt
           fi
 
+      - name: Ask the registry before the build
+        # No version here may be a version crosswalk-data/pdi-build publishes for the same artifact id, and a release
+        # version already published with the sha256 its manifest records is up to date: the row stops here, green.
+        id: before
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ matrix.release_version }}
+        run: |
+          python3 scripts/check-pdi-build-collisions.py
+          if [ -n "$VERSION" ]; then
+            python3 scripts/check-published.py before "${{ matrix.name }}" "$VERSION" | tee before.txt
+            echo "state=$(tail -1 before.txt)" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-java@v4
+        if: steps.before.outputs.state != 'up-to-date'
         with:
           distribution: temurin
           java-version: ${{ matrix.jdk }}
@@ -105,7 +120,7 @@ jobs:
         # versions:set changes only this repository's own reactor (the root pom's version, and each module's parent
         # reference and version); external parent poms keep their versions. GitHub Packages refuses a second upload of
         # a release version, so a published version never changes: a new build is a new version, chosen on purpose.
-        if: matrix.release_version
+        if: matrix.release_version && steps.before.outputs.state != 'up-to-date'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -117,6 +132,7 @@ jobs:
           git -C src diff --stat | tee release-version.txt
 
       - name: Build and deploy
+        if: steps.before.outputs.state != 'up-to-date'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MODULES: ${{ matrix.modules }}
@@ -131,18 +147,34 @@ jobs:
             [[ "$p" =~ ^[A-Za-z0-9._-]+(=[A-Za-z0-9._,:-]*)?$ ]] || { echo "::error::bad property '$p' in sources.yml"; exit 2; }
             args+=("-D$p")
           done
-          # A release version can be uploaded only once, so a partly published reactor could never be finished. With a
-          # release_version the reactor uploads at the end, after every module has built. That takes deploy plugin 3.x:
-          # 2.8.x keeps the deferred list per plugin classloader, and in a reactor whose modules load the plugin in
-          # different classloaders (Kettle) the last module never sees the list, so nothing is uploaded.
-          goals=(deploy)
-          if [ -n "${{ matrix.release_version }}" ]; then
-            goals=(install org.apache.maven.plugins:maven-deploy-plugin:3.1.2:deploy); args+=(-DdeployAtEnd=true)
+          url=https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps
+          if [ -z "${{ matrix.release_version }}" ]; then
+            # a SNAPSHOT is replaced by design: the reactor deploys as it builds
+            mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" \
+              -DaltDeploymentRepository=helix-10.1-deps::default::$url deploy 2>&1 | tee maven.log
+            test "${PIPESTATUS[0]}" -eq 0
+            exit 0
           fi
-          mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" \
-            -DaltDeploymentRepository=helix-10.1-deps::default::https://maven.pkg.github.com/crosswalk-helix/helix-10.1-deps \
-            "${goals[@]}" 2>&1 | tee maven.log
+          # A release version is uploaded once and never changes. The whole reactor is built and installed first, so a
+          # failed module uploads nothing. Then the registry is asked per artifact (scripts/check-published.py plan):
+          # an artifact that is not there is uploaded, one already there with the same sha256 is up to date, and one
+          # there with other content fails the row if the row names it, or is left as published when it was only
+          # built as a dependency of a named module (-am) and another row owns it.
+          mvn -B -s .github/ci/settings.xml -f src/pom.xml "${args[@]}" install 2>&1 | tee maven.log
           test "${PIPESTATUS[0]}" -eq 0
+          python3 scripts/check-published.py plan "${{ matrix.name }}" "${{ matrix.release_version }}" \
+            maven.log "$HOME/.m2/repository" upload.tsv
+          while IFS=$'\t' read -r pom file files classifiers types; do
+            # deploy-file refuses files inside the local repository, so it uploads copies
+            rm -rf upload && mkdir upload
+            for f in "$pom" "$file" ${files//,/ }; do cp "$f" upload/; done
+            at() { local out=() f; for f in ${1//,/ }; do out+=("upload/$(basename "$f")"); done; (IFS=,; echo "${out[*]}"); }
+            extra=()
+            if [ -n "$files" ]; then extra=(-Dfiles="$(at "$files")" -Dclassifiers="$classifiers" -Dtypes="$types"); fi
+            mvn -B -s .github/ci/settings.xml org.apache.maven.plugins:maven-deploy-plugin:3.1.2:deploy-file \
+              -DrepositoryId=helix-10.1-deps -Durl="$url" -DpomFile="$(at "$pom")" -Dfile="$(at "$file")" "${extra[@]}" 2>&1 | tee -a maven.log
+            test "${PIPESTATUS[0]}" -eq 0
+          done < upload.tsv
 
       - name: Manifest
         if: always()
@@ -155,8 +187,12 @@ jobs:
           fi
 
       - name: Mark the build as deployed
-        # the manifest job below records only builds that got this far
-        run: touch built.ok
+        # the manifest job below records only builds that got this far (an up-to-date row recorded its manifest before)
+        if: steps.before.outputs.state != 'up-to-date'
+        run: |
+          # a release row whose artifacts were all up to date uploaded nothing and has nothing to record
+          if [ -f upload.tsv ] && [ ! -s upload.tsv ]; then echo "nothing uploaded"; exit 0; fi
+          touch built.ok
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -168,6 +204,8 @@ jobs:
             checks.json
             patch.txt
             release-version.txt
+            before.txt
+            upload.tsv
           if-no-files-found: ignore
           retention-days: 90
 
