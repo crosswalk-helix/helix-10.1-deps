@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2027 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Self-test of scripts/notify-platform.py on made-up manifests (no token, no network, nothing is sent).
+name: notify-platform self-test
+on:
+  pull_request:
+    paths: ["scripts/notify-platform.py", "scripts/test-notify-platform.sh", ".github/workflows/notify-platform-test.yml", ".github/workflows/build.yml", ".github/workflows/chain.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-notify-platform.sh
