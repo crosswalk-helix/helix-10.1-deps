@@ -56,6 +56,9 @@ edit sources.yml "commit: 0d6f90380a20b39a8276ad37c27bee08552bd97e" "commit: 222
 echo "# x" >> "$r/patches/pentaho-platform-helix-10.1.patch" 2>/dev/null || true; commit
 expect "2:pentaho-commons-json 3:pentaho-reporting-libraries 8:pentaho-platform-helix-10.1" diff "$base" HEAD
 grep -q 'pentaho-modeler .*release version (not rebuilt)' "$t/why"
+# the metaverse rows changed in one push build in three stages, one after the other, never side by side
+fresh; for f in pentaho-metaverse pentaho-metaverse-core pentaho-metaverse-plugin; do echo "# x" >> "$r/patches/$f.patch"; done; commit
+expect "4:pentaho-metaverse 4b:pentaho-metaverse-core 4c:pentaho-metaverse-plugin" diff "$base" HEAD
 # the manual path: named rows, with their dependents
 fresh; expect "3:nbmdr-compile-stub" rows "nbmdr-compile-stub"
 grep -q 'pentaho-metadata .*not rebuilt' "$t/why"
@@ -75,9 +78,13 @@ chain = open(f'{here}/.github/workflows/chain.yml').read()
 jobs = re.findall(r'^  stage-(\S+):\n    needs: \[([^\]]*)\]', chain, re.M)
 assert [j for j, _ in jobs] == stages, (jobs, stages)
 for i, (s, needs) in enumerate(jobs):
-    want = ['detect'] + ([f'stage-{stages[i-1]}'] if i else [])
+    want = ['detect', 'approve'] + ([f'stage-{stages[i-1]}'] if i else [])
     assert [n.strip() for n in needs.split(',')] == want, (s, needs)
     assert f"stage: \"{s}\"" in chain and f"plan)['{s}']" in chain, s
+# the publish gate: one job in the release environment, and every stage waits for its success
+assert re.search(r'^  approve:\n    needs: detect\n(?:    .*\n)*?    environment: release\n', chain, re.M), 'no approve job in release'
+assert chain.count("needs.approve.result == 'success'") == len(stages)
+assert chain.count('environment:') == 1
 build = open(f'{here}/.github/workflows/build.yml').read()
 assert 'workflow_dispatch:' in build and 'only:' in build and 'workflow_call:' in build
 PY

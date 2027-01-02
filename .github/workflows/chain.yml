@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: 2027 CrossWalk Data
 # SPDX-License-Identifier: Apache-2.0
-# The build chain (CWBA-1324): a push to main that changes sources.yml, versions.lock, patches/ or ours/ builds the rows
-# it changed and their SNAPSHOT dependents (scripts/detect-changes.py), stage after stage, through build.yml. Nobody
-# dispatches stage N+1 by hand. A failed stage stops the later ones. Started by hand, it builds the rows named in
+# The build chain (CWBA-1324): a push to main that changes sources.yml, versions.lock, patches/ or ours/ plans the rows
+# it changed and their SNAPSHOT dependents (scripts/detect-changes.py), then builds them stage after stage, through
+# build.yml. Nobody dispatches stage N+1 by hand. A failed stage stops the later ones. Merging does not publish by
+# itself: the plan runs and shows what would build, and the stages wait for a person to approve the run in the
+# `release` environment (required reviewer). Rejecting it, or letting it time out, publishes nothing. Started by hand, it builds the rows named in
 # `rows` the same way. build.yml's own stage/only inputs stay the manual override for one stage.
 name: build chain
 
@@ -53,10 +55,19 @@ jobs:
           { echo '### Build plan'; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cat plan.txt
 
+  # The publish gate: one approval per chain run, in the release environment, before any stage uploads.
+  approve:
+    needs: detect
+    if: ${{ needs.detect.outputs.any == 'true' }}
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - run: echo "publish approved for this chain run; the plan is in the detect job's summary"
+
   stage-0:
-    needs: [detect]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['0'] != '' }}
+    needs: [detect, approve]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['0'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -66,9 +77,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['0'] }}
 
   stage-1:
-    needs: [detect, stage-0]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['1'] != '' }}
+    needs: [detect, approve, stage-0]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['1'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -78,9 +89,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['1'] }}
 
   stage-2:
-    needs: [detect, stage-1]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['2'] != '' }}
+    needs: [detect, approve, stage-1]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['2'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -90,9 +101,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['2'] }}
 
   stage-2b:
-    needs: [detect, stage-2]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['2b'] != '' }}
+    needs: [detect, approve, stage-2]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['2b'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -102,9 +113,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['2b'] }}
 
   stage-3:
-    needs: [detect, stage-2b]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['3'] != '' }}
+    needs: [detect, approve, stage-2b]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['3'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -114,9 +125,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['3'] }}
 
   stage-3b:
-    needs: [detect, stage-3]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['3b'] != '' }}
+    needs: [detect, approve, stage-3]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['3b'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -126,9 +137,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['3b'] }}
 
   stage-4:
-    needs: [detect, stage-3b]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['4'] != '' }}
+    needs: [detect, approve, stage-3b]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['4'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -137,10 +148,34 @@ jobs:
       stage: "4"
       names: ${{ fromJson(needs.detect.outputs.plan)['4'] }}
 
+  stage-4b:
+    needs: [detect, approve, stage-4]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['4b'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "4b"
+      names: ${{ fromJson(needs.detect.outputs.plan)['4b'] }}
+
+  stage-4c:
+    needs: [detect, approve, stage-4b]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['4c'] != '' }}
+    permissions:
+      contents: write   # the manifests job of build.yml commits manifests/
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      stage: "4c"
+      names: ${{ fromJson(needs.detect.outputs.plan)['4c'] }}
+
   stage-5:
-    needs: [detect, stage-4]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['5'] != '' }}
+    needs: [detect, approve, stage-4c]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['5'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -150,9 +185,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['5'] }}
 
   stage-6:
-    needs: [detect, stage-5]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['6'] != '' }}
+    needs: [detect, approve, stage-5]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['6'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -162,9 +197,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['6'] }}
 
   stage-7:
-    needs: [detect, stage-6]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['7'] != '' }}
+    needs: [detect, approve, stage-6]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['7'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -174,9 +209,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['7'] }}
 
   stage-8:
-    needs: [detect, stage-7]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['8'] != '' }}
+    needs: [detect, approve, stage-7]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['8'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
@@ -186,9 +221,9 @@ jobs:
       names: ${{ fromJson(needs.detect.outputs.plan)['8'] }}
 
   stage-9:
-    needs: [detect, stage-8]
-    # runs when this stage has rows; skipped stages before it do not stop it, a failed one does
-    if: ${{ !cancelled() && !failure() && fromJson(needs.detect.outputs.plan)['9'] != '' }}
+    needs: [detect, approve, stage-8]
+    # runs when this stage has rows and the run is approved; skipped stages before it do not stop it, a failed one does
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && fromJson(needs.detect.outputs.plan)['9'] != '' }}
     permissions:
       contents: write   # the manifests job of build.yml commits manifests/
       packages: write
