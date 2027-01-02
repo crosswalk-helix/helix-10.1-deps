@@ -13,6 +13,11 @@ on:
         description: "Optional: build only this source name"
         required: false
         default: ""
+      tag:
+        description: "Tag the run registry-YYYYMMDD-N (docs/tags.md). Leave off until the user's policy yes is on CWBA-1325"
+        type: boolean
+        required: false
+        default: false
   workflow_call:
     inputs:
       stage:
@@ -255,3 +260,20 @@ jobs:
             git pull -q --rebase origin main
           done
           echo "::error::could not push the manifests"; exit 1
+
+  # Run tag (docs/tags.md): off by default. A tag is a release step, so it is used only after the user's one-time policy
+  # yes (CWBA-1325). It tags the last manifests commit of this run; a run that committed no manifest gets no tag.
+  tag:
+    needs: manifests
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.tag == true && github.ref == 'refs/heads/main' && needs.manifests.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: registry-tags
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash scripts/tag-run.sh "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

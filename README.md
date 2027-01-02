@@ -15,6 +15,7 @@ Consumers: CrossWalk's helix-10.1 branches of pentaho-platform, data-access and 
 - `.github/ci/settings.xml`: Maven settings for the builder. Central and this registry only. Every other repository an upstream pom names is mirrored away.
 - `ours/`: our own modules, Apache-2.0, for libraries the 10.1 poms need that have no published licence or source. Each one has a `PROVENANCE.md` that lists where every file comes from. They are built by the same workflow (`repository: ours` in `sources.yml`), with their tests, at the commit the run starts from.
 - `docs/manifest.md`: the manifest format. Each build writes one manifest file, kept as a workflow artifact (90 days), attached to the run, and committed to `manifests/`.
+- `docs/tags.md`: run tags `registry-YYYYMMDD-N`. **Off** until the user's policy yes (CWBA-1325).
 
 ## Rules
 - Only public upstream commits, pinned in `sources.yml`. A pin moves only by a reviewed pull request.

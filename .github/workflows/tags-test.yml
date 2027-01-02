@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2027 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Self-test of the run tag scripts against a local scratch repository (no tag is created here), and that tagging is off
+# by default.
+name: run tags self-test
+on:
+  pull_request:
+    paths: ["scripts/next-tag.py", "scripts/tag-run.sh", "scripts/test-tags.sh", ".github/workflows/tags-test.yml", ".github/workflows/build.yml", ".github/workflows/chain.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-tags.sh
