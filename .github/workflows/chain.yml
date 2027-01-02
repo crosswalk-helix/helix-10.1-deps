@@ -235,8 +235,8 @@ jobs:
   # Run tag (docs/tags.md): off by default. By hand with the tag input, or on pushes when the repository variable
   # REGISTRY_TAG_RUNS is "on". Both wait for the user's one-time policy yes (CWBA-1325).
   tag:
-    needs: [detect, stage-0, stage-1, stage-2, stage-2b, stage-3, stage-3b, stage-4, stage-5, stage-6, stage-7, stage-8, stage-9]
-    if: ${{ !cancelled() && !failure() && needs.detect.outputs.any == 'true' && github.ref == 'refs/heads/main' && (inputs.tag == true || vars.REGISTRY_TAG_RUNS == 'on') }}
+    needs: [detect, approve, stage-0, stage-1, stage-2, stage-2b, stage-3, stage-3b, stage-4, stage-4b, stage-4c, stage-5, stage-6, stage-7, stage-8, stage-9]
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && needs.detect.outputs.any == 'true' && github.ref == 'refs/heads/main' && (inputs.tag == true || vars.REGISTRY_TAG_RUNS == 'on') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
