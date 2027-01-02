@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "name": "crosswalk-license-api",
+  "source": {
+    "repository": "https://github.com/crosswalk-helix/helix-10.1-deps/tree/96123749c4623e4a9e536ed65df0816b63e3730b/ours/crosswalk-license-api",
+    "ref": null,
+    "commit": "96123749c4623e4a9e536ed65df0816b63e3730b",
+    "tag": null,
+    "licence_file": "LICENSE",
+    "licence": "Apache-2.0",
+    "licence_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "checks": {
+    "licence_allowed": true,
+    "bsl_text_in_history": false,
+    "bsl_text_in_tree": false
+  },
+  "exceptions": [],
+  "build": {
+    "workflow_run": "https://github.com/crosswalk-helix/helix-10.1-deps/actions/runs/53321662941",
+    "jdk": "17",
+    "maven_args": "(whole repository)",
+    "release_version": null,
+    "started": "2027-01-02T16:05:10Z"
+  },
+  "artifacts": [
+    {
+      "gav": "com.crosswalkdata:crosswalk-license-api:0.1.0",
+      "file": "crosswalk-license-api-0.1.0.pom",
+      "sha256": "81d2858c49b2ca4f0877e819f9cf1a380287bac136757df40d7646f901e031e0"
+    },
+    {
+      "gav": "com.crosswalkdata:crosswalk-license-api:0.1.0",
+      "file": "crosswalk-license-api-0.1.0-sources.jar",
+      "sha256": "56d42df72d97abd04b16ddc811cf136a5480814717c794f04a3a4c4c9238645e"
+    },
+    {
+      "gav": "com.crosswalkdata:crosswalk-license-api:0.1.0",
+      "file": "crosswalk-license-api-0.1.0.jar",
+      "sha256": "61abfeb0272402f2eee240c1264261fb83b1498475dd5164b3b81e8ba64e0c47"
+    }
+  ]
+}
