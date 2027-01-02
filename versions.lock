@@ -132,7 +132,7 @@
       "jdk": "17",
       "properties": "",
       "patch_sha256": null,
-      "ours_sha256": "72432e5c1af013162b2b34cf2f76c7c1912ebb11f63160a36f1fca1553d364bc",
+      "ours_sha256": "137a7f81347659413a5362bf981baab1db27c486c21cb12a3f051e843a49c030",
       "version": {
         "from": "ours",
         "recorded": "0.1.0"

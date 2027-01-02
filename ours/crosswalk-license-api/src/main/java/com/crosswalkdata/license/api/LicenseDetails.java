@@ -4,10 +4,19 @@
 package com.crosswalkdata.license.api;
 
 import java.util.List;
-/** The readable facts of an accepted licence file: what the console and log show. Plain values, no crypto. */
-public record LicenseDetails( String licenseId, String customer, String edition, boolean trial, long issuedAt,
-                              long endsAt, long graceEndsAt, String keyId, Long revision, List<Grant> grants,
-                              String instances, String activationId ) {
+import java.util.UUID;
+
+/**
+ * The readable facts of an installed licence: what a console and a log show. Plain values, no crypto. Times are epoch
+ * millis; 0 = none.
+ *
+ * @param revision     null when the licence has no revisions
+ * @param instances    the instance limit in words; null when unlimited
+ * @param activationId the installed activation; null when the licence was not installed by activation
+ */
+public record LicenseDetails( String licenseId, String customer, String organizationId, String edition, boolean trial,
+                              long issuedAt, long endsAt, long graceEndsAt, String keyId, Long revision,
+                              List<Grant> grants, String instances, UUID activationId ) {
   public LicenseDetails { grants = grants == null ? List.of() : List.copyOf( grants ); }
   public boolean isPerpetual() { return endsAt == 0; }
 }

@@ -140,7 +140,7 @@ public class LicenseCheckersTest {
     assertTrue( g.isActive( 100 ) );
     assertFalse( g.isActive( 200 ) );
     assertTrue( new Grant( "x", 0, 0, 2, "cores" ).isActive( Long.MAX_VALUE ) );
-    LicenseDetails d = new LicenseDetails( "L-1", "Acme", "standard", false, 1, 0, 0, "k1", 3L, null, "1", null );
+    LicenseDetails d = new LicenseDetails( "L-1", "Acme", "org-1", "standard", false, 1, 0, 0, "k1", 3L, null, "1", null );
     assertTrue( d.grants().isEmpty() );
     assertTrue( d.isPerpetual() );
     assertTrue( LicenseState.ENDING.isUsable() );

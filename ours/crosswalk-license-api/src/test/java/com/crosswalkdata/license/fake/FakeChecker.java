@@ -31,7 +31,7 @@ public class FakeChecker implements LicenseChecker {
   @Override public LicenseSnapshot activate( String code ) { return status(); }
   @Override public void cancel() { }
   @Override public Optional<ActivationInfo> describe( String code ) {
-    return Optional.of( new ActivationInfo( new UUID( 0, 1 ), "L-1", 3 ) );
+    return Optional.of( new ActivationInfo( new UUID( 0, 1 ), "L-1", "org-1", 3 ) );
   }
   /** Says whether this class's loader can see a host class and the test framework. */
   @Override public String name() {
