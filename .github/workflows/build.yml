@@ -18,6 +18,11 @@ on:
         type: boolean
         required: false
         default: false
+      notify_platform:
+        description: "After a publish, ask pentaho-platform helix-10.1 for a pin-bump PR (skipped without HELIX_DISPATCH_TOKEN)"
+        type: boolean
+        required: false
+        default: true
   workflow_call:
     inputs:
       stage:
@@ -277,3 +282,20 @@ jobs:
         with:
           fetch-depth: 0
       - run: bash scripts/tag-run.sh "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  # Pin bump (docs/pin-bump.md): after a publish, pentaho-platform helix-10.1 is asked for a PR that changes the version
+  # property and the registry-pins.txt lines together. Without the secret HELIX_DISPATCH_TOKEN (CWBA-1314) the job
+  # succeeds, says so, and leaves the lines for the manual path in the run summary.
+  pin-bump:
+    needs: manifests
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.notify_platform == true && github.ref == 'refs/heads/main' && needs.manifests.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          HELIX_DISPATCH_TOKEN: ${{ secrets.HELIX_DISPATCH_TOKEN }}
+        run: |
+          git fetch -q origin main
+          python3 scripts/notify-platform.py "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

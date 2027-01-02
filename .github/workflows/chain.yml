@@ -248,3 +248,19 @@ jobs:
         with:
           fetch-depth: 0
       - run: bash scripts/tag-run.sh "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  # Pin bump (docs/pin-bump.md): once per chain run, after the last stage. Skipped with a notice when the secret
+  # HELIX_DISPATCH_TOKEN (CWBA-1314) is missing; the run summary then has the lines for the manual path.
+  pin-bump:
+    needs: [detect, approve, stage-0, stage-1, stage-2, stage-2b, stage-3, stage-3b, stage-4, stage-4b, stage-4c, stage-5, stage-6, stage-7, stage-8, stage-9]
+    if: ${{ !cancelled() && !failure() && needs.approve.result == 'success' && needs.detect.outputs.any == 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          HELIX_DISPATCH_TOKEN: ${{ secrets.HELIX_DISPATCH_TOKEN }}
+        run: |
+          git fetch -q origin main
+          python3 scripts/notify-platform.py "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
