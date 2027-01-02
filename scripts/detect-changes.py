@@ -27,7 +27,7 @@ import json, os, re, subprocess, sys
 
 # the chain (.github/workflows/chain.yml) has one job per stage, in this order; scripts/test-detect-changes.sh checks
 # that the two agree and that every stage in sources.yml is here
-STAGES = ['0', '1', '2', '2b', '3', '3b', '4', '5', '6', '7', '8', '9']
+STAGES = ['0', '1', '2', '2b', '3', '3b', '4', '4b', '4c', '5', '6', '7', '8', '9']
 INPUTS = ('repository', 'ref', 'commit', 'modules', 'jdk', 'properties', 'release_version')
 
 args = sys.argv[1:]
