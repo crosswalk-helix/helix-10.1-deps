@@ -84,7 +84,8 @@ jobs:
         env:
           EXCEPTION: ${{ matrix.exception }}
           SOURCE_REPOSITORY: ${{ matrix.repository }}
-        run: bash scripts/check-source.sh src "${SOURCE_COMMIT:-${{ matrix.commit }}}" checks.json
+        # check-source.sh works inside src, so it gets an absolute path for the file the manifest step reads
+        run: bash scripts/check-source.sh src "${SOURCE_COMMIT:-${{ matrix.commit }}}" "$PWD/checks.json"
 
       - name: Apply our recorded patch, if any
         run: |
