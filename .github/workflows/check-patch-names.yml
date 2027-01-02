@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 CrossWalk Data
+# SPDX-License-Identifier: Apache-2.0
+# Every patches/<name>.patch belongs to a source of that name (the build applies patches/<name>.patch) and has a README section.
+name: check patch names
+on:
+  pull_request:
+    paths: ["patches/**", "sources.yml", "scripts/check-patch-names.py", "scripts/test-check-patch-names.sh", ".github/workflows/check-patch-names.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check-patch-names.py
+      - run: bash scripts/test-check-patch-names.sh
