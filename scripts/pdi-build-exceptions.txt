@@ -4,3 +4,4 @@
 # Checked against crosswalk-data/pdi-build releases 9.4, 10.1 and 10.1-spark on 2026-12-29: neither artifact appears.
 nbmdr-compile-stub 1.0.0 our own stub under com.crosswalkdata.helix.stub
 oak-shaded-guava 2.8.0 Oak's own version under org.pentaho.helix.patched; pdi-build does not build Oak
+crosswalk-license-api 0.1.0 our own API under com.crosswalkdata (ours/crosswalk-license-api); pdi-build publishes only Pentaho components

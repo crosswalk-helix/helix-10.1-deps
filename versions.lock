@@ -125,6 +125,20 @@
       }
     },
     {
+      "name": "crosswalk-license-api",
+      "repository": "ours",
+      "commit": "",
+      "modules": "",
+      "jdk": "17",
+      "properties": "",
+      "patch_sha256": null,
+      "ours_sha256": "72432e5c1af013162b2b34cf2f76c7c1912ebb11f63160a36f1fca1553d364bc",
+      "version": {
+        "from": "ours",
+        "recorded": "0.1.0"
+      }
+    },
+    {
       "name": "pentaho-actionsequence-dom",
       "repository": "pentaho/pentaho-actionsequence-dom",
       "commit": "cc1ffc7dc804275355103269d9472b91da446573",
